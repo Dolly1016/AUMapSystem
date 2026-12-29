@@ -42,6 +42,18 @@ dotnet build runtime/AUMapRuntime -c Release "-p:AUDir=<Among Us のディレク
 
 ## 使い方
 
+説明はツールに入っていて、このリポジトリが無くても読める。
+
+```
+aumap-cli guide              # 進め方。まずこれを読む（ほかに map・assets・scripts）
+aumap-cli ops --names        # 操作の一覧。引数は aumap-cli ops door など
+aumap-cli kinds doors        # アセットに書ける項目
+aumap-cli names              # ゲームの部屋・タスクの種類の名前
+aumap-render script          # 描くスクリプトで使える命令
+```
+
+例:
+
 ```
 aumap-game import                                # 初めて使うとき。抽出したデータは配布しない
 aumap-cli new D:/Maps --name Station

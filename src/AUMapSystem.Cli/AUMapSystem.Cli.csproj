@@ -10,4 +10,7 @@
     <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
     <ProjectReference Include="../AUMapSystem.Operations/AUMapSystem.Operations.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Guide/*.md" LogicalName="Guide/%(Filename)" />
+  </ItemGroup>
 </Project>

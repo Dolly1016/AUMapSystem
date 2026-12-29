@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using AUMapSystem.Core;
+using AUMapSystem.Operations;
 
 namespace AUMapSystem.Cli;
 
@@ -20,6 +21,38 @@ static class CatalogCommands
             ["ok"] = true, ["packs"] = ProjectCommands.Strings(project.Packs.Select(p => $"{p.Id} {p.Version}".Trim())),
             ["assets"] = new JsonArray(found.Select(e => (JsonNode)Describe(e)).ToArray()),
         });
+        return ExitCodes.Ok;
+    }
+
+    /// <summary>ゲームの部屋の種類（systemType）とタスクの種類（taskTypes）の名前</summary>
+    public static int GameNames(string[] args)
+    {
+        new CommandLine(args, [], []).AtMost(0);
+        CommandOutput.Print(new JsonObject { ["systemTypes"] = ProjectCommands.Strings(GameTypes.SystemTypes), ["taskTypes"] = ProjectCommands.Strings(GameTypes.TaskTypes) });
+        return ExitCodes.Ok;
+    }
+
+    /// <summary>アセットの種類と、定義に書く項目</summary>
+    public static int Kinds(string[] args)
+    {
+        var line = new CommandLine(args, [], []);
+        if (line.Positional.FirstOrDefault(s => AssetKind.OfSection(s) == null) is { } unknown) throw new UsageException($"節は {string.Join("・", AssetPack.Sections)} のどれかです: {unknown}");
+        var types = new Dictionary<string, JsonObject>();
+        var kinds = new JsonObject();
+        foreach (var kind in AssetKind.Written.Where(k => line.Positional.Count == 0 || line.Positional.Contains(k.Section)))
+        {
+            var fields = new JsonObject();
+            foreach (var f in kind.Fields)
+            {
+                var o = new JsonObject { ["type"] = f.Type };
+                if (f.Values.Length > 0) o["values"] = ProjectCommands.Strings(f.Values);
+                o["description"] = f.Description(kind.Section);
+                fields[f.Key] = o;
+                if (f.Model != null) ModelShape.Describe(f.Model, types);
+            }
+            kinds[kind.Section] = new JsonObject { ["name"] = kind.Name, ["template"] = kind.Template(), ["fields"] = fields };
+        }
+        CommandOutput.Print(new JsonObject { ["kinds"] = kinds, ["types"] = new JsonObject(types.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)t.Value))) });
         return ExitCodes.Ok;
     }
 

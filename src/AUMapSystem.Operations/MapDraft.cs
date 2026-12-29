@@ -277,7 +277,7 @@ public sealed class MapDraft
 
     public BackgroundSpec Background(string selector) => Pick(map.Backgrounds ?? new(), selector, b => b.Id, _ => null, "op.error.unknownBackground");
 
-    /// <summary>アセットの参照（"パック/UID"）: 参照そのものか、"パック/名前" か、名前</summary>
+    /// <summary>アセットの参照（"パック/UID"）: 参照そのものか、UID（追加した物の別名も）か、"パック/名前" か、名前</summary>
     public string Asset(string section, string selector)
     {
         if (Project.Asset(section, selector) != null) return selector;
@@ -288,7 +288,7 @@ public sealed class MapDraft
             packs = packs.Where(p => Names.Same(p.Id, parts.Pack));
             name = parts.Name;
         }
-        var found = packs.SelectMany(p => p.Items.Where(i => i.Section == section && Names.Same(i.Name, name)).Select(i => $"{p.Id}/{i.Uid}")).ToList();
+        var found = packs.SelectMany(p => p.Items.Where(i => i.Section == section && (i.Uid == name || Names.Same(i.Name, name))).Select(i => $"{p.Id}/{i.Uid}")).ToList();
         return One(found, selector, x => x, "op.error.unknownAsset");
     }
 

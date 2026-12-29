@@ -67,10 +67,23 @@ public static class ModelShape
             foreach (var (k, v) in o) Check(t.GetGenericArguments()[1], v, $"{path}.{k}");
             return;
         }
-        var keys = Keys(t).ToDictionary(x => x.Key, x => x.Property.PropertyType);
+        var keys = Keys(t).ToDictionary(x => x.Key, x => x.Property);
         foreach (var (k, v) in o)
-            if (keys.TryGetValue(k, out var kt)) Check(kt, v, $"{path}.{k}");
-            else throw new OperationException("op.error.unknownKey", new { path = $"{path}.{k}", keys = string.Join(", ", keys.Keys) });
+        {
+            if (!keys.TryGetValue(k, out var property)) throw new OperationException("op.error.unknownKey", new { path = $"{path}.{k}", keys = string.Join(", ", keys.Keys) });
+            Check(property.PropertyType, v, $"{path}.{k}");
+            CheckText(property, v, $"{path}.{k}");
+        }
+    }
+
+    /// <summary>使える値の決まっている文字と、色（並びなら、その 1 つずつ）</summary>
+    static void CheckText(PropertyInfo property, JsonNode? json, string path)
+    {
+        if (json is JsonArray list) { for (int i = 0; i < list.Count; i++) CheckText(property, list[i], $"{path}[{i}]"); return; }
+        if (json.Text() is not { } text) return;   // 文字でなければ、読むときに断る
+        if (property.GetCustomAttribute<ChoicesAttribute>() is { } choices && !choices.Values.Contains(text))
+            throw new OperationException("op.error.choice", new { path, value = text, values = string.Join(", ", choices.Values) });
+        if (property.GetCustomAttribute<ColorValueAttribute>() != null && !MapColor.TryParse(text, out _)) throw new OperationException("op.error.color", new { path, value = text });
     }
 
     /// <summary>型の書き方。キーを持つ型は名前で書き、types にその中身を足す</summary>
@@ -83,9 +96,18 @@ public static class ModelShape
         if (IsMap(t)) return "{string: " + Describe(t.GetGenericArguments()[1], types) + "}" + nullable;
         if (!types.ContainsKey(t.Name))
         {
-            var o = types[t.Name] = new JsonObject();   // 先に入れて、自分を指す型でも終わるようにする
-            foreach (var (key, p) in Keys(t)) o[key] = Describe(p.PropertyType, types);
+            var fields = new JsonObject();
+            types[t.Name] = MemberText.Of(t) is { } about ? new() { ["description"] = about, ["fields"] = fields } : new() { ["fields"] = fields };   // 先に入れて、自分を指す型でも終わるようにする
+            foreach (var (key, p) in Keys(t)) fields[key] = Field(p, Describe(p.PropertyType, types));
         }
         return t.Name + nullable;
+    }
+
+    static JsonObject Field(PropertyInfo p, string type)
+    {
+        var o = new JsonObject { ["type"] = p.GetCustomAttribute<ColorValueAttribute>() != null ? "\"#RRGGBB\"" : type };
+        if (p.GetCustomAttribute<ChoicesAttribute>() is { } choices) o["values"] = new JsonArray(choices.Values.Select(v => (JsonNode?)v).ToArray());
+        o["description"] = MemberText.Of(p);
+        return o;
     }
 }

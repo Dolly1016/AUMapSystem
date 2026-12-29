@@ -16,19 +16,28 @@ public sealed class ScriptPath
         return new(p);
     }
 
+    /// <summary>ここから新しい線を始める</summary>
     public ScriptPath move(double x, double y) { P.MoveTo((float)x, (float)y); return this; }
+    /// <summary>(x, y) まで直線を引く</summary>
     public ScriptPath line(double x, double y) { P.LineTo((float)x, (float)y); return this; }
+    /// <summary>制御点 (cx, cy) で、(x, y) まで曲線を引く</summary>
     public ScriptPath quad(double cx, double cy, double x, double y) { P.QuadTo((float)cx, (float)cy, (float)x, (float)y); return this; }
+    /// <summary>始点へつないで閉じる</summary>
     public ScriptPath close() { P.Close(); return this; }
     /// <summary>続きとしてつなぐ（始点へ線が引かれる）</summary>
     public ScriptPath add(ScriptPath o) { P.AddPath(o.P, P.IsEmpty ? SKPathAddMode.Append : SKPathAddMode.Extend); return this; }
 
+    /// <summary>線の長さ</summary>
     public double length { get { using var m = new SKPathMeasure(P); double s = 0; do s += m.Length; while (m.NextContour()); return s; } }
 
     ScriptPath Op(ScriptPath o, SKPathOp op) => new(P.Op(o.P, op) ?? new SKPath());
+    /// <summary>2 つを合わせた形</summary>
     public ScriptPath union(ScriptPath o) => Op(o, SKPathOp.Union);
+    /// <summary>2 つの重なる所</summary>
     public ScriptPath intersect(ScriptPath o) => Op(o, SKPathOp.Intersect);
+    /// <summary>o を除いた形</summary>
     public ScriptPath subtract(ScriptPath o) => Op(o, SKPathOp.Difference);
+    /// <summary>(dx, dy) だけずらした形</summary>
     public ScriptPath offset(double dx, double dy) { var q = new SKPath(P); q.Transform(SKMatrix.CreateTranslation((float)dx, (float)dy)); return new(q); }
 
     /// <summary>線に太さを付けた形。cap（端）: round・butt・square、join（角）: round・miter・bevel</summary>
@@ -81,6 +90,7 @@ public sealed class ScriptLine
     static double Dist((double X, double Y) a, (double X, double Y) b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
     double Turn(int i) => Math.IEEERemainder(Math.Atan2(p[i + 1].Y - p[i].Y, p[i + 1].X - p[i].X) - Math.Atan2(p[i].Y - p[i - 1].Y, p[i].X - p[i - 1].X), 2 * Math.PI);
 
+    /// <summary>線の長さ</summary>
     public double length => at[^1];
     internal IReadOnlyList<double> Corners => corners;
 
@@ -92,6 +102,7 @@ public sealed class ScriptLine
         return (p[i - 1].X + (p[i].X - p[i - 1].X) * t, p[i - 1].Y + (p[i].Y - p[i - 1].Y) * t, (p[i].X - p[i - 1].X) / len, (p[i].Y - p[i - 1].Y) / len);
     }
 
+    /// <summary>始めから長さ s の所の点</summary>
     public ScriptPoint point(double s)
     {
         var (x, y, dx, dy) = At(s);
@@ -166,11 +177,18 @@ public sealed class ScriptLine
 }
 
 /// <summary>線の上の点。dx・dy は線の向き（長さ 1）</summary>
+/// <param name="s">線の始めからの長さ</param>
+/// <param name="x">位置の x</param>
+/// <param name="y">位置の y</param>
+/// <param name="dx">線の向きの x</param>
+/// <param name="dy">線の向きの y</param>
 public sealed record ScriptPoint(double s, double x, double y, double dx, double dy)
 {
     /// <summary>線の端（start は始めの端）</summary>
     public bool end { get; init; }
+    /// <summary>線の始めの端か</summary>
     public bool start { get; init; }
+    /// <summary>線の角か</summary>
     public bool corner { get; init; }
     /// <summary>手前へ下りる手すりの後ろに隠れる所</summary>
     public bool hidden { get; init; }

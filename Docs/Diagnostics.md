@@ -31,6 +31,7 @@
 | AUM1222 | `AssetSoundMissing` | エラー | 音のアセットが無い | アセット「{asset}」が使う音「{reference}」がありません |
 | AUM1223 | `AssetFrameSize` | エラー | コマの大きさがそろっていない | アセット {asset} のコマ {image} の大きさ {size} が、画像 {still} の大きさ {expected} と違います |
 | AUM1224 | `GameDataMissing` | エラー | Among Us のデータが無い | Among Us のデータが無いので、床・壁のパターン（{patterns}）を書き出せません |
+| AUM1225 | `AssetKeyUnknown` | 警告 | アセットに不明な項目 | アセット {asset} に、不明な項目 {key} があります（{section} の項目: {keys}） |
 | AUM2001 | `OutlineTooFewVertices` | エラー | 頂点が少ない | 輪郭の頂点が 3 つより少ないです |
 | AUM2002 | `VertexIdMissing` | 警告 | 表示名付きの頂点に UID が無い | 表示名付きの頂点「{name}」に UID（id）がありません |
 | AUM2003 | `VertexIdDuplicate` | エラー | 頂点の ID の重なり | 頂点の ID「{id}」が重なっています |

@@ -10,7 +10,11 @@ const string Usage = """
                                                   新しいアセットプロジェクトを作る
       aumap-cli show <マップ> [--building <建物>]
       aumap-cli check <マップ>
-      aumap-cli ops [<操作> …]                    操作の一覧（引数と、引数の型）
+      aumap-cli guide [<項目>]                    使い方の説明（Markdown）。初めて使うときは、まずこれを読む
+      aumap-cli ops --names                       操作の名前と、1 行の説明の一覧
+      aumap-cli ops [<操作かまとまり> …]          操作の引数と、引数の型・使える値・説明（例: ops door building.add）
+      aumap-cli names                             ゲームの部屋の種類とタスクの種類の名前
+      aumap-cli kinds [<節> …]                    アセットの種類と、定義に書く項目の説明（例: kinds doors）
       aumap-cli apply <マップ> --ops <操作>.json [--dry-run] [--allow-errors] [--author <名前>] [--label <ラベル>]
                                                   --ops - なら標準入力から読む
       aumap-cli history <マップ> [--limit <件数>] [--ops]
@@ -27,11 +31,11 @@ const string Usage = """
                                                   （--ops なら、操作を適用した後の中身を書き出す。入力は変えない）
       aumap-cli codes [--markdown]                診断のコードの一覧
     <マップ> は .aumap のファイルか、それを置いたディレクトリ。check・apply・history・revert・assets・export には、
-    アセットプロジェクト（.auasset）も指定できる。結果は標準出力の JSON。
+    アセットプロジェクト（.auasset）も指定できる。結果は標準出力の JSON（guide は Markdown）。
     終了コード: 0 できた、1 できなかった・エラーの診断がある、2 使い方の誤り、3 ほかの変更とぶつかった
     """;
 
-return CommandOutput.Run(() =>
+return CommandOutput.Run(args, () =>
 {
     var rest = args.Skip(1).ToArray();
     try
@@ -42,6 +46,9 @@ return CommandOutput.Run(() =>
             "show" => ShowCommand.Run(rest),
             "check" => ProjectCommands.Check(rest),
             "format" => ProjectCommands.Format(rest),
+            "guide" => GuideCommand.Run(rest),
+            "names" => CatalogCommands.GameNames(rest),
+            "kinds" => CatalogCommands.Kinds(rest),
             "ops" => ChangeCommands.Ops(rest),
             "apply" => ChangeCommands.Apply(rest),
             "history" => ChangeCommands.History(rest),

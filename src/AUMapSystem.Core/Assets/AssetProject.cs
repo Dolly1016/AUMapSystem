@@ -9,6 +9,10 @@ namespace AUMapSystem.Core;
 /// パックの情報（アセットプロジェクトの .auasset に書き、zip のパックの pack.json の頭に入れる）。
 /// Name は表示用の名前（ゲームには出ない）。id と名前は、作るときには書かなくてよく、書き出すときに要る
 /// </summary>
+/// <param name="Id">パックの id（アセットの参照 "id/UID" の前半）。書き出すときに必要</param>
+/// <param name="Version">版（例: 1.0.0）</param>
+/// <param name="Name">表示名。書き出すときに必要</param>
+/// <param name="Author">作者</param>
 public sealed record AssetPackInfo(string Id, string Version, string? Name = null, string? Author = null)
 {
     static readonly Regex IdPattern = new(@"^[A-Za-z][A-Za-z0-9_.-]*$");
@@ -191,7 +195,12 @@ public static class PackValidator
     static void ValidateAsset(AssetPack pk, AssetItem it, DiagnosticLog d, string file)
     {
         var c = new AssetCheck(pk, it, d, file);
-        if (AssetKind.OfSection(it.Section)?.WrongText(it.Def) is { } wrong) c.Invalid(wrong);
+        if (AssetKind.OfSection(it.Section) is { } kind)
+        {
+            if (kind.WrongText(it.Def) is { } wrong) c.Invalid(wrong);
+            var known = kind.Fields.Select(f => f.Key).ToList();
+            foreach (var key in it.Def.Select(kv => kv.Key).Except(known)) c.Add(DiagnosticCode.AssetKeyUnknown, key, new { asset = c.Asset, key, section = it.Section, keys = string.Join(", ", known) });
+        }
         // 描くスクリプトの、プロパティの宣言と値
         var properties = ScriptProperties.Of(pk, it.Section, it.Def);
         foreach (var key in properties.Wrong) c.Add(DiagnosticCode.ScriptPropertyInvalid, "script", new { asset = c.Asset, script = ScriptProperties.FileOf(it.Def), key });

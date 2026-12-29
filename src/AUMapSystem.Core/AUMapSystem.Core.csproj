@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- 文書コメントを、ツールの説明として実行時に読む（MemberText） -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1572</NoWarn>
+  </PropertyGroup>
   <ItemGroup>
     <!-- WithCulture="false": 名前の ".ja" を言語と見てサテライトアセンブリに分けず、この DLL に埋め込むため -->
     <EmbeddedResource Include="Resources/Messages.*.json" LogicalName="AUMapSystem.Core.%(Filename)%(Extension)" WithCulture="false" />

@@ -5,12 +5,19 @@ namespace AUMapSystem.Operations;
 /// <summary>移動装置の設定（transport.add・transport.set で変える所）</summary>
 public sealed record TransportSettings
 {
+    /// <inheritdoc cref="TransportSpec.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="TransportSpec.Style"/>
     public string? Style { get; init; }
+    /// <inheritdoc cref="TransportSpec.From"/>
     public TransportEnd From { get; init; } = new();
+    /// <inheritdoc cref="TransportSpec.To"/>
     public TransportEnd To { get; init; } = new();
+    /// <inheritdoc cref="TransportSpec.UpSeconds"/>
     public double? UpSeconds { get; init; }
+    /// <inheritdoc cref="TransportSpec.DownSeconds"/>
     public double? DownSeconds { get; init; }
+    /// <inheritdoc cref="TransportSpec.StopDistance"/>
     public double? StopDistance { get; init; }
 }
 

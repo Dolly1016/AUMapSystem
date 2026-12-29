@@ -7,6 +7,7 @@ namespace AUMapSystem.Operations;
 /// <summary>aumap-render building で描いた建物の画像。File は PNG（マップのディレクトリからの相対パスか絶対パス）、Rect は結果の rect</summary>
 public sealed record BuildingImage
 {
+    /// <summary>PNG（マップのディレクトリからの相対パスか絶対パス）</summary>
     public string File { get; init; } = "";
     /// <summary>[左, 下, 右, 上]（建物の座標）</summary>
     public double[] Rect { get; init; } = [];
@@ -24,7 +25,9 @@ public sealed record BuildingImage
 /// <summary>調整レイヤーの設定（maskLayer.set で変える所）</summary>
 public sealed record MaskLayerSettings
 {
+    /// <summary>切り替えるバリエーションの名前（例: Shadow）</summary>
     public string? Dimension { get; init; }
+    /// <summary>塗った所のバリエーションの値（例: On）</summary>
     public string? Value { get; init; }
     /// <summary>適用先（MaskTargets）。書かなければマスク画像の設定（それも無ければ、すべて）</summary>
     public List<string>? Targets { get; init; }

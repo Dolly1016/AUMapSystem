@@ -7,24 +7,30 @@ namespace AUMapSystem.Core;
 public sealed record TransportSpec
 {
     public string Id { get; init; } = "";
+    /// <summary>表示名</summary>
     public string? Name { get; init; }
     /// <summary>TransportKinds の種類</summary>
     public string Kind { get; init; } = "";
-    /// <summary>見た目（TransportKind.Styles。書かなければ、その種類の最初の物）</summary>
+    /// <summary>見た目。はしごは airship・airshipGold・fungle、ジップラインは fungle、移動足場は airship。書かなければ最初の物</summary>
     public string? Style { get; init; }
+    /// <summary>端の 1 つ。移動足場は、はじめこちら側にある</summary>
     public TransportEnd From { get; init; } = new();
+    /// <summary>もう 1 つの端</summary>
     public TransportEnd To { get; init; } = new();
-    /// <summary>ジップラインの、上り・下りの秒数（書かなければ、長さで決まる）</summary>
+    /// <summary>ジップラインの上りの秒数（0.5〜30）。書かなければ長さで決まる</summary>
     public double? UpSeconds { get; init; }
+    /// <summary>ジップラインの下りの秒数（0.5〜30）。書かなければ長さで決まる</summary>
     public double? DownSeconds { get; init; }
-    /// <summary>移動足場が、乗り降りする位置からどれだけ離れて止まるか</summary>
+    /// <summary>移動足場が、乗り降りする位置からどれだけ離れて止まるか（0.6〜1.8。書かなければ 1.1）</summary>
     public double? StopDistance { get; init; }
 }
 
 /// <summary>移動装置の端: プレイヤーが乗り降りするときに立つ位置。建物を書けば、その建物の座標（建物と一緒に動く）。書かなければワールド座標</summary>
 public sealed record TransportEnd
 {
+    /// <summary>建物。書かなければ屋外</summary>
     public string? Building { get; init; }
+    /// <summary>位置（建物の座標。屋外ならワールド座標）</summary>
     public RoomPoint At { get; init; }
     public bool In(string building) => Building != null && Names.Same(Building, building);
 }

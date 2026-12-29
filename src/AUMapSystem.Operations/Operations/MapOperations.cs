@@ -5,17 +5,32 @@ namespace AUMapSystem.Operations;
 /// <summary>マップの設定（map.set で変える所）</summary>
 public sealed record MapSettings
 {
+    /// <inheritdoc cref="MapDocument.Id"/>
     public string? Id { get; init; }
+    /// <inheritdoc cref="MapDocument.Definition"/>
     public MapDefinitionSpec? Definition { get; init; }
+    /// <inheritdoc cref="MapDocument.Style"/>
     public MapStyle? Style { get; init; }
+    /// <inheritdoc cref="MapDocument.BackgroundColor"/>
+    [ColorValue]
     public string? BackgroundColor { get; init; }
+    /// <inheritdoc cref="MapDocument.Ground"/>
     public GroundSpec? Ground { get; init; }
+    /// <inheritdoc cref="MapDocument.Spawn"/>
     public SpawnSpec? Spawn { get; init; }
+    /// <inheritdoc cref="MapDocument.DoorOpening"/>
+    [Choices("auto", "minigame")]
     public string? DoorOpening { get; init; }
+    /// <inheritdoc cref="MapDocument.DoorCloseSeconds"/>
     public double? DoorCloseSeconds { get; init; }
+    /// <inheritdoc cref="VentSpec.Style"/>
+    [Choices("skeld", "polus")]
     public string? VentStyle { get; init; }
+    /// <inheritdoc cref="MapDocument.Tasks"/>
     public MapTasks? Tasks { get; init; }
+    /// <inheritdoc cref="MapDocument.Sounds"/>
     public MapSounds? Sounds { get; init; }
+    /// <inheritdoc cref="MapDocument.Minimap"/>
     public MinimapSpec? Minimap { get; init; }
 }
 

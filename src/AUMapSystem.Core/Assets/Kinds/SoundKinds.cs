@@ -16,6 +16,10 @@ abstract class AudibleKind(string section, string nameKey) : AssetKind(section, 
 /// <summary>音。file を決めるまで使えない</summary>
 sealed class SoundKind() : AudibleKind(SoundAssets.Sounds, "asset.kind.sound")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("file", AssetField.File), new("game", "{clip, length}"),
+    ];
     protected override SoundSample Sample(AssetEntry e, AssetItem item) => new([SoundInfo.Of(e.Pack, item)]);
 
     internal override void Check(AssetCheck c)
@@ -27,6 +31,10 @@ sealed class SoundKind() : AudibleKind(SoundAssets.Sounds, "asset.kind.sound")
 
 sealed class FootstepKind() : AudibleKind(SoundAssets.Footsteps, "asset.kind.footstep")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("sounds", "[asset]"),
+    ];
     public override JsonObject Template() => new() { ["sounds"] = new JsonArray() };
     protected override SoundSample Sample(AssetEntry e, AssetItem item) => new(SoundAssets.Footstep(e.Scope.Packs, e.Pack, item).Sounds, Steps: true);
     internal override void Check(AssetCheck c) { if (c.Def["sounds"] is not JsonArray { Count: > 0 }) c.Missing("sounds"); }
@@ -35,6 +43,11 @@ sealed class FootstepKind() : AudibleKind(SoundAssets.Footsteps, "asset.kind.foo
 /// <summary>環境音。sound を決めるまで使えない</summary>
 sealed class AmbientKind() : AudibleKind(SoundAssets.Ambients, "asset.kind.ambient")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("sound", AssetField.Asset), new("volume", AssetField.Number), new("distance", AssetField.Number), new("walls", AssetField.Number),
+        new("muffled", AssetField.Flag), new("fade", AssetField.Number),
+    ];
     protected override SoundSample Sample(AssetEntry e, AssetItem item)
     {
         var ambient = SoundAssets.Ambient(e.Scope.Packs, e.Pack, item);

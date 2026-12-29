@@ -15,7 +15,9 @@ static class VertexRules
 /// <summary>頂点の設定（vertex.set で変える所）</summary>
 public sealed record VertexSettings
 {
+    /// <inheritdoc cref="Vertex.At"/>
     public RoomPoint? At { get; init; }
+    /// <inheritdoc cref="Vertex.Name"/>
     public string? Name { get; init; }
 }
 

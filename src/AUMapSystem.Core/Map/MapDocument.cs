@@ -11,18 +11,24 @@ public sealed record MapDocument
 {
     public const string FormatName = "aumap.map/3";
     public string Format { get; init; } = FormatName;
+    /// <summary>マップの id（英数字）</summary>
     public string Id { get; init; } = "";
+    /// <summary>マップの表示名と、追加する種類</summary>
     public MapDefinitionSpec? Definition { get; init; }
     public AssetRefs? Assets { get; init; }
+    /// <summary>壁・パターン・色などの既定</summary>
     public MapStyle? Style { get; init; }
+    /// <summary>地面。書かなければ、建物の外に広い床が見える</summary>
     public GroundSpec? Ground { get; init; }
+    /// <summary>スポーン地点</summary>
     public SpawnSpec? Spawn { get; init; }
     public List<BuildingPlacement> Buildings { get; init; } = new();
     /// <summary>ゲームの部屋（マップ全体）。建物の領域・通路・コンソールが UID で指す。1 つの部屋が、いくつかの建物にまたがってよい</summary>
     public List<MapRoom>? Rooms { get; init; }
     /// <summary>背景メッシュ（部屋・通路より奥。上ほど手前）</summary>
     public List<BackgroundSpec>? Backgrounds { get; init; }
-    /// <summary>何も無い所の色（ゲームのカメラの背景の色）。書かなければ、土台の船の色</summary>
+    /// <summary>何も無い所の色。書かなければ、土台の船の色</summary>
+    [ColorValue]
     public string? BackgroundColor { get; init; }
     /// <summary>景色: 雲・星・雪（先の物ほど手前）</summary>
     public List<ScenerySpec>? Scenery { get; init; }
@@ -30,10 +36,12 @@ public sealed record MapDocument
     public List<UnderlaySpec>? Underlays { get; init; }
     /// <summary>屋外（建物の外）に置いたオブジェクト。位置はワールド座標</summary>
     public List<PlacedObject>? Objects { get; init; }
-    /// <summary>ドアサボタージュで閉めたドアのタイプの既定（DoorOpenings。書かなければ auto）。部屋・ドアごとに変えられる</summary>
+    /// <summary>ドアの既定。ドアサボタージュで閉めたドアの開き方。auto = 封鎖時間が過ぎると開く、minigame = ミニゲームで開ける。書かなければ auto</summary>
+    [Choices("auto", "minigame")]
     public string? DoorOpening { get; init; }
-    /// <summary>タイプが auto（指定時間だけ封鎖）のドアを封鎖する秒数の既定（書かなければ 10）。部屋・ドアごとに変えられる</summary>
+    /// <summary>auto のドアを封鎖する秒数の既定（書かなければ 10）</summary>
     public double? DoorCloseSeconds { get; init; }
+    /// <summary>マップのベントの種類と、つながり</summary>
     public VentSpec? Vents { get; init; }
     /// <summary>はしご・ジップライン・移動足場</summary>
     public List<TransportSpec>? Transports { get; init; }
@@ -43,6 +51,7 @@ public sealed record MapDocument
     public MapTasks? Tasks { get; init; }
     /// <summary>足音・環境音・サボタージュの警報・ベントの音</summary>
     public MapSounds? Sounds { get; init; }
+    /// <summary>ミニマップの描き方</summary>
     public MinimapSpec? Minimap { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }
@@ -50,10 +59,15 @@ public sealed record MapDocument
 /// <summary>参考画像 1 枚。at は画像の左下（ワールド座標）。高さは、画像の縦横比で決まる</summary>
 public sealed record UnderlaySpec
 {
+    /// <summary>参考画像の id</summary>
     public string Id { get; init; } = "";
+    /// <summary>画像（プロジェクトの中のパス）</summary>
     public string Image { get; init; } = "";
+    /// <summary>画像の左下（ワールド座標）</summary>
     public WorldPoint At { get; init; }
+    /// <summary>幅（既定 20）。高さは画像の縦横比で決まる</summary>
     public double? Width { get; init; }
+    /// <summary>不透明度（0〜1。既定 0.5）</summary>
     public double? Opacity { get; init; }
     public const double DefaultWidth = 20, DefaultOpacity = 0.5;
 }
@@ -64,8 +78,11 @@ public sealed record UnderlaySpec
 /// </summary>
 public sealed record MapTasks
 {
+    /// <summary>共通のタスク</summary>
     public List<TaskRef>? Common { get; init; }
+    /// <summary>長いタスク</summary>
     public List<TaskRef>? Long { get; init; }
+    /// <summary>短いタスク</summary>
     public List<TaskRef>? Short { get; init; }
 }
 
@@ -84,18 +101,23 @@ public sealed record TaskRef
     public string? TaskType { get; init; }
 }
 
-/// <summary>マップの定義（出力では MapDefinition.json に分けて書く）</summary>
+/// <summary>マップの表示名と、このマップで追加する種類</summary>
 public sealed record MapDefinitionSpec
 {
+    /// <summary>マップの表示名（言語 → 文章。例: {"ja": "宇宙船"}）</summary>
     public Dictionary<string, string>? DisplayName { get; init; }
+    /// <summary>このマップで追加する部屋の種類</summary>
     public List<TypeDef>? SystemTypes { get; init; }
+    /// <summary>このマップで追加するタスクの種類</summary>
     public List<TypeDef>? TaskTypes { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }
 
 public sealed record TypeDef
 {
+    /// <summary>種類の名前（英数字）</summary>
     public string Name { get; init; } = "";
+    /// <summary>表示名（言語 → 文章。例: {"ja": "展望室", "en": "Observatory"}）</summary>
     public Dictionary<string, string>? Text { get; init; }
 }
 
@@ -116,18 +138,23 @@ public sealed record PackRef
 /// <summary>マップのスタイル（建物で書かなかった値の既定）</summary>
 public sealed record MapStyle
 {
-    /// <summary>
-    /// アセットテーマ（"パック/UID"）。map はマップのアセットテーマ（colors に書かなかった壁の色・縁の色）、
-    /// building は建物のアセットテーマ（patterns に書かなかった床・内壁・外壁のパターンと、足すドアの種類の既定）
-    /// </summary>
+    /// <summary>アセットテーマ。書かなかったパターン・ドア・色の既定</summary>
     public ThemeRefs? Themes { get; init; }
+    /// <summary>壁の既定</summary>
     public WallStyle? Wall { get; init; }
+    /// <summary>パターンの既定。アセットテーマより優先する</summary>
     public PatternStyle? Patterns { get; init; }
+    /// <summary>色の既定。アセットテーマより優先する</summary>
     public ColorStyle? Colors { get; init; }
+    /// <summary>輪郭線の太さ（既定 0.03）</summary>
     public double? LineWidth { get; init; }
+    /// <summary>出力する画像の、1 単位の画素数（既定 100）</summary>
     public double? Ppu { get; init; }
+    /// <summary>パターンの画像の、1 単位の画素数（既定 100）</summary>
     public double? PatternPpu { get; init; }
+    /// <summary>曲線を折れ線にするときの、画像での誤差（画素。既定 0.25）</summary>
     public double? CurveTolerancePx { get; init; }
+    /// <summary>当たり判定の曲線を折れ線にするときの誤差（画素。既定 1）</summary>
     public double? ColliderTolerancePx { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }
@@ -135,15 +162,20 @@ public sealed record MapStyle
 /// <summary>マップの style.themes</summary>
 public sealed record ThemeRefs
 {
+    /// <summary>マップのアセットテーマ（"パック/UID"）。壁の上面と輪郭線の色</summary>
     public string? Map { get; init; }
+    /// <summary>建物のアセットテーマ（"パック/UID"）。床・内壁・外壁のパターンと、追加するドアの種類</summary>
     public string? Building { get; init; }
 }
 
 public sealed record WallStyle
 {
+    /// <summary>壁の高さ（既定 0.7。ドアの高さと同じ）</summary>
     public double Height { get; init; } = 0.7;
+    /// <summary>壁の厚さ（既定 0.3）</summary>
     public double Thickness { get; init; } = 0.3;
-    /// <summary>壁の作りの標準（WallKinds。shell / embedded）。建物の walls.kind、辺の edge.wallKind で上書きする</summary>
+    /// <summary>壁の見た目。shell = 建物の外から見た壁（南の辺に外壁を描く）、embedded = 広い壁の中に部屋をくり抜いた形（外壁を描かない）、line = 内と外の両方に線を引く、open = 壁なし（歩いて出ることはできない）。書かなければ shell。建物と辺で変えられる</summary>
+    [Choices("shell", "embedded", "line", "open")]
     public string? Kind { get; init; }
 }
 
@@ -178,15 +210,23 @@ public static class WallFaces
 
 public sealed record PatternStyle
 {
+    /// <summary>床</summary>
     public string? Floor { get; init; }
+    /// <summary>内壁</summary>
     public string? Wall { get; init; }
+    /// <summary>外壁</summary>
     public string? Exterior { get; init; }
+    /// <summary>通行口の床</summary>
     public string? Passage { get; init; }
 }
 
 public sealed record ColorStyle
 {
+    /// <summary>壁の上面の色。書かなければマップのアセットテーマの色</summary>
+    [ColorValue]
     public string? Cap { get; init; }
+    /// <summary>輪郭線の色。書かなければマップのアセットテーマの色</summary>
+    [ColorValue]
     public string? Line { get; init; }
 }
 
@@ -196,9 +236,12 @@ public sealed record ColorStyle
 /// </summary>
 public sealed record GroundSpec
 {
+    /// <summary>地面の範囲 [左, 下, 右, 上]（ワールド座標）。この外へは出られない</summary>
     public double[] Rect { get; init; } = { -15, -10, 15, 10 };
+    /// <summary>床の見た目。null なら描かない。書かなければ既定の市松</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<GroundFloor> Floor { get; init; }
+    /// <summary>周りの壁の見た目。null なら描かない（通れないのは同じ）</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<GroundWall> Wall { get; init; }
 }
@@ -206,7 +249,9 @@ public sealed record GroundSpec
 /// <summary>地面の床: 2 色の市松パターン（colors。1 色なら無地）、1 枡の大きさ tile（ワールド単位）</summary>
 public sealed record GroundFloor
 {
+    /// <summary>市松の 2 色。1 色なら無地</summary>
     public List<string>? Colors { get; init; }
+    /// <summary>1 枡の大きさ。書かなければ 1</summary>
     public double? Tile { get; init; }
     /// <summary>書かなかったときに、ゲームのプラグインが描く床</summary>
     public static GroundFloor Usual => new() { Colors = ["#5A6273", "#4E5566"], Tile = 1 };
@@ -215,7 +260,10 @@ public sealed record GroundFloor
 /// <summary>地面の周りの壁（rect の外の帯）の色と厚さ</summary>
 public sealed record GroundWall
 {
+    /// <summary>色</summary>
+    [ColorValue]
     public string? Color { get; init; }
+    /// <summary>厚さ</summary>
     public double? Thickness { get; init; }
 }
 
@@ -225,10 +273,16 @@ public sealed record GroundWall
 /// </summary>
 public sealed record BackgroundSpec
 {
+    /// <summary>背景の id</summary>
     public string Id { get; init; } = "";
+    /// <summary>背景の形（ワールド座標）</summary>
     public ShapeSpec Shape { get; init; } = new();
+    /// <summary>くり抜く形</summary>
     public List<ShapeSpec>? Holes { get; init; }
+    /// <summary>塗る色</summary>
+    [ColorValue]
     public string? Color { get; init; }
+    /// <summary>縁の線。{} なら、色と太さはマップのスタイルの値。書かなければ線なし</summary>
     public OutlineSpec? Outline { get; init; }
     /// <summary>
     /// 屋外。書けば、ミニマップで屋外として塗り、面の縁（建物と重なる所を除く）を壁にする。書かなければ屋外ではない
@@ -238,10 +292,7 @@ public sealed record BackgroundSpec
     public Offset? Parallax { get; init; }
     /// <summary>この背景の上の、足音と環境音（建物の中を除く）</summary>
     public AreaSounds? Sounds { get; init; }
-    /// <summary>
-    /// 描き込み。面（形からくり抜きを抜いた物）に、上から順に描く: 面（area）・道（path）・散布（scatter）。
-    /// 描いた所は下の色を置き換える（重ならない平面分割にして、色ごとに三角形に分ける）。面の外ははみ出さない
-    /// </summary>
+    /// <summary>描き込み（上から順に手前）。描いた所は下の色を置き換え、面の外には出ない</summary>
     public List<PaintSpec>? Paint { get; init; }
 }
 
@@ -257,31 +308,45 @@ public sealed record BackgroundSpec
 /// </summary>
 public sealed record PaintSpec
 {
+    /// <summary>描き込みの id</summary>
     public string? Id { get; init; }
+    /// <summary>種類。area = 形を塗る、path = 道、scatter = 散布ブラシ、stamp = メッシュスタンプ</summary>
+    [Choices("area", "path", "scatter", "stamp")]
     public string Kind { get; init; } = "area";
+    /// <summary>色。scatter では colors の代わり</summary>
+    [ColorValue]
     public string? Color { get; init; }
+    /// <summary>塗る形（area）</summary>
     public ShapeSpec? Shape { get; init; }
+    /// <summary>道が通る点（path。2 つ以上）</summary>
     public List<CurvePoint>? Points { get; init; }
+    /// <summary>道の幅（path）</summary>
     public double? Width { get; init; }
+    /// <summary>縁の内側の帯（area・path・scatter）</summary>
     public RimSpec? Rim { get; init; }
+    /// <summary>散布の範囲にする、ほかの描き込みの id（scatter）。書かなければ、まだ何も描いていない所</summary>
     public string? Within { get; init; }
+    /// <summary>1 平方単位あたりの数（scatter）</summary>
     public double? Density { get; init; }
+    /// <summary>大きさ [最小, 最大]（scatter）</summary>
     public double[]? Size { get; init; }
+    /// <summary>色。1 つごとに、どれかになる（scatter）</summary>
     public List<string>? Colors { get; init; }
+    /// <summary>並びを決める数（scatter）</summary>
     public int? Seed { get; init; }
-    /// <summary>散布ブラシ（scatter）</summary>
+    /// <summary>散布ブラシのアセット（scatter。"パック/UID"）</summary>
     public string? Brush { get; init; }
     /// <summary>基準の角度（度。scatter・stamp）</summary>
     public double? Angle { get; init; }
-    /// <summary>角度の振れ幅（度。scatter）</summary>
+    /// <summary>角度の振れ幅（度。0〜180、既定 180。scatter）</summary>
     public double? AngleJitter { get; init; }
     /// <summary>散布の範囲のマスク（scatter）</summary>
     public PaintMaskSpec? Mask { get; init; }
-    /// <summary>メッシュスタンプ（stamp）</summary>
+    /// <summary>メッシュスタンプのアセット（stamp。"パック/UID"）</summary>
     public string? Stamp { get; init; }
     /// <summary>スタンプを置く所（stamp。スタンプの原点）</summary>
     public WorldPoint? At { get; init; }
-    /// <summary>スタンプの大きさの倍率（stamp）</summary>
+    /// <summary>大きさの倍率（既定 1。stamp）</summary>
     public double? Scale { get; init; }
     /// <summary>表示しない（生成でも描かない）</summary>
     public bool? Hidden { get; init; }
@@ -324,8 +389,11 @@ public sealed record PaintSpec
 /// </summary>
 public sealed record PaintMaskSpec
 {
+    /// <summary>PNG（プロジェクトの中のパス）</summary>
     public string Image { get; init; } = "";
+    /// <summary>画像の左下のワールド座標</summary>
     public WorldPoint Origin { get; init; }
+    /// <summary>1 単位の画素数（既定 8）</summary>
     public double? Ppu { get; init; }
 }
 
@@ -334,30 +402,39 @@ public sealed record RimSpec
 {
     /// <summary>width を書かないときの幅</summary>
     public const double DefaultWidth = 0.06;
+    /// <summary>幅（既定 0.06）</summary>
     public double? Width { get; init; }
+    /// <summary>色</summary>
+    [ColorValue]
     public string? Color { get; init; }
 }
 
 /// <summary>曲線の点。曲線は点を滑らかに通る。corner を true にした点は角にする</summary>
 public sealed record CurvePoint
 {
+    /// <summary>位置</summary>
     public WorldPoint At { get; init; }
+    /// <summary>角にする。書かなければ滑らかに通る</summary>
     public bool? Corner { get; init; }
 }
 
 /// <summary>屋外の設定。shadow: 縁の壁で視界を遮るか（書かなければ遮る）</summary>
 public sealed record OutdoorSpec
 {
+    /// <summary>縁の壁で視界を遮るか。書かなければ遮る</summary>
     public bool? Shadow { get; init; }
 }
 
 /// <summary>形（ワールド座標）。polygon（点の並び）・rect（[x0, y0, x1, y1]）・circle（{center, radius}）のどれか 1 つ</summary>
 public sealed record ShapeSpec
 {
+    /// <summary>多角形の点の並び</summary>
     public List<WorldPoint>? Polygon { get; init; }
+    /// <summary>四角 [左, 下, 右, 上]</summary>
     public double[]? Rect { get; init; }
+    /// <summary>円</summary>
     public CircleShape? Circle { get; init; }
-    /// <summary>曲線。点を滑らかに通る閉じた曲線（CurvePoint.corner の点は角）</summary>
+    /// <summary>滑らかに閉じた曲線が通る点</summary>
     public List<CurvePoint>? Curve { get; init; }
 
     /// <summary>形の書き方の誤り（無ければ null）</summary>
@@ -375,13 +452,18 @@ public sealed record ShapeSpec
 
 public sealed record CircleShape
 {
+    /// <summary>中心</summary>
     public WorldPoint Center { get; init; }
+    /// <summary>半径</summary>
     public double Radius { get; init; }
 }
 
 public sealed record OutlineSpec
 {
+    /// <summary>線の色</summary>
+    [ColorValue]
     public string? Color { get; init; }
+    /// <summary>線の太さ</summary>
     public double? Width { get; init; }
 }
 
@@ -393,6 +475,7 @@ public sealed record SpawnSpec
 {
     /// <summary>初期スポーン地点（ゲームを始めたとき）</summary>
     public WorldPoint Center { get; init; }
+    /// <summary>並ぶ円の半径（既定 1.6）</summary>
     public double Radius { get; init; } = Spawns.DefaultRadius;
     /// <summary>会議後のスポーン地点（会議を始めたときに集め、会議の後はここから動く）。書かなければ初期スポーン地点と同じ</summary>
     public WorldPoint? Meeting { get; init; }
@@ -469,9 +552,10 @@ public sealed record MapRoom
     public string? SystemType { get; init; }
     /// <summary>ミニマップでの部屋名と人数の位置（書かなければ、部屋の重心から決める）</summary>
     public RoomMinimap? Minimap { get; init; }
-    /// <summary>この部屋のドアのタイプ（DoorOpenings。書かなければマップの doorOpening）</summary>
+    /// <summary>この部屋のドアの既定。ドアサボタージュで閉めたドアの開き方。auto = 封鎖時間が過ぎると開く、minigame = ミニゲームで開ける。書かなければマップの値</summary>
+    [Choices("auto", "minigame")]
     public string? DoorOpening { get; init; }
-    /// <summary>この部屋のドアの封鎖時間（秒。書かなければマップの doorCloseSeconds）</summary>
+    /// <summary>この部屋のドアの封鎖時間（秒）。書かなければマップの値</summary>
     public double? DoorCloseSeconds { get; init; }
 
     /// <summary>表示名（エディタ）。ゲームの中の部屋名は、種類（SystemType）の訳だけで決まる</summary>
@@ -481,7 +565,9 @@ public sealed record MapRoom
 /// <summary>ミニマップでの位置（ワールド座標）。書かなければ既定（部屋名は重心、人数はその下）</summary>
 public sealed record RoomMinimap
 {
+    /// <summary>部屋名の位置。書かなければ部屋の重心</summary>
     public WorldPoint? LabelAt { get; init; }
+    /// <summary>アドミンの人数の位置。書かなければ部屋名の下</summary>
     public WorldPoint? CountAt { get; init; }
     /// <summary>ドアのサボタージュのボタンの位置（書かなければ人数の下。機能的なドアのある部屋にだけ出す）</summary>
     public WorldPoint? DoorAt { get; init; }
@@ -531,7 +617,9 @@ public sealed record DoorAttach
 
 public sealed record MinimapSpec
 {
+    /// <summary>マップの周りの余白（ミニマップの単位。既定 0.6）</summary>
     public double? Padding { get; init; }
+    /// <summary>線の太さ（画素。既定 3）</summary>
     public double? LineWidthPx { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }

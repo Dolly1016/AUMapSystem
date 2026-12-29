@@ -1,11 +1,13 @@
 namespace AUMapSystem.Core;
 
-/// <summary>割り当てた環境音 1 つ。Volume・Distance を書かなければ、アセットの値</summary>
+/// <summary>割り当てた環境音 1 つ</summary>
 public sealed record AmbientUse
 {
     /// <summary>環境音のアセット（"パック/UID"）</summary>
     public string Type { get; init; } = "";
+    /// <summary>音量（0〜2）。書かなければアセットの値</summary>
     public double? Volume { get; init; }
+    /// <summary>聞こえる距離。書かなければアセットの値</summary>
     public double? Distance { get; init; }
 }
 
@@ -22,7 +24,9 @@ public sealed record MapSounds
     public List<AmbientUse>? OutdoorAmbients { get; init; }
     /// <summary>サボタージュの警報</summary>
     public string? Alarm { get; init; }
+    /// <summary>ベントに入る音</summary>
     public string? VentEnter { get; init; }
+    /// <summary>ベントから出る音</summary>
     public string? VentExit { get; init; }
     /// <summary>ベントの間を移動する音。移動のたびに、どれかが鳴る</summary>
     public List<string>? VentMove { get; init; }
@@ -34,7 +38,7 @@ public sealed record MapSounds
 /// <summary>領域・通路・背景の音</summary>
 public sealed record AreaSounds
 {
-    /// <summary>足音のアセット。書かなければ、床のパターンの足音</summary>
+    /// <summary>足音のアセット（"パック/UID"）。書かなければ、床のパターンの足音</summary>
     public string? Footstep { get; init; }
     /// <summary>そこにいる間だけ鳴る環境音（距離のあるアセットは、離れても小さく聞こえる）。領域で書かなければ、建物の既定の領域の物。空の並びなら、鳴らさない</summary>
     public List<AmbientUse>? Ambients { get; init; }

@@ -22,7 +22,7 @@ public static class OperationCatalog
     /// <summary>JSON の操作を読む（"op"・"as" は除いて渡す）</summary>
     public static Operation Parse(string name, JsonObject arguments)
     {
-        if (!ByName.TryGetValue(name, out var type)) throw new OperationException("op.error.unknownOp", new { name });
+        if (!ByName.TryGetValue(name, out var type)) throw Unknown(name);
         ModelShape.Check(type, arguments, name);
         foreach (var (key, p) in ModelShape.Keys(type))
             if (Required(p) && arguments[key] == null) throw new OperationException("op.error.missing", new { path = $"{name}.{key}" });
@@ -39,14 +39,31 @@ public static class OperationCatalog
     public static string ArgumentText(string name, string key) =>
         UiText.Has($"op.{name}.{key}") ? UiText.T($"op.{name}.{key}") : UiText.T($"op.arg.{key}");
 
+    /// <summary>知らない名前の誤り。同じまとまりの操作か、まとまりの一覧を添える</summary>
+    static OperationException Unknown(string name)
+    {
+        var near = Names.Where(n => n.StartsWith(name.Split('.')[0] + ".", StringComparison.Ordinal)).ToList();
+        return new("op.error.unknownOp", new { name, groups = string.Join(", ", near.Count > 0 ? near : Names.Select(n => n.Split('.')[0]).Distinct()) });
+    }
+
+    /// <summary>名前か、まとまり（"door" なら door.add・door.set など）に当たる操作。無ければ OperationException</summary>
+    public static IEnumerable<string> Matching(string name)
+    {
+        if (ByName.ContainsKey(name)) return [name];
+        var group = Names.Where(n => n.StartsWith(name + ".", StringComparison.Ordinal)).ToList();
+        return group.Count > 0 ? group : throw Unknown(name);
+    }
+
+    /// <summary>操作の名前と、1 行の説明だけ</summary>
+    public static JsonObject Summary(IEnumerable<string> names) => new(names.Select(n => KeyValuePair.Create(n, (JsonNode?)UiText.T($"op.{n}"))));
+
     /// <summary>操作の説明（引数の型と、型の中身も）</summary>
-    public static JsonObject Describe(IEnumerable<string>? names = null)
+    public static JsonObject Describe(IEnumerable<string> names)
     {
         var types = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         var ops = new JsonArray();
-        foreach (var name in names ?? Names)
+        foreach (var name in names)
         {
-            if (!ByName.ContainsKey(name)) throw new OperationException("op.error.unknownOp", new { name });
             ops.Add(new JsonObject
             {
                 ["op"] = name, ["description"] = UiText.T($"op.{name}"),

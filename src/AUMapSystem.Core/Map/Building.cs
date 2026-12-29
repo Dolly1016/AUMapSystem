@@ -14,11 +14,12 @@ public sealed record Building
     public string Format { get; init; } = FormatName;
     /// <summary>UID（b-…）。置き場所（.aumap の buildings[].id）・接続・通路の端はこれで指す</summary>
     public string Id { get; init; } = "";
-    /// <summary>表示名（画面に出す。書かなければ UID）</summary>
+    /// <summary>表示名</summary>
     public string? Name { get; init; }
-    /// <summary>建物のアセットテーマ（"パック/UID"）。書かなかった床・内壁・外壁のパターンと、足すドアの種類の既定。書かなければマップの style.themes.building</summary>
+    /// <summary>建物のアセットテーマ（"パック/UID"）。書かなかった床・内壁・外壁のパターンと、追加するドアの種類の既定。書かなければマップの物</summary>
     public string? Theme { get; init; }
     public Outline Outline { get; init; } = new VertexOutline();
+    /// <summary>壁</summary>
     public Walls? Walls { get; init; }
     public List<Door>? Doors { get; init; }
     /// <summary>壁に付ける窓</summary>
@@ -26,11 +27,13 @@ public sealed record Building
     /// <summary>曲線の天井</summary>
     public List<WallCeiling>? Ceilings { get; init; }
     public Interior? Interior { get; init; }
+    /// <summary>マスク画像。塗った所だけ、パターンのバリエーション（影など）を切り替える</summary>
     public List<Mask>? Masks { get; init; }
     /// <summary>カスタムレイヤー: 生成した画像の上に、最後に重ねるイラスト（PSD）。書き出しはエディタのペイント</summary>
     public Artwork? Artwork { get; init; }
     /// <summary>建物に置く物（小物・コンソール）。座標は建物の座標系</summary>
     public List<PlacedObject>? Objects { get; init; }
+    /// <summary>ミニマップでの描き方</summary>
     public BuildingMinimap? Minimap { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     /// <summary>通路の枠の、決まった場所（生成のときに LinkCorridors が付ける）</summary>
@@ -103,23 +106,23 @@ public sealed record PlacedObject
 {
     /// <summary>UID（o-…）。古いデータは名前のまま</summary>
     public string Id { get; init; } = "";
-    /// <summary>表示名（書かなければアセットの名前）</summary>
+    /// <summary>表示名。書かなければアセットの名前</summary>
     public string? Name { get; init; }
-    /// <summary>オブジェクトの種類（"パック/UID"）</summary>
+    /// <summary>オブジェクトのアセット（"パック/UID"。節は objects）</summary>
     public string? Object { get; init; }
     /// <summary>ゲームの装置（Devices）。ベントは画像もゲームの物なので、object を書かない。ほかの装置は object の画像を使う</summary>
     public string? Device { get; init; }
-    /// <summary>調べる装置の設定（書かない項目は、アセットの device の値、種類の既定値）</summary>
+    /// <summary>調べる装置の設定。書かない項目は、アセットの値、種類の既定値の順で決まる</summary>
     public DeviceSpec? DeviceSettings { get; init; }
-    /// <summary>絵の基準点（アセットの pivot）を置く位置。建物の座標系</summary>
+    /// <summary>基準点（アセットの pivot）を置く位置（建物の座標。屋外ならワールド座標）</summary>
     public RoomPoint At { get; init; }
     /// <summary>画像を左右に反転する（アセットの当たり判定・影の形と、カメラが写す位置も。カスタムの形は、書いたまま使う）</summary>
     public bool? FlipX { get; init; }
     /// <summary>描く位置（ObjectLayers。書かなければアセットの layer、それも無ければ just）</summary>
     public string? Layer { get; init; }
-    /// <summary>当たり判定（書かなければアセットの形）</summary>
+    /// <summary>当たり判定。書かなければアセットの形</summary>
     public ObjectShapeSpec? Collider { get; init; }
-    /// <summary>影（書かなければアセットの形）</summary>
+    /// <summary>視界を遮る形。書かなければアセットの形</summary>
     public ObjectShapeSpec? Shadow { get; init; }
     /// <summary>前面マスク（書かなければアセットの物）</summary>
     public FrontMask? FrontMask { get; init; }
@@ -131,6 +134,7 @@ public sealed record PlacedObject
     public Offset? Parallax { get; init; }
     /// <summary>ここから鳴る環境音。離れると小さくなる</summary>
     public List<AmbientUse>? Ambients { get; init; }
+    /// <summary>コンソールの設定。書けば、タスクなどのコンソールになる</summary>
     public ConsoleSpec? Console { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }
@@ -141,7 +145,10 @@ public sealed record PlacedObject
 /// </summary>
 public sealed record ObjectShapeSpec
 {
+    /// <summary>asset = アセットの形（既定）、custom = points、none = 置かない</summary>
+    [Choices("asset", "custom", "none")]
     public string? Use { get; init; }
+    /// <summary>基準点からの多角形（custom のとき）</summary>
     public List<RoomPoint>? Points { get; init; }
 }
 
@@ -152,13 +159,17 @@ public sealed record ObjectShapeSpec
 /// </summary>
 public sealed record FrontMask
 {
+    /// <summary>asset = アセットの前面マスク（既定）、custom = image、none = 使わない。柵のアセットは前面マスクを持たない</summary>
+    [Choices("asset", "custom", "none")]
     public string? Use { get; init; }
     /// <summary>マスク画像（PSD。プロジェクトの中のパス）。オブジェクトの物は、反転する前のオブジェクトの画像の全体に重ねる</summary>
     public string? Image { get; init; }
-    /// <summary>柵のマスク画像の、左下の位置（建物の座標系）と、1 単位の画素数</summary>
+    /// <summary>柵のマスク画像の、左下の位置（建物の座標）</summary>
     public RoomPoint? At { get; init; }
+    /// <summary>柵のマスク画像の、1 単位の画素数</summary>
     public double? Ppu { get; init; }
-    /// <summary>塗った所を描く位置（FrontMaskDepths。書かなければ前面）</summary>
+    /// <summary>塗った所を描く位置。front = いつもプレイヤーより手前（既定）、just = 位置によってプレイヤーと前後する、at = y で決めた位置で前後する</summary>
+    [Choices("front", "just", "at")]
     public string? Depth { get; init; }
     /// <summary>depth が at のときの、前後を決める y。柵は建物の座標、オブジェクトは基準点からのずれ（動かすと付いて行く）</summary>
     public double? Y { get; init; }
@@ -206,21 +217,27 @@ public static class ObjectLayers
 /// <summary>コンソールの設定（ゲームの Console コンポーネント）</summary>
 public sealed record ConsoleSpec
 {
-    /// <summary>受け付けるタスクの種類（TaskTypes の名前）</summary>
+    /// <summary>受け付けるタスクの種類（ゲームの TaskTypes の名前。例: SubmitScan）</summary>
     public List<string>? TaskTypes { get; init; }
     /// <summary>段階を限って受け付けるタスク（ゲームの ValidTasks）</summary>
     public List<ValidTaskSpec>? ValidTasks { get; init; }
+    /// <summary>同じタスクのコンソールを見分ける番号（0 から）。書かなければアセットの値、それも無ければ 0</summary>
     public int? ConsoleId { get; init; }
-    /// <summary>部屋（建物の rooms[].id）。書かなければ、置いた位置の領域の部屋</summary>
+    /// <summary>部屋（部屋の UID・表示名）。書かなければ、置いた位置の領域の部屋</summary>
     public string? Room { get; init; }
+    /// <summary>使える距離。書かなければアセットの値、それも無ければ 1</summary>
     public double? UsableDistance { get; init; }
+    /// <summary>壁ごしには使えないようにする</summary>
     public bool? CheckWalls { get; init; }
+    /// <summary>下側（南）からだけ使えるようにする</summary>
     public bool? OnlyFromBelow { get; init; }
+    /// <summary>同じ部屋の中からだけ使えるようにする</summary>
     public bool? OnlySameRoom { get; init; }
 }
 
 public sealed record ValidTaskSpec
 {
+    /// <summary>タスクの種類</summary>
     public string TaskType { get; init; } = "";
     /// <summary>[最初の段階, 最後の段階]（0 から）</summary>
     public int[] Steps { get; init; } = { 0, 0 };
@@ -264,7 +281,8 @@ public sealed record OutlineEnd(string Pointer, string Building, string? Door, W
 
 public sealed record VertexOutline : Outline
 {
-    /// <summary>visible（既定）か floor</summary>
+    /// <summary>輪郭の意味。visible = 見える床の縁（既定）、floor = 壁の足元の線</summary>
+    [Choices("visible", "floor")]
     public string? ModeValue { get; init; }
     public override string Mode => ModeValue ?? "visible";
     public override bool IsRoom => true;
@@ -297,6 +315,7 @@ public sealed record VertexOutline : Outline
 /// </summary>
 public sealed record WallTopOverlay
 {
+    /// <summary>描く奥行き（小さいほど手前。既定 -1 = プレイヤーや建物より手前）</summary>
     public double? Z { get; init; }
     public const double DefaultZ = -1;
 }
@@ -308,8 +327,12 @@ public sealed record WallTopOverlay
 /// </summary>
 public sealed record WallOverride
 {
+    /// <summary>辺（始点の頂点）</summary>
     public string Edge { get; init; } = "";
+    /// <summary>範囲 [始め, 終わり]。辺の始点が 0、終点が 1 の割合か、ドア</summary>
     public RangePoint[] Range { get; init; } = { RangePoint.Of(0), RangePoint.Of(1) };
+    /// <summary>この範囲の壁の見た目。shell・embedded・line の意味は、辺の wallKind と同じ</summary>
+    [Choices("shell", "embedded", "line")]
     public string Kind { get; init; } = "";
 }
 
@@ -327,7 +350,7 @@ public static class WallOverrideRanges
 {
     /// <summary>
     /// 範囲を、辺の始点を 0・終点を 1 とした割合 (t0, t1) に直す。Edge は辺の始点の頂点の番号。
-    /// 直せなければ Error: "edge"（辺の頂点が無い）/ "door"（ドアがその辺に無い）/ "range"（0 ≤ 始め < 終わり ≤ 1 でない）。
+    /// 直せなければ Error: "edge"（辺の頂点が無い）/ "door"（ドアがその辺に無い）/ "range"（0 ≤ 始め &lt; 終わり ≤ 1 でない）。
     /// ドアの割合は、ドアの at（辺の始点からの距離）/ 辺の長さ（ドアの中心）
     /// </summary>
     public static (int Edge, double T0, double T1, string? Error) Resolve(VertexOutline vo, IReadOnlyList<Door>? doors, WallOverride ov)
@@ -363,13 +386,18 @@ public sealed record LinkOutline : Outline
     public override LinkOutline? AsLink() => this;
     public override IReadOnlyList<OutlineEnd> LinkedTo => Ends.Select((e, i) => new OutlineEnd($"/outline/ends/{i}", e.Building, e.Door, e.At)).ToList();
     public override IReadOnlyList<WorldPoint> Waypoints => Via ?? [];
+    /// <summary>つなぐ建物。始めの 2 つが本線、3 つ目からは本線への枝</summary>
     public List<LinkEnd> Ends { get; init; } = new();
     /// <summary>本線が通る点（ワールド座標）</summary>
     public List<WorldPoint>? Via { get; init; }
+    /// <summary>道の幅。書かなければ、左右に進む道は 1.1、上下に進む道は 1.4</summary>
     public double? Width { get; init; }
-    /// <summary>曲がり角: square（既定）/ bevel（斜め）/ round（丸）</summary>
+    /// <summary>曲がり角。square = 直角（既定）、bevel = 斜め、round = 丸</summary>
+    [Choices("square", "bevel", "round")]
     public string? Corner { get; init; }
+    /// <summary>曲がり角の大きさ（bevel・round。既定 0.5）</summary>
     public double? CornerSize { get; init; }
+    /// <summary>通路の枠</summary>
     public CorridorFrames? Frames { get; init; }
 
     internal override void WriteProperties(Utf8JsonWriter w, JsonSerializerOptions o)
@@ -387,8 +415,11 @@ public sealed record LinkOutline : Outline
 /// <summary>通路の端: 建物。door を書けばそのドア、at を書けばその点に近い壁、どちらも無ければ自動</summary>
 public sealed record LinkEnd
 {
+    /// <summary>つなぐ部屋の建物</summary>
     public string Building { get; init; } = "";
+    /// <summary>つなぐドア。書かなければ、at に近い壁か、自動で決めた壁に通行口を作る</summary>
     public string? Door { get; init; }
+    /// <summary>この点に近い壁につなぐ（ワールド座標）</summary>
     public WorldPoint? At { get; init; }
     /// <summary>この端の開口と、そこから延びる道の幅（書かなければ、通路の幅）。ドアにつなぐ端では使わない</summary>
     public double? Width { get; init; }
@@ -398,7 +429,9 @@ public sealed record LinkEnd
 
 public sealed record DoorRef
 {
+    /// <summary>建物</summary>
     public string Building { get; init; } = "";
+    /// <summary>ドア</summary>
     public string Door { get; init; } = "";
 }
 
@@ -413,6 +446,7 @@ public sealed record Vertex
     public string Id { get; init; } = "";
     /// <summary>表示名（名前付きの頂点）</summary>
     public string? Name { get; init; }
+    /// <summary>位置（建物の座標）</summary>
     public RoomPoint At { get; init; }
     public EdgeProps? Edge { get; init; }
     /// <summary>読んだときに UID が無かった（仮の UID）。書くときは、名前か参照が無ければ UID を書かない</summary>
@@ -421,13 +455,17 @@ public sealed record Vertex
 
 public sealed record EdgeProps
 {
+    /// <summary>辺の曲線。書かなければまっすぐ</summary>
     public Curve? Curve { get; init; }
+    /// <summary>この辺の壁の高さ。書かなければ建物の値</summary>
     public double? WallHeight { get; init; }
-    /// <summary>この辺の壁の作り（WallKinds）。書かなければ建物の walls.kind、マップの style.wall.kind</summary>
+    /// <summary>この辺の壁の見た目。shell = 建物の外から見た壁（南の辺に外壁を描く）、embedded = 広い壁の中に部屋をくり抜いた形（外壁を描かない）、line = 内と外の両方に線を引く、open = 壁なし（歩いて出ることはできない）。書かなければ建物の値</summary>
+    [Choices("shell", "embedded", "line", "open")]
     public string? WallKind { get; init; }
-    /// <summary>この辺の壁の厚さ。書かなければ建物の walls.thickness、マップの style.wall.thickness</summary>
+    /// <summary>この辺の壁の厚さ。書かなければ建物の値</summary>
     public double? WallThickness { get; init; }
-    /// <summary>この辺の壁面の描き方（WallFaces）。書かなければ、部屋の中に見える壁面は内壁、外に見える壁面は外壁</summary>
+    /// <summary>壁面の描き方。inner = 内壁、outer = 外壁。書かなければ、部屋の中に見える壁面は内壁、外に見える壁面は外壁</summary>
+    [Choices("inner", "outer")]
     public string? WallFace { get; init; }
     /// <summary>壁なし（open）の辺に立てる柵。同じ柵の辺が続く所は 1 本につながる</summary>
     public Railing? Railing { get; init; }
@@ -445,9 +483,10 @@ public sealed record FloorRim
     public double? Width { get; init; }
     /// <summary>手前に見える側面の高さ（書かなければアセットの値。それも無ければ側面なし）</summary>
     public double? Height { get; init; }
-    /// <summary>縁の色（"#RRGGBB"。書かなければアセットの値。それも無ければ建物の壁の色）</summary>
+    /// <summary>縁の色。書かなければアセットの値、それも無ければ建物の壁の色</summary>
+    [ColorValue]
     public string? Color { get; init; }
-    /// <summary>スクリプトのプロパティの値（アセットの values に重ねる）</summary>
+    /// <summary>スクリプトのプロパティの値（プロパティの名前 → 値）。アセットの values に重ねる</summary>
     public Dictionary<string, System.Text.Json.Nodes.JsonNode?>? Values { get; init; }
 }
 
@@ -472,6 +511,7 @@ public sealed record Curve
     public List<RoomPoint>? Bezier { get; init; }
     /// <summary>3 点を通る円弧の、間の点</summary>
     public RoomPoint? Arc { get; init; }
+    /// <summary>円の一部。辺を弦とする</summary>
     public CircleCurve? Circle { get; init; }
 }
 
@@ -479,8 +519,10 @@ public sealed record CircleCurve
 {
     /// <summary>辺を弦とする円の何割（0〜1）</summary>
     public double Fraction { get; init; }
-    /// <summary>out（既定。外へ膨らむ）/ in</summary>
+    /// <summary>膨らむ向き。out = 外（既定）、in = 内</summary>
+    [Choices("out", "in")]
     public string? Bulge { get; init; }
+    /// <summary>輪郭にならなかった側の円弧を、領域の境界として使う</summary>
     public bool? Divider { get; init; }
 }
 
@@ -489,32 +531,43 @@ public sealed record CircleCurve
 /// <summary>外周の壁</summary>
 public sealed record Walls
 {
+    /// <summary>壁の高さ。書かなければマップの値</summary>
     public double? Height { get; init; }
+    /// <summary>壁の厚さ。書かなければマップの値</summary>
     public double? Thickness { get; init; }
-    /// <summary>この建物の壁の作りの標準（WallKinds）。書かなければマップの style.wall.kind</summary>
+    /// <summary>壁の見た目。shell = 建物の外から見た壁（南の辺に外壁を描く）、embedded = 広い壁の中に部屋をくり抜いた形（外壁を描かない）、line = 内と外の両方に線を引く、open = 壁なし（歩いて出ることはできない）。書かなければマップの値</summary>
+    [Choices("shell", "embedded", "line", "open")]
     public string? Kind { get; init; }
-    /// <summary>この建物の壁の色（"#RRGGBB"。試作）。書かなければマップの style.colors.cap</summary>
+    /// <summary>壁の上面の色。書かなければマップの style.colors.cap</summary>
+    [ColorValue]
     public string? Color { get; init; }
+    /// <summary>内壁のパターン（"パック/UID"）。書かなければマップの既定</summary>
     public string? Pattern { get; init; }
     /// <summary>外壁のパターン。null なら外壁を描かない。書かなければスタイルの既定</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<string> Exterior { get; init; }
+    /// <summary>影の付け方。範囲ごとに、壁のパターンのバリエーション（影ありなど）を切り替える</summary>
     public List<WallShadingLayer>? Shading { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
 }
 
 public sealed record VertexSpan
 {
+    /// <summary>始めの頂点</summary>
     public string From { get; init; } = "";
+    /// <summary>終わりの頂点（輪郭を左回りにたどる）</summary>
     public string To { get; init; } = "";
 }
 
 public sealed record WallShadingLayer
 {
+    /// <summary>かかる壁の範囲</summary>
     public VertexSpan Along { get; init; } = new();
-    /// <summary>上書きする {次元: 値}</summary>
+    /// <summary>切り替えるバリエーション（名前 → 値。例: {"Shadow": "On"}）</summary>
     public Dictionary<string, string> Set { get; init; } = new();
+    /// <summary>混ぜる強さ（0〜1。既定 1）</summary>
     public double Blend { get; init; } = 1;
+    /// <summary>影の下の端の形</summary>
     public ShadingProfile Profile { get; init; } = new();
 }
 
@@ -522,6 +575,8 @@ public sealed record ShadingProfile
 {
     /// <summary>[区間の中の位置 0〜1, 上からの深さ 0〜1]</summary>
     public List<double[]> Points { get; init; } = new();
+    /// <summary>点の間のつなぎ方。linear = 直線（既定）、smooth = 滑らか</summary>
+    [Choices("linear", "smooth")]
     public string? Interpolation { get; init; }
 }
 
@@ -549,28 +604,33 @@ public sealed record Door : IDoor
     public string Id { get; init; } = "";
     /// <summary>表示名</summary>
     public string? Name { get; init; }
-    /// <summary>辺の始点の頂点の UID</summary>
+    /// <summary>辺（始点の頂点）</summary>
     public string Edge { get; init; } = "";
     /// <summary>辺の始点からドアの中心まで</summary>
     public double At { get; init; }
+    /// <summary>ドアのアセット（"パック/UID"。節は doors）</summary>
     public string Type { get; init; } = "";
     /// <summary>ドアの無い通行口。壁を抜いて通れるようにするだけで、ドアは置かない（type は書かない）</summary>
     public bool? Doorless { get; init; }
-    /// <summary>通行口の幅と、敷居のパターン（"パック/UID"）。ドアでは使わない</summary>
+    /// <summary>通行口の幅（doorless のとき）。書かなければ、左右に通る口は 1、上下に通る口は 1.3</summary>
     public double? Width { get; init; }
+    /// <summary>通行口の敷居のパターン（doorless のとき。"パック/UID"）</summary>
     public string? Threshold { get; init; }
-    /// <summary>機能的なドア: false なら開け閉めしない、開いたドアの絵だけを置く（書かなければ true）</summary>
+    /// <summary>false なら開け閉めせず、開いたドアの画像だけを置く。書かなければ true</summary>
     public bool? Functional { get; init; }
-    /// <summary>仕組み（DoorMechanisms。書かなければドアサボタージュで閉まる）</summary>
+    /// <summary>仕組み。sensor = 近づくと開く、maze = 迷路（試合ごとに開くドアが変わる小部屋）、mazeExit = 迷路の出口。書かなければドアサボタージュで閉まる</summary>
+    [Choices("sensor", "maze", "mazeExit")]
     public string? Mechanism { get; init; }
-    /// <summary>近づくと開くドアの、反応する距離</summary>
+    /// <summary>sensor が反応する距離（0 より大きく 10 以下。書かなければ 1）</summary>
     public double? Distance { get; init; }
-    /// <summary>ドアサボタージュで閉めたときのタイプ（DoorOpenings。書かなければ部屋の設定）</summary>
+    /// <summary>ドアサボタージュで閉めたドアの開き方。auto = 封鎖時間が過ぎると開く、minigame = ミニゲームで開ける。書かなければ部屋の値</summary>
+    [Choices("auto", "minigame")]
     public string? Opening { get; init; }
-    /// <summary>封鎖時間（秒。書かなければ部屋の設定）</summary>
+    /// <summary>封鎖時間（秒）。書かなければ部屋の値</summary>
     public double? CloseSeconds { get; init; }
-    /// <summary>このドアを閉める部屋（マップの rooms[] の UID。書かなければ、ドアの内側の領域の部屋）</summary>
+    /// <summary>このドアを閉める部屋。書かなければ、ドアの内側の領域の部屋</summary>
     public string? Room { get; init; }
+    /// <summary>アセットの値の代わり（width・wallHeight など、ドアのアセットに書く項目）</summary>
     public JsonObject? Override { get; init; }
     /// <summary>通路につなぐ開口で、床が外へ続く長さ（生成のときに、通路の端の reach から決まる）</summary>
     [JsonIgnore] public double? Reach { get; init; }
@@ -589,10 +649,11 @@ public sealed record Interior
 
 public sealed record Partition
 {
+    /// <summary>線の点（建物の座標）。輪郭かほかの境界に届かせると、床が 2 つの領域に分かれる</summary>
     public List<RoomPoint> Points { get; init; } = new();
-    /// <summary>曲線の境界（試作）。書けば points の代わりに、この点を滑らかに通る（corner の点は角）</summary>
+    /// <summary>点を滑らかに通る線。points の代わり</summary>
     public List<CurvePoint>? Curve { get; init; }
-    /// <summary>null なら壁の無い境界</summary>
+    /// <summary>壁。null なら壁の無い境界</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<PartitionWall> Wall { get; init; }
     /// <summary>通行口（壁を抜いて通れるようにする所。ドアは置かない）</summary>
@@ -601,21 +662,22 @@ public sealed record Partition
     public List<PartitionDoor>? Doors { get; init; }
     /// <summary>境界の壁に付ける窓（edge は書かない。位置は、境界の折れ線の始めから）</summary>
     public List<WallWindow>? Windows { get; init; }
-    /// <summary>境界に立てる柵（試作。壁の無い境界に）</summary>
+    /// <summary>境界に立てる柵（壁の無い境界に）</summary>
     public Railing? Railing { get; init; }
     /// <summary>見通し（書かなければ、床の段だけが決める）</summary>
     public PartitionSight? Sight { get; init; }
 }
 
-/// <summary>柵（試作）: 境界の線に沿って、支柱と手すりを立てる</summary>
+/// <summary>柵。壁なしの辺か、壁の無い領域の境界の線に沿って立つ</summary>
 public sealed record Railing
 {
     /// <summary>柵のアセット（"パック/UID"。節は railings）</summary>
     public string Type { get; init; } = "";
-    /// <summary>高さ・支柱の間隔（書かなければアセットの値）</summary>
+    /// <summary>高さ。書かなければアセットの値</summary>
     public double? Height { get; init; }
+    /// <summary>支柱の間隔。書かなければアセットの値</summary>
     public double? Spacing { get; init; }
-    /// <summary>柵のスクリプトに渡す値（アセットの values に重ねる）</summary>
+    /// <summary>スクリプトのプロパティの値（プロパティの名前 → 値）。アセットの values に重ねる</summary>
     public Dictionary<string, System.Text.Json.Nodes.JsonNode?>? Values { get; init; }
     /// <summary>生成した画像の代わりに使う画像（書き出した柵のレイヤーを、外部ツールで直した物）。レイヤーの番号 → 画像</summary>
     public Dictionary<string, RailingImage>? Images { get; init; }
@@ -626,8 +688,11 @@ public sealed record Railing
 /// <summary>柵のレイヤーの差し替え: 画像（プロジェクトの中のパス）と、左下の位置（建物の座標系）</summary>
 public sealed record RailingImage
 {
+    /// <summary>画像（プロジェクトの中のパス）</summary>
     public string Image { get; init; } = "";
+    /// <summary>左下の位置（建物の座標）</summary>
     public RoomPoint At { get; init; }
+    /// <summary>1 単位の画素数</summary>
     public double? Ppu { get; init; }
 }
 
@@ -667,19 +732,26 @@ public static class PartitionWallKinds
 
 public sealed record PartitionWall
 {
-    /// <summary>壁の厚さの種類（PartitionWallKinds。書かなければ薄い壁）</summary>
+    /// <summary>壁の厚さの種類。thin = 薄い壁（既定）、thick = 建物の壁と同じ厚さ（ドアを置ける）</summary>
+    [Choices("thin", "thick")]
     public string? Kind { get; init; }
     /// <summary>薄い壁の厚さ（既定 0.1。厚い壁では使わない）</summary>
     public double? Thickness { get; init; }
+    /// <summary>壁のパターン（"パック/UID"）。書かなければ部屋の内壁と同じ</summary>
     public string? Pattern { get; init; }
+    /// <summary>ミニマップに線を出すか。書かなければ出す</summary>
     public bool? Minimap { get; init; }
+    /// <summary>線の始めと終わりを、外の壁につなげて描くか（[true, false] など）。書かなければ、輪郭に触れている端だけ</summary>
     public JsonNode? Connect { get; init; }
 }
 
 public sealed record Passage
 {
+    /// <summary>線の始めから通行口の中心まで</summary>
     public double At { get; init; }
+    /// <summary>幅</summary>
     public double Width { get; init; }
+    /// <summary>通行口の床のパターン。書かなければ、隣の領域と同じ</summary>
     public string? Pattern { get; init; }
 }
 
@@ -707,13 +779,12 @@ public sealed record RegionSettings
     public AreaSounds? Sounds { get; init; }
 }
 
-/// <summary>
-/// 除染室（Polus）: 面しているドア（2〜MaxDoors 枚）の外のボタンを押すと、そのドアが OpenSeconds 秒開き、閉まって WashSeconds 秒除染し、ほかのドアが OpenSeconds 秒開く。
-/// 内のボタンを押すと、そのドアだけが開く
-/// </summary>
+/// <summary>除染室（Polus と同じ）: 領域に面した 2〜16 枚のドア。外のボタンを押すと、そのドアが開いて閉まり、除染してから、ほかのドアが開く。内のボタンを押すと、そのドアだけが開く</summary>
 public sealed record Decontamination
 {
+    /// <summary>ドアの開いている秒数（0 より大きく 60 以下。書かなければ 3）</summary>
     public double? OpenSeconds { get; init; }
+    /// <summary>除染の秒数（0 より大きく 60 以下。書かなければ 3）</summary>
     public double? WashSeconds { get; init; }
     /// <summary>除染中に Polus の煙を出すか（書かなければ出す）</summary>
     public bool? Smoke { get; init; }
@@ -731,16 +802,20 @@ public sealed record FloorSide
     /// <summary>側面の高さ。書かなければ、低い床に届くまで（床なしなら下の端まで）</summary>
     public double? Height { get; init; }
     /// <summary>色。書かなければ、壁の色を暗くした色</summary>
+    [ColorValue]
     public string? Color { get; init; }
 }
 
 public sealed record RegionItem
 {
+    /// <summary>領域の設定の ID</summary>
     public string Id { get; init; } = "";
+    /// <summary>領域の中の点（建物の座標）。この点を含む領域の設定になる</summary>
     public RoomPoint Seed { get; init; }
     /// <summary>ゲームの部屋（マップの rooms[] の UID）。書かなければ既定の設定、null ならどの部屋にも属さない</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<string> Room { get; init; }
+    /// <summary>床</summary>
     public FloorSpec? Floor { get; init; }
     /// <summary>領域の壁。書かない項目は建物の壁（walls.pattern / walls.exterior）</summary>
     public RegionWalls? Walls { get; init; }
@@ -755,47 +830,58 @@ public sealed record RegionItem
     public RegionLight? Light { get; init; }
     /// <summary>床が無い（歩けない）。奥の内壁か、上にある床の側面が、下の端まで続いて見える</summary>
     public bool? NoFloor { get; init; }
+    /// <summary>この床より低い隣の床との段に見える側面</summary>
     public FloorSide? Side { get; init; }
     /// <summary>足音と環境音。書かない項目は、既定の領域の物</summary>
     public AreaSounds? Sounds { get; init; }
 }
 
-/// <summary>
-/// 領域ごとの壁のパターン: Pattern は内壁（領域の中から見える壁面。輪郭の辺の壁面と、領域の境界の壁面）、
-/// Exterior は外壁（領域を囲む輪郭の辺の、外側の壁面）。書かなければ建物の壁
-/// </summary>
+/// <summary>領域ごとの壁のパターン。pattern は内壁（領域の中から見える壁面）、exterior は外壁（領域を囲む輪郭の辺の、外側の壁面）。書かなければ建物の壁</summary>
 public sealed record RegionWalls
 {
+    /// <summary>内壁のパターン</summary>
     public string? Pattern { get; init; }
+    /// <summary>外壁のパターン</summary>
     public string? Exterior { get; init; }
 }
 
 public sealed record FloorSpec
 {
+    /// <summary>床のパターン（"パック/UID"。節は patterns）。書かなければマップのスタイルかアセットテーマの物</summary>
     public string? Pattern { get; init; }
+    /// <summary>パターンのバリエーションの選び方（名前 → 値。例: {"Shadow": "On"}）</summary>
     public Dictionary<string, string>? Variant { get; init; }
-    /// <summary>床を描くスクリプトのプロパティの値（アセットの values に重ねる）</summary>
+    /// <summary>スクリプトのプロパティの値（プロパティの名前 → 値）。アセットの values に重ねる</summary>
     public Dictionary<string, JsonNode?>? Values { get; init; }
 }
 
 /// <summary>柱。置き方は、at（1 本だけ）・along（区間に等しい間隔で count 本）・edge と positions（辺の上の、決めた位置）のどれか</summary>
 public sealed record Pillar
 {
+    /// <summary>柱のアセット（"パック/UID"。節は pillars）</summary>
     public string? Type { get; init; }
+    /// <summary>柱の足元の形。type の代わり</summary>
     public PillarShape? Shape { get; init; }
+    /// <summary>1 本だけ置く位置（建物の座標）</summary>
     public RoomPoint? At { get; init; }
+    /// <summary>等間隔に並べる範囲（壁）</summary>
     public VertexSpan? Along { get; init; }
+    /// <summary>along に並べる本数（書かなければ 1）</summary>
     public int? Count { get; init; }
+    /// <summary>along の範囲のうち、柱を並べる割合（0〜1。書かなければ 1 = 端から端まで）</summary>
     public double? Span { get; init; }
-    /// <summary>柱を立てる辺（始点の頂点）と、辺の始点からの距離（曲線の辺では、曲線に沿った長さ）</summary>
+    /// <summary>柱を立てる辺（始点の頂点）。positions と一緒に書く</summary>
     public string? Edge { get; init; }
+    /// <summary>辺の始点から柱までの距離（曲線の辺では、曲線に沿った長さ）</summary>
     public List<double>? Positions { get; init; }
-    /// <summary>壁の内側・外側（PillarSides。書かなければ内側）</summary>
+    /// <summary>壁のどちら側か。inside = 内（既定）、outside = 外</summary>
+    [Choices("inside", "outside")]
     public string? Side { get; init; }
+    /// <summary>壁に付く柱を、壁から外へずらす距離（既定 0）</summary>
     public double? Offset { get; init; }
-    /// <summary>種類の値の代わり（radius・size・height・collider）</summary>
+    /// <summary>アセットの値の代わり（radius・size [幅, 奥行き]・height・collider）</summary>
     public JsonObject? Override { get; init; }
-    /// <summary>柱のスクリプトに渡す値（アセットの values に重ねる）</summary>
+    /// <summary>スクリプトのプロパティの値（プロパティの名前 → 値）。アセットの values に重ねる</summary>
     public Dictionary<string, JsonNode?>? Values { get; init; }
 
     [JsonIgnore] public bool Outside => Side == PillarSides.Outside;
@@ -812,8 +898,11 @@ public static class PillarSides
 
 public sealed record PillarShape
 {
+    /// <summary>多角形</summary>
     public List<RoomPoint>? Polygon { get; init; }
+    /// <summary>円の半径</summary>
     public double? Circle { get; init; }
+    /// <summary>四角の [幅, 奥行き]</summary>
     public double[]? Rect { get; init; }
 }
 
@@ -827,13 +916,22 @@ public static class MaskTargets
 
 public sealed record Mask
 {
+    /// <summary>マスク画像の id</summary>
     public string Id { get; init; } = "";
+    /// <summary>PSD（プロジェクトの中のパス）</summary>
     public string Image { get; init; } = "";
+    /// <summary>画像の左下の位置（頂点からのずれ）</summary>
     public MaskAnchor Anchor { get; init; } = new();
+    /// <summary>1 単位の画素数。書かなければ建物の画像と同じ</summary>
     public double? Ppu { get; init; }
+    /// <summary>適用先。floor = 床、wall = 内壁、exterior = 外壁、partition = 領域の境界の壁、pillar = 柱。書かなければすべて</summary>
+    [Choices("floor", "wall", "exterior", "partition", "pillar")]
     public List<string>? Targets { get; init; }
+    /// <summary>画像が PNG のときの、切り替えるバリエーション（"名前=値"。例: "Shadow=On"）</summary>
     public string? Layer { get; init; }
+    /// <summary>適用する領域（領域の設定の ID）か部屋の UID。書かなければ建物全体</summary>
     public List<string>? Regions { get; init; }
+    /// <summary>レイヤーごとの上書き（レイヤーの名前 "名前=値" → {targets, regions}）</summary>
     public JsonObject? Layers { get; init; }
 }
 
@@ -848,9 +946,13 @@ public sealed record Mask
 /// </summary>
 public sealed record Artwork
 {
+    /// <summary>PSD（プロジェクトの中のパス）。artwork.export で作る</summary>
     public string Image { get; init; } = "";
+    /// <summary>PSD の左下の位置（建物の座標）</summary>
     public RoomPoint? At { get; init; }
+    /// <summary>古い書き方（頂点からのずれ）。新しく書くときは at を使う</summary>
     public MaskAnchor? Anchor { get; init; }
+    /// <summary>1 単位の画素数。書かなければ建物の画像と同じ</summary>
     public double? Ppu { get; init; }
 
     /// <summary>PSD の左下（建物の座標系）。at が無ければ anchor の頂点（今の位置）からのずれ。どちらも無いか、頂点が無ければ null</summary>
@@ -867,13 +969,17 @@ public sealed record Artwork
 
 public sealed record MaskAnchor
 {
+    /// <summary>頂点の UID</summary>
     public string Vertex { get; init; } = "";
+    /// <summary>頂点からのずれ</summary>
     public Offset Offset { get; init; }
 }
 
 public sealed record BuildingMinimap
 {
+    /// <summary>ミニマップでの塗り方。room = 部屋、hall = 通路。書かなければ、部屋の建物は room、通路は hall</summary>
+    [Choices("room", "hall")]
     public string? Kind { get; init; }
+    /// <summary>線の端を、隣の部屋や通路まで延ばして継ぎ目を埋める</summary>
     public bool? ExtendEnds { get; init; }
-    public string? Label { get; init; }
 }

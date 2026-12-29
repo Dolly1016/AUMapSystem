@@ -3,7 +3,7 @@ namespace AUMapSystem.Core;
 /// <summary>領域の中にいる人の、見える範囲（Airship の暗室と同じ。ゲームの LightAffector）</summary>
 public sealed record RegionLight
 {
-    /// <summary>見える範囲の倍率。書かなければ DefaultView</summary>
+    /// <summary>見える範囲の倍率（0 より大きく 5 以下。書かなければ 0.3）</summary>
     public double? View { get; init; }
     /// <summary>インポスターの見える範囲は変えない</summary>
     public bool? IgnoreImpostors { get; init; }
@@ -19,7 +19,8 @@ public sealed record RegionLight
 /// </summary>
 public sealed record PartitionSight
 {
-    /// <summary>どちらの側にいる人から見えるか（SightSides。左右は、境界の線の始めから終わりへ向かって）</summary>
+    /// <summary>どちらの側にいる人から向こうが見えるか。both = 両方、left = 線の始めから終わりへ向かって左、right = 右、none = どちらからも見えない</summary>
+    [Choices("both", "left", "right", "none")]
     public string From { get; init; } = SightSides.Both;
     /// <summary>インポスターには、いつも見える</summary>
     public bool? IgnoreImpostors { get; init; }

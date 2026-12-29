@@ -5,17 +5,30 @@ namespace AUMapSystem.Operations;
 /// <summary>通路の設定（corridor.set で変える所）</summary>
 public sealed record CorridorSettings
 {
+    /// <inheritdoc cref="Building.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="LinkOutline.Ends"/>
     public List<LinkEnd>? Ends { get; init; }
+    /// <inheritdoc cref="LinkOutline.Via"/>
     public List<WorldPoint>? Via { get; init; }
+    /// <inheritdoc cref="LinkOutline.Width"/>
     public double? Width { get; init; }
+    /// <inheritdoc cref="LinkOutline.Corner"/>
+    [Choices("square", "bevel", "round")]
     public string? Corner { get; init; }
+    /// <inheritdoc cref="LinkOutline.CornerSize"/>
     public double? CornerSize { get; init; }
+    /// <inheritdoc cref="LinkOutline.Frames"/>
     public CorridorFrames? Frames { get; init; }
+    /// <inheritdoc cref="Building.Walls"/>
     public Walls? Walls { get; init; }
+    /// <inheritdoc cref="RegionItem.Floor"/>
     public FloorSpec? Floor { get; init; }
+    /// <inheritdoc cref="RegionItem.Room"/>
     public string? Room { get; init; }
+    /// <inheritdoc cref="RegionItem.Sounds"/>
     public AreaSounds? Sounds { get; init; }
+    /// <inheritdoc cref="Building.Minimap"/>
     public BuildingMinimap? Minimap { get; init; }
 }
 

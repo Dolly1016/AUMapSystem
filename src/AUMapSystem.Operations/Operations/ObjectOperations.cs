@@ -5,27 +5,35 @@ namespace AUMapSystem.Operations;
 /// <summary>オブジェクトの設定（object.set で変える所）</summary>
 public sealed record ObjectSettings
 {
+    /// <inheritdoc cref="PlacedObject.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="PlacedObject.Object"/>
     public string? Object { get; init; }
+    /// <inheritdoc cref="PlacedObject.At"/>
     public RoomPoint? At { get; init; }
-    /// <summary>画像を左右に反転する。カスタムの形と、カメラが写す位置も反転する</summary>
+    /// <inheritdoc cref="PlacedObject.FlipX"/>
     public bool? FlipX { get; init; }
-    /// <summary>back / just / front</summary>
+    /// <summary>描く位置。back = いつもプレイヤーより奥、just = 位置によってプレイヤーと前後する、front = いつもプレイヤーより手前、under = 背景の後ろ（屋外だけ）。書かなければアセットの値、それも無ければ just</summary>
+    [Choices("back", "just", "front", "under")]
     public string? Layer { get; init; }
+    /// <inheritdoc cref="PlacedObject.Collider"/>
     public ObjectShapeSpec? Collider { get; init; }
+    /// <inheritdoc cref="PlacedObject.Shadow"/>
     public ObjectShapeSpec? Shadow { get; init; }
-    /// <summary>動き。書いた項目だけがアセットの物を上書きする。null でアセットのままに戻す</summary>
+    /// <inheritdoc cref="PlacedObject.Animation"/>
     public ObjectAnimation? Animation { get; init; }
-    /// <summary>「背景の後ろ」に描く、見せるだけの物だけ。ほかの描く位置や、コンソールか装置にすると、やめる</summary>
+    /// <inheritdoc cref="PlacedObject.Parallax"/>
     public Offset? Parallax { get; init; }
-    /// <summary>除染中だけ表示する。コンソールか装置にすると、やめる</summary>
+    /// <inheritdoc cref="PlacedObject.Decontaminating"/>
     public bool? Decontaminating { get; init; }
-    /// <summary>ここから鳴る環境音（ベントにも付けられる）</summary>
+    /// <inheritdoc cref="PlacedObject.Ambients"/>
     public List<AmbientUse>? Ambients { get; init; }
-    /// <summary>コンソールの設定。null でコンソールをやめる。装置だった物は、装置をやめる</summary>
+    /// <inheritdoc cref="PlacedObject.Console"/>
     public ConsoleSpec? Console { get; init; }
-    /// <summary>調べる装置の種類（emergencyButton / adminMap / monitor / camera / vitals）。null で装置をやめる。コンソールだった物は、コンソールをやめる</summary>
+    /// <summary>調べる装置の種類。emergencyButton = 緊急ボタン、adminMap = アドミン、monitor = カメラの画面、camera = カメラ、vitals = バイタル。null で装置をやめる。ベントは vent.add で置く</summary>
+    [Choices("emergencyButton", "adminMap", "monitor", "camera", "vitals")]
     public string? Device { get; init; }
+    /// <inheritdoc cref="PlacedObject.DeviceSettings"/>
     public DeviceSpec? DeviceSettings { get; init; }
 }
 

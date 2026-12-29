@@ -20,10 +20,13 @@ public sealed record WallWindow
     public double? Spacing { get; init; }
     /// <summary>1 つずつ決めた、辺の始点から窓の中心まで（at・count・spacing の代わり）</summary>
     public List<double>? Positions { get; init; }
+    /// <summary>窓のアセット（"パック/UID"。節は windows）</summary>
     public string? Type { get; init; }
-    /// <summary>幅・高さと、壁の足元から窓の下端まで（書かなければアセットの値）</summary>
+    /// <summary>幅。書かなければアセットの値</summary>
     public double? Width { get; init; }
+    /// <summary>高さ。書かなければアセットの値</summary>
     public double? Height { get; init; }
+    /// <summary>壁の足元から窓の下端まで。書かなければアセットの値</summary>
     public double? Bottom { get; init; }
     /// <summary>窓の所の壁が影を作るか（書かなければアセットの値）</summary>
     public bool? Shadow { get; init; }

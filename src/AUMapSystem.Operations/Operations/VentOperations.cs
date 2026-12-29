@@ -87,9 +87,13 @@ static class Vents
 /// <summary>サボタージュの設定（sabotage.set で変える所）</summary>
 public sealed record SabotageSettings
 {
+    /// <inheritdoc cref="SabotageSpec.Seconds"/>
     public double? Seconds { get; init; }
+    /// <inheritdoc cref="SabotageSpec.Fix"/>
     public string? Fix { get; init; }
+    /// <inheritdoc cref="SabotageSpec.Minigame"/>
     public string? Minigame { get; init; }
+    /// <inheritdoc cref="SabotageSpec.ButtonAt"/>
     public WorldPoint? ButtonAt { get; init; }
 }
 

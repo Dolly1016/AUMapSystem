@@ -11,12 +11,13 @@ const string Usage = """
                                                   --if-changed なら、前に抽出したときからゲームが変わっていなければ、何もしない
       aumap-game list [<ゲームのディレクトリ>] --out <pack.json>
                                                   アセットパック amongUs の一覧（ツールに入れる物。画像と音は入らない）を作る
+    マップの作り方の説明は aumap-cli guide。
     <ゲームのディレクトリ> は Among Us.exe のあるディレクトリ。書かなければ find と同じように探す。
     結果は標準出力の JSON。経過は標準エラー出力。取り込んだデータは配布しない。
     終了コード: 0 できた、1 できなかった、2 使い方の誤り
     """;
 
-return CommandOutput.Run(() =>
+return CommandOutput.Run(args, () =>
 {
     var rest = args.Skip(1).ToArray();
     try

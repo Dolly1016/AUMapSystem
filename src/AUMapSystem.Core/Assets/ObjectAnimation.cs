@@ -7,10 +7,12 @@ namespace AUMapSystem.Core;
 /// <summary>動きの項目に足す、周期関数 1 つ（計算は MotionWave）</summary>
 public sealed record AnimationWave
 {
-    /// <summary>種類（MotionWaves。書かなければ sine）</summary>
+    /// <summary>種類。sine = なめらかに往復、triangle = 一定速度で往復、step = 即時変化、rotate = 回転（角度だけ）、custom = 自由定義。書かなければ sine</summary>
+    [Choices("sine", "triangle", "step", "rotate", "custom")]
     public string? Wave { get; init; }
-    /// <summary>始まりの値と、半周期の後の値（sine・triangle・step）</summary>
+    /// <summary>始まりの値（sine・triangle・step）</summary>
     public double? From { get; init; }
+    /// <summary>半周期の後の値（sine・triangle・step）</summary>
     public double? To { get; init; }
     /// <summary>1 周期の秒数</summary>
     public double? Period { get; init; }
@@ -20,7 +22,7 @@ public sealed record AnimationWave
     public int? Turns { get; init; }
     /// <summary>custom の点（[周期に対する割合, 値]。割合の小さい順）</summary>
     public List<List<double>>? Points { get; init; }
-    /// <summary>点を曲線でつなぐ</summary>
+    /// <summary>custom の点を曲線でつなぐ。書かなければ直線</summary>
     public bool? Smooth { get; init; }
 
     [JsonIgnore] public string Kind => Wave ?? MotionWaves.Sine;
@@ -107,7 +109,7 @@ public sealed record ObjectAnimation
     public List<string>? Frames { get; init; }
     /// <summary>true なら動かさない（置いたオブジェクトで、アセットの動きを止める）</summary>
     public bool? Still { get; init; }
-    /// <summary>1 秒のコマ数</summary>
+    /// <summary>1 秒のコマ数（既定 24、60 以下）</summary>
     public double? Fps { get; init; }
     /// <summary>1 回見せてから、次を始めるまでの秒数（最短, 最長）。書かなければ待たずに繰り返す</summary>
     public List<double>? Wait { get; init; }
@@ -117,8 +119,9 @@ public sealed record ObjectAnimation
     public bool? Together { get; init; }
     /// <summary>1 回ごとに位置を変える範囲（基準点を中心にした幅, 高さ）</summary>
     public List<double>? Scatter { get; init; }
-    /// <summary>床の上の位置のずれ（y は前後の順も変える）。どの項目も、波形の値を足し合わせる。空の並びなら、アセットの動きを使わない</summary>
+    /// <summary>左右の位置のずれ。どの項目も、波形の値を足し合わせる。空の並びなら、アセットの動きを使わない</summary>
     public List<AnimationWave>? X { get; init; }
+    /// <summary>上下の位置のずれ（プレイヤーとの前後の順も変える）</summary>
     public List<AnimationWave>? Y { get; init; }
     /// <summary>浮き上がり（前後の順は変えない）</summary>
     public List<AnimationWave>? Lift { get; init; }

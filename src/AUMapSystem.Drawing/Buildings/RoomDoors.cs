@@ -48,11 +48,7 @@ static class RoomDoors
                 continue;
             }
             double width = MapLayout.DoorWidth(project, door, horizontal);
-            if (door.At - width / 2 < -1e-6 || door.At + width / 2 > len + 1e-6)
-            {
-                diags.Add(DiagnosticCode.DoorOverflow, file, ptr + "/at", new { length = len, at = door.At, width });
-                continue;
-            }
+            if (door.At - width / 2 < -1e-6 || door.At + width / 2 > len + 1e-6) continue;   // 建物の検査で知らせている
             double thickness = outline.ThicknessOf(i), height = outline.HeightOf(i);
             double ux = dx / len, uy = dy / len;
             double cx = a.X + ux * door.At, cy = a.Y + uy * door.At;

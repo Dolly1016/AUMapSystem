@@ -105,13 +105,16 @@ public sealed class ScriptCanvas : IDisposable
 
     // ---------------------------------------------------------------- 形
 
+    /// <summary>空の形。move・line・quad・close を続けて呼んで作る</summary>
     public ScriptPath path() => new();
+    /// <summary>左下が (x, y) の四角。radius は角の丸み</summary>
     public ScriptPath rect(double x, double y, double w, double h, double radius = 0)
     {
         var p = new SKPath();
         if (w > 0 && h > 0) p.AddRoundRect(new SKRect((float)x, (float)y, (float)(x + w), (float)(y + h)), (float)Math.Min(radius, Math.Min(w, h) / 2), (float)Math.Min(radius, Math.Min(w, h) / 2));
         return new(p);
     }
+    /// <summary>(x, y) を中心とする楕円。rx・ry は半径</summary>
     public ScriptPath ellipse(double x, double y, double rx, double ry) { var p = new SKPath(); p.AddOval(new SKRect((float)(x - rx), (float)(y - ry), (float)(x + rx), (float)(y + ry))); return new(p); }
 
     /// <summary>長さを、size に一番近い大きさで等しく分ける。{count, size}</summary>
@@ -130,6 +133,7 @@ public sealed class ScriptCanvas : IDisposable
         byte M(byte x, byte y) => (byte)Math.Round(x + (y - x) * Math.Clamp(t, 0, 1));
         return Hex(new SKColor(M(p.Red, q.Red), M(p.Green, q.Green), M(p.Blue, q.Blue), M(p.Alpha, q.Alpha)));
     }
+    /// <summary>色 c に不透明度 a（0〜1）を付けた色</summary>
     public string alpha(string c, double a) => Hex(Color(c).WithAlpha((byte)Math.Round(Math.Clamp(a, 0, 1) * 255)));
 
     /// <summary>(x0, y0) から (x1, y1) へ、色が等しい間隔で移り変わる塗り</summary>
@@ -161,6 +165,7 @@ public sealed class ScriptCanvas : IDisposable
 
     // ---------------------------------------------------------------- 描く
 
+    /// <summary>形を塗る。paint は、色か、gradient・shader・texture・pattern の塗り</summary>
     public void fill(ScriptPath path, JsValue paint) { Flush(); using var p = Paint(paint); cv.DrawPath(path.P, p); }
 
     /// <summary>形の中を、塗ってある色と置き替える（透き通る色でも、下の色と混ざらない）</summary>
@@ -421,9 +426,13 @@ public sealed class ScriptCanvas : IDisposable
 }
 
 /// <summary>画像の大きさ（画素）</summary>
+/// <param name="width">幅</param>
+/// <param name="height">高さ</param>
 public sealed record ScriptSize(int width, int height);
 
 /// <summary>等しく分けた数と、1 つの大きさ</summary>
+/// <param name="count">数</param>
+/// <param name="size">1 つの大きさ</param>
 public sealed record ScriptFit(int count, double size)
 {
     const int Most = 5000;   // 間違えて 0 に近い大きさを渡しても、止まらなくならないように

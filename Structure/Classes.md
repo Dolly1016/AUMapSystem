@@ -65,6 +65,7 @@ classDiagram
     class AssetKind {
         <<abstract>>
         +Section
+        +Fields AssetField[]
         +TextKeys
         +Template()
         +Preview(pack, def)
@@ -155,7 +156,12 @@ classDiagram
     }
     class OperationCatalog {
         +Parse(name, arguments)$ Operation
+        +Matching(name)$
+        +Summary(names)$
         +Describe(names)$
+    }
+    class MemberText {
+        +Of(member)$ string
     }
     class Operation {
         <<abstract>>
@@ -228,6 +234,7 @@ classDiagram
     Changes ..> ProjectStore
     OperationCatalog ..> Operation : 作る
     OperationCatalog ..> ModelShape : 引数の検査と説明
+    ModelShape ..> MemberText : 項目の説明（コードのコメント）
     Operation <|-- BuildingOperation
     Operation <|-- SetMap
     Operation <|-- AddRoom

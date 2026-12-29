@@ -213,6 +213,15 @@ public sealed class MapLayout
         return door.Doorless == true ? door.Width ?? usual : door.Override?["width"].Number() ?? p.AssetType("doors", door.Type)?.Def["width"].Number() ?? usual;
     }
 
+    /// <summary>まっすぐな辺から、ドアか通行口がはみ出していれば、辺の長さと幅</summary>
+    public static (double Length, double Width)? DoorOverflow(MapProject p, Building b, Door door)
+    {
+        if (b.Outline.AsVertices() is not { } outline || outline.Vertices.FindIndex(v => Names.Same(v.Id, door.Edge)) is not (>= 0 and var i) || outline.Vertices[i].Edge?.Curve != null) return null;
+        var (a, c) = (outline.Vertices[i].At, outline.Vertices[(i + 1) % outline.Vertices.Count].At);
+        double length = Math.Sqrt((c.X - a.X) * (c.X - a.X) + (c.Y - a.Y) * (c.Y - a.Y)), width = DoorWidth(p, door, Math.Abs(c.Y - a.Y) < 1e-6);
+        return door.At - width / 2 < -1e-6 || door.At + width / 2 > length + 1e-6 ? (length, width) : null;
+    }
+
     /// <summary>ドアの高さ。同じ高さの壁にだけ置ける。書いていなければ、ゲームのドアの高さ</summary>
     public static double DoorHeight(System.Text.Json.Nodes.JsonObject? def, System.Text.Json.Nodes.JsonObject? over = null) => over?["wallHeight"].Number() ?? def?["wallHeight"].Number() ?? 0.7;
 

@@ -7,15 +7,24 @@ namespace AUMapSystem.Operations;
 /// <summary>建物の設定（building.set で変える所）</summary>
 public sealed record BuildingSettings
 {
+    /// <inheritdoc cref="Building.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="Building.Theme"/>
     public string? Theme { get; init; }
+    /// <inheritdoc cref="Building.Walls"/>
     public Walls? Walls { get; init; }
-    /// <summary>visible / floor</summary>
+    /// <inheritdoc cref="VertexOutline.ModeValue"/>
+    [Choices("visible", "floor")]
     public string? Mode { get; init; }
+    /// <inheritdoc cref="VertexOutline.DoorSideLines"/>
     public bool? DoorSideLines { get; init; }
+    /// <inheritdoc cref="VertexOutline.WallTopOverlay"/>
     public WallTopOverlay? WallTopOverlay { get; init; }
+    /// <inheritdoc cref="Building.Artwork"/>
     public Artwork? Artwork { get; init; }
+    /// <inheritdoc cref="Building.Minimap"/>
     public BuildingMinimap? Minimap { get; init; }
+    /// <inheritdoc cref="Building.Masks"/>
     public List<Mask>? Masks { get; init; }
 
     public static BuildingSettings Of(Building b)

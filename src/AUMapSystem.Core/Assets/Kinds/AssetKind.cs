@@ -49,6 +49,11 @@ public abstract class AssetKind(string section, string nameKey)
     public virtual SoundSample? Sample(AssetEntry e) => null;
     public virtual bool HasSound => false;
 
+    /// <summary>この種類だけの項目</summary>
+    protected abstract IReadOnlyList<AssetField> OwnFields { get; }
+    /// <summary>定義に書ける項目</summary>
+    public IEnumerable<AssetField> Fields => AssetField.Common.Concat(OwnFields);
+
     /// <summary>文字で書く値</summary>
     public virtual IReadOnlyList<string> TextKeys => [];
     /// <summary>文字で書く値のうち、文字でない物（無ければ null）</summary>
@@ -64,6 +69,7 @@ public abstract class AssetKind(string section, string nameKey)
 /// <summary>パックの画像。目録に定義は無い</summary>
 sealed class ImageKind() : AssetKind("", "AssetCatalog.KindName.7")
 {
+    protected override IReadOnlyList<AssetField> OwnFields => [];
     public override string ShortName(AssetEntry e) => Path.GetFileName(e.Name);
     public override string FullName(AssetEntry e) => e.Ref;
 }

@@ -3,13 +3,14 @@ namespace AUMapSystem.Core;
 /// <summary>マップで起こせるサボタージュ 1 つ。同じ種類は 1 つだけ</summary>
 public sealed record SabotageSpec
 {
-    /// <summary>種類（SabotageKind.Id）</summary>
+    /// <summary>種類。reactor・oxygen・lights・comms・seismic・heli</summary>
+    [Choices("reactor", "oxygen", "lights", "comms", "seismic", "heli")]
     public string Kind { get; init; } = "";
-    /// <summary>復旧までの制限時間（秒。書かなければ種類の既定）。制限時間のある種類だけ</summary>
+    /// <summary>復旧までの制限時間（秒）。書かなければ reactor と oxygen は 30、seismic は 60、heli は 90。lights と comms には無い</summary>
     public double? Seconds { get; init; }
-    /// <summary>復旧方法（SabotageFix.Id。書かなければ種類の最初の方法）</summary>
+    /// <summary>復旧方法。comms だけ選べる（radio = 周波数を合わせる（既定）、code = 2 か所で番号を入れる）。ほかは書かない</summary>
     public string? Fix { get; init; }
-    /// <summary>復旧のミニゲーム（アセット。書かなければ復旧方法の物）</summary>
+    /// <summary>復旧のミニゲーム（アセット。節は minigames）。書かなければ復旧方法の物</summary>
     public string? Minigame { get; init; }
     /// <summary>ミニマップのボタンの位置（ワールド座標。書かなければ、復旧するコンソールの部屋）</summary>
     public WorldPoint? ButtonAt { get; init; }

@@ -564,7 +564,6 @@ classDiagram
     class BuildingMinimap {
         string kind
         bool extendEnds
-        string label
     }
     Building *-- Outline : outline
     Building *-- Walls : walls

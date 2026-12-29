@@ -9,8 +9,11 @@ namespace AUMapSystem.Core;
 /// </summary>
 public sealed record MeshFace
 {
+    /// <summary>塗る色。散布ブラシで書かなければ、散布の色</summary>
     public string? Color { get; init; }
+    /// <summary>面の形（アセットの座標）</summary>
     public ShapeSpec Shape { get; init; } = new();
+    /// <summary>縁の内側の帯</summary>
     public RimSpec? Rim { get; init; }
 }
 

@@ -18,11 +18,12 @@ const string Usage = """
       aumap-draw picture <指定>.json --out <画像>.png [--preview <画像>.png]    JSON の指定から描く（- なら標準入力）
       aumap-draw list               部品・記号・色の一覧
       aumap-draw samples --out <ディレクトリ>                                   見本の指定と画像を書く
+    マップの作り方の説明は aumap-cli guide。
     --preview は、8 倍に拡大して灰色の上に置いた画像（見た目を確かめるため）。画像は 100 画素で 1 単位。結果は標準出力の JSON。
     終了コード: 0 できた、1 できなかった、2 使い方の誤り
     """;
 
-return CommandOutput.Run(() =>
+return CommandOutput.Run(args, () =>
 {
     try { return Run(args); }
     catch (Exception e) when (e is DrawException or JsonException)

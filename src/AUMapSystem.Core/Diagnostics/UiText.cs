@@ -35,6 +35,9 @@ public static class UiText
 
     public static bool Has(string key) => Texts.ContainsKey(key);
 
+    /// <summary>キーの文章。キーが無ければ null</summary>
+    public static string? Find(string key) => Texts.GetValueOrDefault(key);
+
     /// <summary>キーの文章（args の値を {名前} に差し込む）</summary>
     public static string T(string key, object? args = null)
     {

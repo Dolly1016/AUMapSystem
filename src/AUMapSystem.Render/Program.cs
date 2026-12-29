@@ -1,3 +1,4 @@
+using AUMapSystem.Drawing;
 using AUMapSystem.Core;
 using AUMapSystem.Operations;
 using AUMapSystem.Render;
@@ -29,11 +30,13 @@ const string Usage = """
       aumap-render asset <プロジェクト> --asset <アセット> [--out <画像>.png] [--ops <操作>.json]
                                                   ドア・柱なら、それを置いた部屋の画像（--out）と、影の線・ドアの画像の配置。
                                                   散布ブラシ・メッシュスタンプなら、色ごとの面に塗り分けた形。--ops は building と同じ
+      aumap-render script                         描くスクリプト（JavaScript）で使える命令の一覧。書き方は aumap-cli guide scripts
+    マップの作り方の説明は aumap-cli guide。
     <マップ> は .aumap のファイルか、それを置いたディレクトリ。<プロジェクト> は、アセットプロジェクト（.auasset）でもよい。結果は標準出力の JSON。
     終了コード: 0 できた、1 できなかった・エラーの診断がある、2 使い方の誤り
     """;
 
-return CommandOutput.Run(() =>
+return CommandOutput.Run(args, () =>
 {
     try { return Run(args); }
     catch (Exception e) when (e is OperationException or ChangeException)
@@ -52,5 +55,13 @@ static int Run(string[] args) => args.FirstOrDefault() switch
     "background" => BackgroundCommand.Run(args[1..]),
     "asset" => AssetCommand.Run(args[1..]),
     "image" => ImageCommand.Run(args[1..]),
+    "script" => Script(args[1..]),
     var other => throw new UsageException(other == null ? "コマンドを指定してください" : $"知らないコマンドです: {other}"),
 };
+
+static int Script(string[] args)
+{
+    new CommandLine(args, [], []).AtMost(0);
+    CommandOutput.Print(ScriptReference.Describe());
+    return ExitCodes.Ok;
+}

@@ -1,5 +1,17 @@
 # 全体の構成
 
+## ツールの説明の出どころ
+
+使い方は、ツールだけで調べられる。説明の文章は、次の 1 か所ずつに書く。
+
+| 説明 | 出すコマンド | 書く所 |
+|---|---|---|
+| 手引き | `aumap-cli guide` | `src/AUMapSystem.Cli/Guide/*.md` |
+| 操作と引数 | `aumap-cli ops` | `Ui.ja.json` の `op.…` |
+| 設定の項目と、使える値 | `aumap-cli ops`・`kinds` | データの型のコメントと、`[Choices]`・`[ColorValue]`（検査にも使う） |
+| アセットの項目 | `aumap-cli kinds` | 種類のクラスの `OwnFields` と、`Ui.ja.json` の `assetField.…` |
+| スクリプトの命令 | `aumap-render script` | `Script…` のクラスのコメント |
+
 ## ツールの分担
 
 ```mermaid

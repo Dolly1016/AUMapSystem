@@ -10,8 +10,9 @@ static class ChangeCommands
 {
     public static int Ops(string[] args)
     {
-        var line = new CommandLine(args, [], []);
-        CommandOutput.Print(OperationCatalog.Describe(line.Positional.Count > 0 ? line.Positional : null));
+        var line = new CommandLine(args, [], ["--names"]);
+        var names = line.Positional.Count > 0 ? line.Positional.SelectMany(OperationCatalog.Matching).Distinct().ToList() : OperationCatalog.Names;
+        CommandOutput.Print(line.Has("--names") ? OperationCatalog.Summary(names) : OperationCatalog.Describe(names));
         return ExitCodes.Ok;
     }
 

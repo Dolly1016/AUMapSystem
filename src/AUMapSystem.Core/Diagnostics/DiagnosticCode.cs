@@ -63,6 +63,7 @@ public enum DiagnosticCode
     [Diagnostic(Severity.Error)] AssetSoundMissing = 1222,
     [Diagnostic(Severity.Error)] AssetFrameSize = 1223,
     [Diagnostic(Severity.Error)] GameDataMissing = 1224,
+    [Diagnostic(Severity.Warning)] AssetKeyUnknown = 1225,
 
     // ---- 20xx 輪郭・頂点・参照
     [Diagnostic(Severity.Error)] OutlineTooFewVertices = 2001,

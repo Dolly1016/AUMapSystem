@@ -5,14 +5,19 @@ namespace AUMapSystem.Core;
 /// <summary>マップのベント: 見た目（VentStyles。マップに 1 つ）と、ベントどうしのつながり。ベントは建物に置く装置（PlacedObject.Device）</summary>
 public sealed record VentSpec
 {
+    /// <summary>見た目と動き。マップに 1 つ。書かなければ skeld</summary>
+    [Choices("skeld", "polus")]
     public string? Style { get; init; }
+    /// <summary>ベントどうしのつながり。1 つのベントは 3 つまで</summary>
     public List<VentLink>? Links { get; init; }
 }
 
 /// <summary>ベントのつながり 1 つ（どちらからも移動できる）</summary>
 public sealed record VentLink
 {
+    /// <summary>一方のベント</summary>
     public ObjectRef From { get; init; } = new();
+    /// <summary>もう一方のベント</summary>
     public ObjectRef To { get; init; } = new();
 
     /// <summary>同じ 2 つのベントのつながりか（向きは問わない）</summary>
@@ -23,7 +28,9 @@ public sealed record VentLink
 /// <summary>置いたオブジェクトの指し方（建物の UID と、オブジェクトの UID。屋外なら、建物は null）</summary>
 public sealed record ObjectRef
 {
+    /// <summary>建物。屋外の物なら書かない</summary>
     public string? Building { get; init; }
+    /// <summary>オブジェクト</summary>
     public string Object { get; init; } = "";
     public bool In(string? building) => Building == null || building == null ? Building == building : Names.Same(Building, building);
     public bool Is(ObjectRef other) => In(other.Building) && Names.Same(Object, other.Object);

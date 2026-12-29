@@ -3,22 +3,38 @@ using AUMapSystem.Core;
 
 namespace AUMapSystem.Operations;
 
-/// <summary>ドアの設定（door.set で変える所）。Edge・Override は、輪郭の辺のドアだけ</summary>
+/// <summary>ドアの設定。edge と override は、輪郭の辺のドアだけ</summary>
 public sealed record DoorSettings
 {
+    /// <inheritdoc cref="Door.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="Door.Edge"/>
     public string? Edge { get; init; }
+    /// <inheritdoc cref="Door.At"/>
     public double? At { get; init; }
+    /// <inheritdoc cref="Door.Type"/>
     public string? Type { get; init; }
+    /// <inheritdoc cref="Door.Doorless"/>
     public bool? Doorless { get; init; }
+    /// <inheritdoc cref="Door.Width"/>
     public double? Width { get; init; }
+    /// <inheritdoc cref="Door.Threshold"/>
     public string? Threshold { get; init; }
+    /// <inheritdoc cref="Door.Functional"/>
     public bool? Functional { get; init; }
+    /// <inheritdoc cref="Door.Mechanism"/>
+    [Choices("sensor", "maze", "mazeExit")]
     public string? Mechanism { get; init; }
+    /// <inheritdoc cref="Door.Distance"/>
     public double? Distance { get; init; }
+    /// <inheritdoc cref="Door.Opening"/>
+    [Choices("auto", "minigame")]
     public string? Opening { get; init; }
+    /// <inheritdoc cref="Door.CloseSeconds"/>
     public double? CloseSeconds { get; init; }
+    /// <inheritdoc cref="Door.Room"/>
     public string? Room { get; init; }
+    /// <inheritdoc cref="Door.Override"/>
     public JsonObject? Override { get; init; }
 }
 

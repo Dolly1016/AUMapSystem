@@ -6,10 +6,16 @@ namespace AUMapSystem.Operations;
 /// <summary>ゲームの部屋の設定（room.set で変える所）</summary>
 public sealed record RoomSettings
 {
+    /// <inheritdoc cref="MapRoom.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="MapRoom.SystemType"/>
     public string? SystemType { get; init; }
+    /// <inheritdoc cref="MapRoom.Minimap"/>
     public RoomMinimap? Minimap { get; init; }
+    /// <inheritdoc cref="MapRoom.DoorOpening"/>
+    [Choices("auto", "minigame")]
     public string? DoorOpening { get; init; }
+    /// <inheritdoc cref="MapRoom.DoorCloseSeconds"/>
     public double? DoorCloseSeconds { get; init; }
 }
 
@@ -142,7 +148,9 @@ static class RoomUse
 /// <summary>部屋の種類の設定（roomType.set で変える所）</summary>
 public sealed record RoomTypeSettings
 {
+    /// <inheritdoc cref="TypeDef.Name"/>
     public string? Name { get; init; }
+    /// <inheritdoc cref="TypeDef.Text"/>
     public Dictionary<string, string>? Text { get; init; }
 }
 
@@ -260,7 +268,9 @@ public static partial class RoomTypes
 /// </summary>
 public sealed record RoomLayout
 {
+    /// <summary>ゲームの部屋</summary>
     public required List<MapRoom> Rooms { get; init; }
+    /// <summary>このマップで追加した部屋の種類</summary>
     public required List<TypeDef> SystemTypes { get; init; }
     /// <summary>建物・通路の UID → 部屋の指定</summary>
     public required Dictionary<string, BuildingRooms> Buildings { get; init; }
@@ -305,10 +315,12 @@ public sealed record BuildingRooms
     }
 }
 
-/// <summary>領域の部屋（Room が null なら、どの部屋にも割り当てない）</summary>
+/// <summary>領域の部屋。領域は、中の点（seed）で指す</summary>
 public sealed record RegionRoom
 {
+    /// <summary>領域の中の点</summary>
     public required RoomPoint Seed { get; init; }
+    /// <summary>部屋。null なら、どの部屋にも割り当てない</summary>
     public string? Room { get; init; }
 }
 

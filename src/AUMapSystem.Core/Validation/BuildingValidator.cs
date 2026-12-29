@@ -129,6 +129,7 @@ sealed class BuildingValidator(FileCheck map, LoadedBuilding loaded)
 
     void WallFields(Walls walls)
     {
+        c.Color(walls.Color, "/walls/color");
         c.Pattern(walls.Pattern, PatternPlace.InnerWall, "/walls/pattern");
         if (walls.Exterior.IsSet) c.Pattern(walls.Exterior.Value, PatternPlace.OuterWall, "/walls/exterior");
         foreach (var (i, layer) in (walls.Shading ?? new()).Index())
@@ -164,6 +165,7 @@ sealed class BuildingValidator(FileCheck map, LoadedBuilding loaded)
     {
         DoorUid(door, ptr);
         Vertex(door.Edge, ptr + "/edge");
+        if (MapLayout.DoorOverflow(p, b, door) is var (length, width)) c.Add(DiagnosticCode.DoorOverflow, ptr + "/at", new { length, at = door.At, width });
         if (door.Doorless == true)
         {
             c.Asset(door.Threshold, AssetKind.Pattern.Section, ptr + "/threshold");

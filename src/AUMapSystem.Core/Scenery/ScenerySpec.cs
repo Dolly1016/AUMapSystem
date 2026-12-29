@@ -10,18 +10,22 @@ public sealed record ScenerySpec
 {
     /// <summary>UID（s-…）</summary>
     public string Id { get; init; } = "";
+    /// <summary>表示名</summary>
     public string? Name { get; init; }
-    /// <summary>SceneryKinds の種類</summary>
+    /// <summary>種類。clouds = 雲、stars = 星、snow = 雪</summary>
+    [Choices("clouds", "stars", "snow")]
     public string Kind { get; init; } = "";
-    /// <summary>描く位置（SceneryPlaces）</summary>
+    /// <summary>描く位置。back = どの背景よりも奥、middle = 背景より手前で建物より奥、front = プレイヤーより手前。書かなければ、雪は front、ほかは back</summary>
+    [Choices("back", "middle", "front")]
     public string? Place { get; init; }
-    /// <summary>粒の形（種類の Shapes のどれか）。images を書けば使わない</summary>
+    /// <summary>粒の形。clouds は puffy・long・mist、stars は dot・spark、snow は dot・flake。images を書けば使わない</summary>
+    [Choices("puffy", "long", "mist", "dot", "spark", "flake")]
     public string? Shape { get; init; }
     /// <summary>粒の画像（オブジェクトのアセット）。粒ごとに、どれか 1 つになる</summary>
     public List<string>? Images { get; init; }
     /// <summary>粒の色（画像に掛ける）。粒ごとに、どれか 1 つになる</summary>
     public List<string>? Colors { get; init; }
-    /// <summary>ゲームの 1 画面に見える数</summary>
+    /// <summary>ゲームの 1 画面に見える数（300 以下）</summary>
     public double? Amount { get; init; }
     /// <summary>粒の幅の、最小と最大</summary>
     public double[]? Size { get; init; }
@@ -29,10 +33,11 @@ public sealed record ScenerySpec
     public Offset? Speed { get; init; }
     /// <summary>速さのばらつき（0〜1）</summary>
     public double? Variation { get; init; }
-    /// <summary>左右に揺れる幅</summary>
+    /// <summary>左右に揺れる幅（0〜10）</summary>
     public double? Sway { get; init; }
     /// <summary>またたきの強さ（0〜1）</summary>
     public double? Twinkle { get; init; }
+    /// <summary>不透明度（0〜1。既定 1）</summary>
     public double? Opacity { get; init; }
     /// <summary>カメラに付いて動く割合（0 なら、マップと一緒に流れる。1 なら、画面に付いて動く）</summary>
     public Offset? Parallax { get; init; }

@@ -2,16 +2,19 @@ using System.Text.Json.Nodes;
 
 namespace AUMapSystem.Core;
 
-/// <summary>置いた装置の設定（PlacedObject.DeviceSettings）と、アセットの既定値（アセットの定義の device）。書かなければ、アセットの値、種類の既定値の順で決まる</summary>
+/// <summary>調べる装置の設定。書かない項目は、アセットの値、種類の既定値の順で決まる</summary>
 public sealed record DeviceSpec
 {
+    /// <summary>使える距離（0 より大きく 10 以下）</summary>
     public double? UsableDistance { get; init; }
+    /// <summary>下側（南）からだけ使えるようにする（adminMap と camera では使えない）</summary>
     public bool? OnlyFromBelow { get; init; }
-    /// <summary>モニターの画面（MonitorScreens）</summary>
+    /// <summary>モニターの画面（monitor だけ）。switch = 1 つの画面を切り替える（既定）、grid = 4 つの画面に同時に写す</summary>
+    [Choices("switch", "grid")]
     public string? Screen { get; init; }
-    /// <summary>カメラが写す範囲の中心（カメラの位置からのずれ）</summary>
+    /// <summary>カメラが写す範囲の中心（カメラの位置からのずれ。camera だけ）</summary>
     public RoomPoint? ViewOffset { get; init; }
-    /// <summary>カメラが写す範囲の高さの半分（単位）。幅は、モニターの画面の縦横比で決まる</summary>
+    /// <summary>カメラが写す範囲の高さの半分（0 より大きく 20 以下。書かなければ 2。camera だけ）</summary>
     public double? ViewSize { get; init; }
 }
 

@@ -691,6 +691,11 @@
       "message": "アセット {asset} の {key} の値 {value} が正しくありません",
       "detail": "大きさ（ドアの width・wallHeight、オブジェクトの ppu）は 0 より大きい数です。柱の shape は {\"circle\": 半径} か {\"rect\": [幅, 奥行き]} です。通路の壁の base は、同じアセットパックのほかの通路の壁の UID です。"
     },
+    "AssetKeyUnknown": {
+      "title": "アセットに不明な項目",
+      "message": "アセット {asset} に、不明な項目 {key} があります（{section} の項目: {keys}）",
+      "detail": "その種類のアセットが読まない項目です。打ち間違いでなければ、消しても変わりません。項目の説明は aumap-cli kinds で見られます。"
+    },
     "AssetFrameSize": {
       "title": "コマの大きさがそろっていない",
       "message": "アセット {asset} のコマ {image} の大きさ {size} が、画像 {still} の大きさ {expected} と違います",

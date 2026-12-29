@@ -4,6 +4,13 @@ namespace AUMapSystem.Core;
 
 sealed class ObjectKind() : AssetKind("objects", "AssetCatalog.KindName.5")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("image", AssetField.File), new("ppu", AssetField.Number), new("pivot", "[x, y]"), new("layer", AssetField.Text, "back", "just", "front"),
+        new("collider", "[[x, y]]"), new("shadow", "[[x, y]]"), new("frontMask", AssetField.File), new("console", "ConsoleSpec") { Model = typeof(ConsoleSpec) },
+        new("device", "{kind, activeImage, \u2026DeviceSpec}") { Model = typeof(DeviceSpec) }, new("animation", "ObjectAnimation") { Model = typeof(ObjectAnimation) },
+        new("particles", AssetField.Json), new("vent", AssetField.Json),
+    ];
     public override bool AllowsFolders => true;
     public override JsonObject Template() => new() { ["ppu"] = 100, ["pivot"] = new JsonArray(0.5, 0.5) };
     public override string? Preview(AssetPack pack, JsonObject def) => AssetCatalog.ImageOf(pack, def["image"]);
@@ -33,6 +40,12 @@ sealed class ObjectKind() : AssetKind("objects", "AssetCatalog.KindName.5")
 
 sealed class TaskKind() : AssetKind("tasks", "AssetCatalog.KindName.6")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("map", AssetField.Text, "Skeld", "MiraHQ", "Polus", "Airship", "Fungle"), new("mapId", AssetField.Number), new("task", AssetField.Text),
+        new("taskType", AssetField.Text), new("length", AssetField.Text, "common", "long", "short"), new("maxStep", AssetField.Number), new("minigame", AssetField.Text),
+        new("class", AssetField.Text),
+    ];
     public override bool AllowsFolders => true;
     public override JsonObject Template() => new() { ["map"] = "Skeld", ["mapId"] = 0, ["task"] = "", ["taskType"] = "", ["length"] = "short", ["maxStep"] = 1 };
     internal override void Check(AssetCheck c) { foreach (var key in new[] { "map", "task", "taskType" }) if (!c.Has(key)) c.Missing(key); }
@@ -41,6 +54,11 @@ sealed class TaskKind() : AssetKind("tasks", "AssetCatalog.KindName.6")
 /// <summary>タスクの画面。base（もとのミニゲーム）か、class（プラグインの型）を決めるまで使えない</summary>
 sealed class MinigameKind() : AssetKind(MinigameInfo.Section, "asset.kind.minigame")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("base", AssetField.Text), new("images", "{string: file}"), new("class", AssetField.Text), new("prefab", AssetField.Text), new("plugin", AssetField.Text),
+        new("sprites", AssetField.Json),
+    ];
     public override string? Preview(AssetPack pack, JsonObject def) =>
         AssetCatalog.ImageOf(pack, (def["images"] as JsonObject)?.FirstOrDefault().Value) ?? AssetCatalog.ImageOf(pack, LargestSprite(def));
 
@@ -72,6 +90,10 @@ abstract class MeshKind(string section, string nameKey) : AssetKind(section, nam
 
 sealed class ScatterBrushKind() : MeshKind(MeshAssets.BrushSection, "asset.kind.scatterBrush")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("faces", "[MeshFace]") { Model = typeof(MeshFace) }, new("jitter", AssetField.Number),
+    ];
     protected override bool Jitters => true;
 
     /// <summary>色は、散布の色を使う</summary>
@@ -85,6 +107,10 @@ sealed class ScatterBrushKind() : MeshKind(MeshAssets.BrushSection, "asset.kind.
 
 sealed class MeshStampKind() : MeshKind(MeshAssets.StampSection, "asset.kind.meshStamp")
 {
+    protected override IReadOnlyList<AssetField> OwnFields { get; } =
+    [
+        new("faces", "[MeshFace]") { Model = typeof(MeshFace) },
+    ];
     protected override bool Jitters => false;
     public override JsonObject Template() => Faces("#5A4068");
 }

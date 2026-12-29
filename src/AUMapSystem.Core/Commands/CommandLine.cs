@@ -88,10 +88,12 @@ public static class CommandOutput
 {
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    /// <summary>コマンドを実行する。使い方の誤り・例外を、終了コードと JSON にする</summary>
-    public static int Run(Func<int> command, string usage)
+    /// <summary>コマンドを実行する。使い方の誤り・例外を、終了コードと JSON にする。--help なら、使い方だけを書く</summary>
+    public static int Run(string[] args, Func<int> command, string usage)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
+        if (args.Length > 0 && args[0] == "help" || args.Any(a => a is "--help" or "-h")) { Console.WriteLine(usage); return ExitCodes.Ok; }
+        if (args is ["--version"]) { Console.WriteLine(typeof(CommandOutput).Assembly.GetName().Version?.ToString(3)); return ExitCodes.Ok; }
         try { return command(); }
         catch (UsageException e)
         {

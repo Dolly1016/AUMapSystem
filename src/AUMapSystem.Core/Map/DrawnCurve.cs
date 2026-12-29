@@ -6,6 +6,7 @@ namespace AUMapSystem.Core;
 /// <summary>線の点 1 つと、次の点までの曲線</summary>
 public sealed record LinePoint
 {
+    /// <summary>位置</summary>
     public RoomPoint At { get; init; }
     /// <summary>次の点までの曲線（bezier か arc。座標は at と同じ）。書かなければまっすぐ</summary>
     public Curve? Curve { get; init; }

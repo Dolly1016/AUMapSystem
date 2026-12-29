@@ -7,12 +7,18 @@ namespace AUMapSystem.Operations;
 /// <summary>領域の境界の設定（partition.set で変える所。ドアは door.*）</summary>
 public sealed record PartitionSettings
 {
+    /// <inheritdoc cref="Partition.Points"/>
     public List<RoomPoint> Points { get; init; } = new();
+    /// <inheritdoc cref="Partition.Wall"/>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<PartitionWall> Wall { get; init; }
+    /// <inheritdoc cref="Partition.Passages"/>
     public List<Passage>? Passages { get; init; }
+    /// <inheritdoc cref="Partition.Railing"/>
     public Railing? Railing { get; init; }
+    /// <inheritdoc cref="Partition.Curve"/>
     public List<CurvePoint>? Curve { get; init; }
+    /// <inheritdoc cref="Partition.Sight"/>
     public PartitionSight? Sight { get; init; }
 }
 
@@ -91,21 +97,31 @@ static class Interiors
 
 // ---------------------------------------------------------------- 領域の設定
 
-/// <summary>領域の設定（region.set で変える所）。Id・Seed・Walls は、既定の設定（region を書かない時）には書けない</summary>
+/// <summary>領域の設定。id・seed・walls は、建物の既定の設定（region を書かないとき）には書けない</summary>
 public sealed record RegionValues
 {
-    /// <summary>領域の ID（マスクの対象の領域も、一緒に書き換える）</summary>
+    /// <inheritdoc cref="RegionItem.Id"/>
     public string? Id { get; init; }
+    /// <inheritdoc cref="RegionItem.Seed"/>
     public RoomPoint? Seed { get; init; }
+    /// <inheritdoc cref="RegionItem.Room"/>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<string> Room { get; init; }
+    /// <inheritdoc cref="RegionItem.Floor"/>
     public FloorSpec? Floor { get; init; }
+    /// <inheritdoc cref="RegionItem.Walls"/>
     public RegionWalls? Walls { get; init; }
+    /// <inheritdoc cref="RegionItem.Depth"/>
     public double? Depth { get; init; }
+    /// <inheritdoc cref="RegionItem.NoFloor"/>
     public bool? NoFloor { get; init; }
+    /// <inheritdoc cref="RegionItem.Side"/>
     public FloorSide? Side { get; init; }
+    /// <inheritdoc cref="RegionItem.Decontamination"/>
     public Decontamination? Decontamination { get; init; }
+    /// <inheritdoc cref="RegionItem.Light"/>
     public RegionLight? Light { get; init; }
+    /// <inheritdoc cref="RegionItem.Sounds"/>
     public AreaSounds? Sounds { get; init; }
 }
 
