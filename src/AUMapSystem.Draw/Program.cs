@@ -6,7 +6,7 @@ using AUMapSystem.Draw;
 using AUMapSystem.Imaging;
 
 const string Usage = """
-    aumap-draw: コンソールなどの画像を、記号と部品の指定から、Among Us に合わせた線と面で描く
+    aumap-draw: コンソールや小物の画像を、簡単な指定から、Among Us に合わせた線と面で描く
       aumap-draw console --size <横>x<縦> [--color <色>] [--parts <部品>,…] [--view front|left|right] [--shape box|rounded|oval]
                          [--hand 0〜1] [--slip 0〜1] [--detail 0〜1] [--seed <数>]
                          [--contrast 1.12] [--saturation 1] [--brightness 0.98] [--warmth -1〜1] [--mottle 0〜1] --out <画像>.png [--save <指定>.json] [--preview <画像>.png]
@@ -16,6 +16,8 @@ const string Usage = """
                                     --contrast から --mottle は色合い（明暗の差・鮮やかさ・明るさ・暖かさ・色むら）。
                                     --save なら、同じ画像の指定を JSON に書く（細かく直すための始まり）
       aumap-draw picture <指定>.json --out <画像>.png [--preview <画像>.png]    JSON の指定から描く（- なら標準入力）
+      aumap-draw object <指定>.json --out <画像>.png [--preview <画像>.png]     小物（岩・箱・椅子など）を、形と色の指定から描く（- なら標準入力）
+      aumap-draw forms [<種類>]     小物の指定に書ける形・模様と、その項目の説明
       aumap-draw list               部品・記号・色の一覧
       aumap-draw samples --out <ディレクトリ>                                   見本の指定と画像を書く
     マップの作り方の説明は aumap-cli guide。
@@ -37,6 +39,8 @@ static int Run(string[] args) => args.FirstOrDefault() switch
 {
     "console" => Console(args[1..]),
     "picture" => Picture(args[1..]),
+    "object" => Object(args[1..]),
+    "forms" => Forms(args[1..]),
     "list" => List(args[1..]),
     "samples" => Samples(args[1..]),
     var other => throw new UsageException(other == null ? "コマンドを指定してください" : $"知らないコマンドです: {other}"),
@@ -58,7 +62,7 @@ static int Console(string[] args)
         Contrast = Optional("--contrast"), Saturation = Optional("--saturation"), Brightness = Optional("--brightness"), Warmth = Optional("--warmth"), Mottle = Optional("--mottle"), Seed = line.Value("--seed") is { } seed ? (int)Number(seed, "--seed") : 1,
         Parts = line.Value("--parts")?.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(PictureSpec.Short).ToList(),
     };
-    var result = Write(spec, line);
+    var result = Write(Painter.Draw(spec), line);
     if (line.Value("--save") is { } save) { WriteText(save, spec.Write() + "\n"); result["spec"] = Path.GetFullPath(save); }
     CommandOutput.Print(result);
     return ExitCodes.Ok;
@@ -68,14 +72,29 @@ static int Picture(string[] args)
 {
     var line = new CommandLine(args, ["--out", "--preview"], []);
     line.AtMost(1);
-    CommandOutput.Print(Write(PictureSpec.Read(CommandLine.ReadInput(line.Required(0, "画像の指定（JSON）"))), line));
+    CommandOutput.Print(Write(Painter.Draw(PictureSpec.Read(CommandLine.ReadInput(line.Required(0, "画像の指定（JSON）")))), line));
     return ExitCodes.Ok;
 }
 
-static JsonObject Write(PictureSpec spec, CommandLine line)
+static int Object(string[] args)
+{
+    var line = new CommandLine(args, ["--out", "--preview"], []);
+    line.AtMost(1);
+    CommandOutput.Print(Write(ObjectPainter.Draw(ObjectSpec.Read(CommandLine.ReadInput(line.Required(0, "小物の指定（JSON）")))), line));
+    return ExitCodes.Ok;
+}
+
+static int Forms(string[] args)
+{
+    var line = new CommandLine(args, [], []);
+    line.AtMost(1);
+    CommandOutput.Print(ObjectReference.Describe(line.Positional.FirstOrDefault()));
+    return ExitCodes.Ok;
+}
+
+static JsonObject Write(Rgba8Image image, CommandLine line)
 {
     var path = Path.GetFullPath(line.Value("--out") ?? throw new UsageException("--out を指定してください"));
-    var image = Painter.Draw(spec);
     WriteImage(path, image);
     var result = new JsonObject { ["ok"] = true, ["image"] = path, ["size"] = new JsonArray(image.Width, image.Height) };
     if (line.Value("--preview") is { } preview) { WriteImage(preview, Preview.Of(image)); result["preview"] = Path.GetFullPath(preview); }
@@ -103,7 +122,8 @@ static int List(string[] args)
         ["parts"] = new JsonObject(Parts.All.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value.Description))),
         ["symbols"] = new JsonArray(Symbols.All.Keys.Select(k => (JsonNode?)k).ToArray()),
         ["colors"] = new JsonObject(Palette.Names.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
-        ["samples"] = new JsonArray(Sample.Names.Select(k => (JsonNode?)k).ToArray()),
+        ["samples"] = new JsonArray(SampleSet.Pictures.Names.Select(k => (JsonNode?)k).ToArray()),
+        ["objects"] = new JsonArray(SampleSet.Objects.Names.Select(k => (JsonNode?)k).ToArray()),
     });
     return ExitCodes.Ok;
 }
@@ -114,12 +134,13 @@ static int Samples(string[] args)
     line.AtMost(0);
     var dir = Path.GetFullPath(line.Value("--out") ?? throw new UsageException("--out を指定してください"));
     var written = new JsonArray();
-    foreach (var name in Sample.Names)
-    {
-        WriteText(Path.Combine(dir, name + ".json"), Sample.Text(name));
-        WriteImage(Path.Combine(dir, name + ".png"), Painter.Draw(PictureSpec.Read(Sample.Text(name))));
-        written.Add((JsonNode?)name);
-    }
+    foreach (var set in new[] { SampleSet.Pictures, SampleSet.Objects })
+        foreach (var name in set.Names)
+        {
+            WriteText(Path.Combine(dir, name + ".json"), set.Text(name));
+            WriteImage(Path.Combine(dir, name + ".png"), set.Draw(set.Text(name)));
+            written.Add((JsonNode?)name);
+        }
     CommandOutput.Print(new JsonObject { ["ok"] = true, ["directory"] = dir, ["samples"] = written });
     return ExitCodes.Ok;
 }

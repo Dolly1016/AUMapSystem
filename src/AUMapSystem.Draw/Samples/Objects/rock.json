@@ -1,0 +1,6 @@
+{
+  "size": [110, 80],
+  "forms": [
+    { "form": "rock", "color": "#745f7c", "box": [4, 4, 102, 72], "lumps": 2, "snow": 0.4, "seed": 6 }
+  ]
+}

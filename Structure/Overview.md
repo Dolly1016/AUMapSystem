@@ -27,7 +27,7 @@ flowchart LR
     build[("build/")]
     held[("保留した編集<br/>.aumap-held/")]
     amongUs[("Among Us のファイル")]
-    draw["aumap-draw<br/>コンソールなどの画像を描く"]
+    draw["aumap-draw<br/>コンソールや小物の画像を描く"]
     picture[("画像（PNG）")]
     local[("アセット置き場と、抽出したゲームのデータ<br/>%LOCALAPPDATA%/AUMapEditor/")]
 
@@ -84,7 +84,7 @@ flowchart TD
     Render["AUMapSystem.Render<br/>（aumap-render.exe）"]
     Game["AUMapSystem.Game<br/>（aumap-game.exe）"]
     Draw["AUMapSystem.Draw<br/>（aumap-draw.exe）"]
-    Pictures["AUMapSystem.Pictures<br/>（部品と記号の画像）"]
+    Pictures["AUMapSystem.Pictures<br/>（コンソールと小物の画像）"]
     Operations["AUMapSystem.Operations"]
     Drawing["AUMapSystem.Drawing"]
     Imaging["AUMapSystem.Imaging"]

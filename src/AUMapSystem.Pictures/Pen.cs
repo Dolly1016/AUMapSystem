@@ -21,7 +21,7 @@ sealed class Pen : IDisposable
     const float Shift = 1.3f, Swell = 0.4f, Wave = 11f;
 
     readonly SKBitmap bitmap;
-    readonly int seed;
+    readonly SmoothNoise noise;
     readonly Func<SKPoint, SKPoint> place;
 
     public SKCanvas Canvas { get; }
@@ -38,7 +38,7 @@ sealed class Pen : IDisposable
     /// <param name="place">部品の座標（画素）を、画像の座標へ移す（横の壁なら傾ける）</param>
     public Pen(int width, int height, int seed, Func<SKPoint, SKPoint> place)
     {
-        (this.seed, this.place, Random, Wear) = (seed, place, new Random(seed), new Random(seed + 7919));
+        (noise, this.place, Random, Wear) = (new(seed), place, new Random(seed), new Random(seed + 7919));
         bitmap = new SKBitmap(new SKImageInfo((width + 2 * Margin) * Detail, (height + 2 * Margin) * Detail, SKColorType.Rgba8888, SKAlphaType.Premul));
         Canvas = new SKCanvas(bitmap);
         Canvas.Clear(SKColors.Transparent);
@@ -75,23 +75,7 @@ sealed class Pen : IDisposable
 
     // ---------------------------------------------------------------- 揺らぎ
 
-    float Lattice(int x, int y, int channel)
-    {
-        uint h = (uint)(x * 374761393 + y * 668265263 + channel * 1274126177 + seed * 69069);
-        h = (h ^ (h >> 13)) * 1274126177;
-        return ((h ^ (h >> 16)) & 0xFFFF) / 32767.5f - 1;
-    }
-
-    /// <summary>場所で決まる、-1〜1 のなめらかな値</summary>
-    float Noise(SKPoint p, int channel, float wave = Wave)
-    {
-        float x = p.X / wave, y = p.Y / wave;
-        int i = (int)MathF.Floor(x), j = (int)MathF.Floor(y);
-        float u = x - i, v = y - j;
-        (u, v) = (u * u * (3 - 2 * u), v * v * (3 - 2 * v));
-        float Row(int k) => Lattice(i, k, channel) * (1 - u) + Lattice(i + 1, k, channel) * u;
-        return Row(j) * (1 - v) + Row(j + 1) * v;
-    }
+    float Noise(SKPoint p, int channel, float wave = Wave) => noise.At(p, channel, wave);
 
     SKPoint Shake(SKPoint p) => Hand == 0 ? p : new(p.X + Noise(p, 0) * Shift * Hand, p.Y + Noise(p, 1) * Shift * Hand);
 

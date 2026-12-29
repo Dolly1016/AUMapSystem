@@ -4,7 +4,7 @@
     <AssemblyName>aumap-draw</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <PackageId>aumap-draw</PackageId>
-    <Description>Among Us 風のコンソールなどの画像を、部品の指定から描くコマンド。Draws console images in the style of Among Us from a list of parts.</Description>
+    <Description>Among Us 風のコンソールや小物の画像を、簡単な指定から描くコマンド。Draws console and object images in the style of Among Us from short descriptions.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Samples/*.json" LogicalName="Samples/%(Filename)" />
+    <EmbeddedResource Include="Samples/Objects/*.json" LogicalName="Objects/%(Filename)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AUMapSystem.Tests" />

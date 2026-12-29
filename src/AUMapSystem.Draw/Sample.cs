@@ -2,16 +2,20 @@ using AUMapSystem.Imaging;
 
 namespace AUMapSystem.Draw;
 
-/// <summary>見本の指定（埋め込み）</summary>
-static class Sample
+/// <summary>見本の指定（埋め込み）の 1 組。描き方は、組ごとに違う</summary>
+sealed record SampleSet(string Prefix, Func<string, Rgba8Image> Draw)
 {
-    const string Prefix = "Samples/";
-    public static IReadOnlyList<string> Names { get; } =
-        typeof(Sample).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(Prefix)).Select(n => n[Prefix.Length..]).Order(StringComparer.Ordinal).ToList();
+    /// <summary>コンソールなど（picture で描く物）</summary>
+    public static readonly SampleSet Pictures = new("Samples/", text => Painter.Draw(PictureSpec.Read(text)));
+    /// <summary>小物（object で描く物）</summary>
+    public static readonly SampleSet Objects = new("Objects/", text => ObjectPainter.Draw(ObjectSpec.Read(text)));
 
-    public static string Text(string name)
+    public IReadOnlyList<string> Names { get; } =
+        typeof(SampleSet).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(Prefix)).Select(n => n[Prefix.Length..]).Order(StringComparer.Ordinal).ToList();
+
+    public string Text(string name)
     {
-        using var reader = new StreamReader(typeof(Sample).Assembly.GetManifestResourceStream(Prefix + name) ?? throw new DrawException($"見本がありません: {name}"));
+        using var reader = new StreamReader(typeof(SampleSet).Assembly.GetManifestResourceStream(Prefix + name) ?? throw new DrawException($"見本がありません: {name}"));
         return reader.ReadToEnd();
     }
 }

@@ -32,4 +32,12 @@
 ## 画像を描く
 
 - コンソールなどの小さな画像は `aumap-draw console`・`aumap-draw picture` で描ける。部品・記号・色は `aumap-draw list`。
+- 岩・箱・椅子などの小物は `aumap-draw object` で描ける。形（`box`・`can`・`rock` など）と色を書けば、影と外形線は Among Us の画像の決まりで付く。書ける項目は `aumap-draw forms`、種類ごとの項目は `aumap-draw forms box` など。見本は `aumap-draw samples --out <ディレクトリ>`。
+
+```json
+{ "size": [110, 80], "forms": [ { "form": "rock", "color": "#745f7c", "box": [4, 4, 102, 72], "lumps": 2, "snow": 0.4, "seed": 6 } ] }
+```
+
+  - `forms` は後ろにある物から順に書く。模様（`marks`）に `on` を書くと、その面の中の割合（0〜1）で置ける。`on` が無ければ、画像の画素で置く。
+  - 部屋の家具は、外形線の色を省略する。タスクの小物は `"ink": "black", "line": 4.5`。
 - 柵・柱・壁・床・窓などは、スクリプトで描ける。`aumap-cli guide scripts`。
