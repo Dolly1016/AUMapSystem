@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aumap-draw</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>aumap-draw</PackageId>
+    <Description>Among Us 風のコンソールなどの画像を、部品の指定から描くコマンド</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <ProjectReference Include="../AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+    <ProjectReference Include="../AUMapSystem.Pictures/AUMapSystem.Pictures.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Samples/*.json" LogicalName="Samples/%(Filename)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AUMapSystem.Tests" />
+  </ItemGroup>
+</Project>

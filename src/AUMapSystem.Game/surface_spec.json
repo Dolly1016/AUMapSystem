@@ -1,0 +1,982 @@
+[
+ {
+  "name": "adminBasketweave",
+  "kind": "floor",
+  "src": "room_admin",
+  "rect": [
+   30,
+   90,
+   600,
+   250
+  ],
+  "period": [
+   87,
+   87
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "adminGlassHatch",
+  "kind": "floor",
+  "src": "room_admin",
+  "rect": [
+   30,
+   335,
+   950,
+   440
+  ],
+  "period": [
+   45,
+   58
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "adminPurpleCarpet",
+  "kind": "floor",
+  "src": "room_admin",
+  "rect": [
+   430,
+   560,
+   590,
+   800
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "adminSlateRug",
+  "kind": "floor",
+  "src": "room_admin",
+  "rect": [
+   210,
+   620,
+   340,
+   740
+  ],
+  "period": [
+   24,
+   24
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "adminWood",
+  "kind": "floor",
+  "src": "room_admin",
+  "rect": [
+   810,
+   100,
+   1290,
+   270
+  ],
+  "period": [
+   192,
+   35
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "armoryCarpet",
+  "kind": "floor",
+  "src": "armory_main",
+  "rect": [
+   720,
+   690,
+   960,
+   1000
+  ],
+  "size": [
+   150,
+   150
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "armoryPlanks",
+  "kind": "floor",
+  "src": "armory_main",
+  "rect": [
+   600,
+   150,
+   980,
+   560
+  ],
+  "period": [
+   216,
+   74.4
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "brigGrate",
+  "kind": "floor",
+  "src": "brig_main",
+  "rect": [
+   100,
+   700,
+   900,
+   880
+  ],
+  "period": [
+   37,
+   33
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "cafeteriaDiamond",
+  "kind": "floor",
+  "src": "room_cafeteria",
+  "rect": [
+   30,
+   200,
+   950,
+   900
+  ],
+  "period": [
+   124,
+   124
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "commsDarkTiles",
+  "kind": "floor",
+  "src": "comms_main",
+  "rect": [
+   395,
+   145,
+   555,
+   290
+  ],
+  "period": [
+   48,
+   48
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "commsTiles",
+  "kind": "floor",
+  "src": "comms_main",
+  "rect": [
+   40,
+   320,
+   560,
+   500
+  ],
+  "period": [
+   100,
+   101
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "dropshipGrid",
+  "kind": "floor",
+  "src": "Dropship",
+  "rect": [
+   360,
+   460,
+   860,
+   880
+  ],
+  "period": [
+   116,
+   66
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "ejectionConcrete",
+  "kind": "floor",
+  "src": "Ejectionroom_main",
+  "rect": [
+   100,
+   250,
+   1200,
+   380
+  ],
+  "size": [
+   200,
+   100
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "ejectionPlanks",
+  "kind": "floor",
+  "src": "Ejectionroom_main",
+  "rect": [
+   420,
+   570,
+   700,
+   630
+  ],
+  "period": [
+   null,
+   60
+  ],
+  "exact": true,
+  "size": [
+   220,
+   60
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "electricCarpet",
+  "kind": "floor",
+  "src": "room_electric",
+  "rect": [
+   50,
+   330,
+   290,
+   480
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   128,
+   110
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "electricFloor",
+  "kind": "floor",
+  "src": "room_electric",
+  "rect": [
+   40,
+   110,
+   480,
+   280
+  ],
+  "period": [
+   46,
+   46
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "electricGrate",
+  "kind": "floor",
+  "src": "room_electric",
+  "rect": [
+   800,
+   130,
+   960,
+   230
+  ],
+  "period": [
+   25,
+   25
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "electricalGrid",
+  "kind": "floor",
+  "src": "Electrical_main",
+  "rect": [
+   560,
+   830,
+   760,
+   960
+  ],
+  "period": [
+   41,
+   41.5
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "electricalPanels",
+  "kind": "floor",
+  "src": "room_electrical",
+  "rect": [
+   170,
+   440,
+   290,
+   700
+  ],
+  "period": [
+   null,
+   55
+  ],
+  "size": [
+   96,
+   55
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "engineConcrete",
+  "kind": "floor",
+  "src": "engine_main",
+  "rect": [
+   160,
+   900,
+   1000,
+   1080
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   140,
+   140
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "engineDiamondPlate",
+  "kind": "floor",
+  "src": "engine_main",
+  "rect": [
+   300,
+   1175,
+   1500,
+   1260
+  ],
+  "period": [
+   36.86,
+   32.67
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "gapMesh",
+  "kind": "floor",
+  "src": "gap_main",
+  "rect": [
+   30,
+   560,
+   420,
+   780
+  ],
+  "period": [
+   16.3,
+   16
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "hallsBlueCarpet",
+  "kind": "floor",
+  "src": "halls_main",
+  "rect": [
+   40,
+   640,
+   1880,
+   790
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   120,
+   120
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "hallsPinkTile",
+  "kind": "floor",
+  "src": "halls_main",
+  "rect": [
+   1440,
+   320,
+   1670,
+   520
+  ],
+  "period": [
+   20,
+   20
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "hallsTerrazzo",
+  "kind": "floor",
+  "src": "halls_main",
+  "rect": [
+   700,
+   230,
+   880,
+   470
+  ],
+  "period": [
+   40,
+   40
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "hallwayPlanks",
+  "kind": "floor",
+  "src": "HallwayL_main",
+  "rect": [
+   30,
+   130,
+   1060,
+   164
+  ],
+  "period": [
+   198.7,
+   null
+  ],
+  "exact": true,
+  "size": [
+   199,
+   27
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "kitchenTiles",
+  "kind": "floor",
+  "src": "kitchen_main",
+  "rect": [
+   30,
+   620,
+   960,
+   1200
+  ],
+  "period": [
+   58,
+   58
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "loungeTiles",
+  "kind": "floor",
+  "src": "lounge_main",
+  "rect": [
+   600,
+   780,
+   1620,
+   900
+  ],
+  "period": [
+   31,
+   31
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "medStone",
+  "kind": "floor",
+  "src": "room_med",
+  "rect": [
+   125,
+   120,
+   228,
+   500
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   82,
+   150
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "medbayPlanks",
+  "kind": "floor",
+  "src": "medbay_main",
+  "rect": [
+   40,
+   620,
+   400,
+   900
+  ],
+  "period": [
+   null,
+   40
+  ],
+  "size": [
+   256,
+   40
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "medbayStripe",
+  "kind": "floor",
+  "src": "medbay_main",
+  "rect": [
+   820,
+   150,
+   1740,
+   330
+  ],
+  "period": [
+   9,
+   9
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "meetingCarpet",
+  "kind": "floor",
+  "src": "meeting_main",
+  "rect": [
+   60,
+   250,
+   600,
+   480
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   160,
+   160
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "recordsBlue",
+  "kind": "floor",
+  "src": "records_main",
+  "rect": [
+   120,
+   640,
+   280,
+   1000
+  ],
+  "size": [
+   120,
+   120
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "scienceGray",
+  "kind": "floor",
+  "src": "room_science",
+  "rect": [
+   20,
+   440,
+   780,
+   580
+  ],
+  "period": [
+   64,
+   64
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "scienceTiles",
+  "kind": "floor",
+  "src": "room_science",
+  "rect": [
+   820,
+   100,
+   1220,
+   380
+  ],
+  "period": [
+   155,
+   130
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "securityGrate",
+  "kind": "floor",
+  "src": "security_main",
+  "rect": [
+   1000,
+   500,
+   1270,
+   900
+  ],
+  "period": [
+   36.6,
+   32.8
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "securitySpeckle",
+  "kind": "floor",
+  "src": "security_main",
+  "rect": [
+   320,
+   800,
+   980,
+   1180
+  ],
+  "size": [
+   160,
+   160
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "securityTiles",
+  "kind": "floor",
+  "src": "security_main",
+  "rect": [
+   1000,
+   180,
+   1250,
+   380
+  ],
+  "period": [
+   39.2,
+   37.75
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "showersBrick",
+  "kind": "floor",
+  "src": "showers_main",
+  "rect": [
+   150,
+   780,
+   1150,
+   1000
+  ],
+  "period": [
+   123,
+   66
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "specimenRock",
+  "kind": "floor",
+  "src": "room_specimen",
+  "rect": [
+   120,
+   120,
+   560,
+   225
+  ],
+  "period": [
+   null,
+   null
+  ],
+  "size": [
+   220,
+   80
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "storageDeck",
+  "kind": "floor",
+  "src": "room_storage",
+  "rect": [
+   160,
+   120,
+   420,
+   190
+  ],
+  "period": [
+   null,
+   14
+  ],
+  "size": [
+   200,
+   14
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "storageHatch",
+  "kind": "floor",
+  "src": "storage_main",
+  "rect": [
+   700,
+   416,
+   820,
+   776
+  ],
+  "period": [
+   120,
+   180
+  ],
+  "exact": true,
+  "use": "floor"
+ },
+ {
+  "name": "weaponDeck",
+  "kind": "floor",
+  "src": "room_weapon",
+  "rect": [
+   280,
+   250,
+   560,
+   380
+  ],
+  "period": [
+   null,
+   10
+  ],
+  "size": [
+   200,
+   10
+  ],
+  "use": "floor"
+ },
+ {
+  "name": "brigCells",
+  "kind": "wall",
+  "src": "brig_main",
+  "rect": [
+   70,
+   455,
+   925,
+   648
+  ],
+  "px": 260,
+  "use": "innerWall"
+ },
+ {
+  "name": "cafeteriaWindows",
+  "kind": "wall",
+  "src": "room_cafeteria",
+  "rect": [
+   205,
+   20,
+   690,
+   78
+  ],
+  "px": 86,
+  "flatten": [
+   22,
+   26,
+   44
+  ],
+  "use": "innerWall"
+ },
+ {
+  "name": "ejectionRail",
+  "kind": "wall",
+  "src": "Ejectionroom_main",
+  "rect": [
+   70,
+   45,
+   1220,
+   160
+  ],
+  "px": 128,
+  "use": "wall"
+ },
+ {
+  "name": "electricBeige",
+  "kind": "wall",
+  "src": "room_electric",
+  "rect": [
+   500,
+   30,
+   640,
+   98
+  ],
+  "use": "wall"
+ },
+ {
+  "name": "electricalSlats",
+  "kind": "wall",
+  "src": "Electrical_main",
+  "rect": [
+   240,
+   342,
+   410,
+   420
+  ],
+  "px": 11.3,
+  "use": "wall"
+ },
+ {
+  "name": "engineArches",
+  "kind": "wall",
+  "src": "engine_main",
+  "rect": [
+   40,
+   680,
+   760,
+   885
+  ],
+  "px": 195,
+  "use": "wall"
+ },
+ {
+  "name": "gapRivetPink",
+  "kind": "wall",
+  "src": "gap_main",
+  "rect": [
+   1100,
+   128,
+   1480,
+   330
+  ],
+  "use": "wall"
+ },
+ {
+  "name": "kitchenBacksplash",
+  "kind": "wall",
+  "src": "kitchen_main",
+  "rect": [
+   40,
+   52,
+   300,
+   118
+  ],
+  "px": 33,
+  "use": "innerWall"
+ },
+ {
+  "name": "loungeMesh",
+  "kind": "wall",
+  "src": "lounge_main",
+  "rect": [
+   722,
+   392,
+   880,
+   496
+  ],
+  "px": 12,
+  "use": "wall"
+ },
+ {
+  "name": "medbayWainscot",
+  "kind": "wall",
+  "src": "medbay_main",
+  "rect": [
+   1300,
+   45,
+   1530,
+   140
+  ],
+  "stretch": [
+   0.48,
+   1
+  ],
+  "px": 10,
+  "use": "wall"
+ },
+ {
+  "name": "medbayWhite",
+  "kind": "wall",
+  "src": "medbay_main",
+  "rect": [
+   420,
+   44,
+   560,
+   134
+  ],
+  "use": "wall"
+ },
+ {
+  "name": "meetingArches",
+  "kind": "wall",
+  "src": "meeting_main",
+  "rect": [
+   740,
+   40,
+   1650,
+   245
+  ],
+  "px": 215,
+  "use": "wall"
+ },
+ {
+  "name": "showersTileWall",
+  "kind": "wall",
+  "src": "showers_main",
+  "rect": [
+   560,
+   355,
+   1150,
+   452
+  ],
+  "px": 120,
+  "use": "innerWall"
+ },
+ {
+  "name": "skeldBeigePanel",
+  "kind": "wall",
+  "src": "room_weapon",
+  "rect": [
+   110,
+   505,
+   560,
+   575
+  ],
+  "px": 120,
+  "use": "outerWall"
+ },
+ {
+  "name": "specimenWindows",
+  "kind": "wall",
+  "src": "room_specimen",
+  "rect": [
+   180,
+   10,
+   480,
+   85
+  ],
+  "px": 43,
+  "use": "innerWall"
+ },
+ {
+  "name": "storageCurtain",
+  "kind": "wall",
+  "src": "storage_main",
+  "rect": [
+   30,
+   175,
+   380,
+   375
+  ],
+  "px": 100,
+  "use": "wall"
+ },
+ {
+  "name": "weaponHexPanel",
+  "kind": "wall",
+  "src": "room_weapon",
+  "rect": [
+   195,
+   152,
+   370,
+   228
+  ],
+  "px": 88,
+  "use": "wall"
+ }
+]

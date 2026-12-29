@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- WithCulture="false": 名前の ".ja" を言語と見てサテライトアセンブリに分けず、この DLL に埋め込むため -->
+    <EmbeddedResource Include="Resources/Messages.*.json" LogicalName="AUMapSystem.Core.%(Filename)%(Extension)" WithCulture="false" />
+    <!-- 画面と操作の文章。出力の Resources/ に写して、起動のたびに読む -->
+    <Content Include="Resources/Ui.*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="BuiltinAssets/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Among Us のアセットの一覧。aumap-game list で作る。画像と音は入れない -->
+    <Content Include="GameAssets/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jint" Version="4.18.2" />
+  </ItemGroup>
+</Project>

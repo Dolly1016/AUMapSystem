@@ -1,0 +1,1285 @@
+{
+  "language": "ja",
+  "messages": {
+    "ProjectMultipleAumap": {
+      "title": "複数の.aumapファイル",
+      "message": "同じディレクトリに複数の.aumapファイルがあります（{others}）。",
+      "detail": "プロジェクトのディレクトリには.aumapファイルは1つだけ置かれているべきです。"
+    },
+    "ProjectOpenFailed": {
+      "title": "プロジェクトを開けない",
+      "message": "プロジェクトを開けません: {error}",
+      "detail": ".aumapファイルが無いか、JSONが壊れています。"
+    },
+    "FormatOld": {
+      "title": "古い形式のファイル",
+      "message": "{path} は古い形式（{format}）です。今の形式は {expected} です",
+      "detail": "今の形式は、建物・ドア・頂点・ゲームの部屋を UID（b-… / d-… / v-… / r-…）で結び付け、名前は表示名（name）に持ちます。古い形式は名前で結び付けていました。変換は一度だけ行います（aume migrate-uids <.aumap>）。"
+    },
+    "UidFormat": {
+      "title": "UID の形ではない",
+      "message": "{what}の id「{id}」は UID の形（{kind}-xxxxxx）ではありません",
+      "detail": "結び付けに使う id は、エディタが作る UID（種類の頭文字・ハイフン・6 文字）にします。表示名を付けたいときは name に書きます。手で書いた id でも動きますが、表示名を変えたくなったときに参照をすべて直すことになります。"
+    },
+    "BuildingFileMissing": {
+      "title": "建物データ不足",
+      "message": "建物データ({path})がありません。",
+      "detail": ".aumap の buildings[].file に書いたファイルが、プロジェクトに含まれていません。"
+    },
+    "BuildingReadFailed": {
+      "title": "建物データ読み込み失敗",
+      "message": "建物データを読めません: {error}",
+      "detail": "建物データのJSONが壊れています。"
+    },
+    "BuildingIdMismatch": {
+      "title": "建物idの不整合",
+      "message": "建物データのid「{fileId}」が配置データのid「{placementId}」と異なります。",
+      "detail": "建物データのidと、.aumapファイル上のbuildings[].idは同じである必要があります。"
+    },
+    "PlacementIdDuplicate": {
+      "title": "重複した建物id",
+      "message": "建物のid「{id}」が重複しています。",
+      "detail": "建物のidは重複してはなりません。大文字小文字は区別しません。さらに、空白文字は無視されます。"
+    },
+    "PlacementPositionIgnored": {
+      "title": "道筋の建物の位置は使わない",
+      "message": "道筋（path）の建物の位置（position）は使いません（ドアの位置から決まる）",
+      "detail": "通路（outline.mode が path）の形は両端のドアから決まるので、position は消してください。"
+    },
+    "PlacementPositionMissing": {
+      "title": "配置の座標データ欠落",
+      "message": "建物「{id}」の配置に座標（position）がありません（原点に置いて生成を続けます）",
+      "detail": "部屋の建物（頂点の輪郭）は、マップ全体（.aumap）の buildings[] の配置で、置く座標 position を決めます。建物のファイルは座標を持たないので、配置に position を書いてください。"
+    },
+    "PlacementBuildingTwice": {
+      "title": "同じ建物を 2 回置いた",
+      "message": "建物のファイル {path} を 2 回置いています（buildings[{first}] と同じ）",
+      "detail": "1 つの建物は、マップに 1 か所までしか置けません。同じ形の建物を別の所にも置きたいときは、建物のファイルを複製して別の建物にしてください。"
+    },
+    "AssetPackMissing": {
+      "title": "アセットパックが無い",
+      "message": "アセットパック {pack} {version} がアセット置き場（{store}）にも同梱の写しにもありません",
+      "detail": "アセットパックの zip を置き場（%LOCALAPPDATA%/AUMapEditor/assets/<id>/<バージョン>/pack.zip）に取り込むか、プロジェクトの assets/packs/<id>-<バージョン>.zip に置いてください。"
+    },
+    "AssetPackHashMismatch": {
+      "title": "アセットパックの中身が違う",
+      "message": "アセットパック {pack} {version} の中身が、マップに書いたハッシュと違います（同じバージョンで中身が変わった）",
+      "detail": "同じバージョンのアセットパックの中身が変わっています。アセットパックを作り直したならバージョンを上げるか、マップの assets.packs[].sha256 を新しい値にしてください。"
+    },
+    "GameDataMissing": {
+      "title": "Among Us のデータが無い",
+      "message": "Among Us のデータが無いので、床・壁のパターン（{patterns}）を書き出せません",
+      "detail": "床と壁は部屋の画像に描き込むので、マップを書き出すときに Among Us のデータが要ります。エディタで Among Us の場所を指定してください。オブジェクト・ドア・音などは、ゲームの中で読むので、データが無くても書き出せます。"
+    },
+    "AssetPackEmbedded": {
+      "title": "同梱の写しから読んだ",
+      "message": "アセットパック {pack} {version} を同梱の写しから読みました（置き場に取り込めます）",
+      "detail": "アセット置き場に無かったので、プロジェクトに同梱した写しを使いました。問題はありません。"
+    },
+    "AssetRefFormat": {
+      "title": "種類の参照の書き方",
+      "message": "種類の参照「{reference}」は「アセットパック id/名前」で書いてください",
+      "detail": "パターン・ドア・柱の種類は、どのアセットパックの物かを「myAssets/wallPanel」のように書きます。"
+    },
+    "AssetPackNotListed": {
+      "title": "使うアセットパックに無い",
+      "message": "種類の参照「{reference}」のアセットパック {pack} を、マップの assets.packs に書いていません",
+      "detail": "参照するアセットパックは、.aumap の assets.packs に id・バージョンを書いておきます。"
+    },
+    "AssetTypeUnknown": {
+      "title": "アセットパックに無い種類",
+      "message": "種類の参照「{reference}」がアセットパック {pack} {version} にありません",
+      "detail": "アセットパックの pack.json の該当する節（patterns / doors / pillars など）に、その名前がありません。名前の綴りを確かめてください（大文字小文字・空白は区別しない）。"
+    },
+    "AssetImageMissing": {
+      "title": "アセットパックにファイルが無い",
+      "message": "アセットパック {pack} にファイル {image} がありません",
+      "detail": "アセットパックデータが参照している画像かスクリプトが、アセットパックの中にありません。アセットパックを作り直してください。"
+    },
+    "OutlineTooFewVertices": {
+      "title": "頂点が少ない",
+      "message": "輪郭の頂点が 3 つより少ないです",
+      "detail": "頂点の輪郭は、3 つ以上の頂点で閉じた形にします。"
+    },
+    "VertexIdMissing": {
+      "title": "表示名付きの頂点に UID が無い",
+      "message": "表示名付きの頂点「{name}」に UID（id）がありません",
+      "detail": "表示名を付けた頂点には、いつも UID を持たせます（表示名を変えても、指している所が変わらないように）。エディタで保存すると付きます。"
+    },
+    "VertexIdDuplicate": {
+      "title": "頂点の ID の重なり",
+      "message": "頂点の ID「{id}」が重なっています",
+      "detail": "頂点の ID は、大文字小文字・空白を区別しないで比べて、建物の中で重ねられません。"
+    },
+    "CurveKind": {
+      "title": "曲線の種類",
+      "message": "曲線は bezier / arc / circle のどれか 1 つにしてください",
+      "detail": "辺の edge.curve には、bezier（制御点）・arc（間の点）・circle（円の割合）のどれか 1 つだけを書きます。"
+    },
+    "CurveCircleFraction": {
+      "title": "円の割合の範囲",
+      "message": "円の割合 fraction は 0 より大きく 1 より小さくしてください（{fraction}）",
+      "detail": "circle の fraction は、辺を弦とする円のうち輪郭にする割合です（0.5 で半円）。"
+    },
+    "RefVertexNoOutline": {
+      "title": "頂点の無い建物で頂点を参照",
+      "message": "頂点を指していますが、この建物の輪郭は頂点の輪郭ではありません",
+      "detail": "通路（path）の建物には頂点がありません。頂点を指す項目（ドア・区間・マスクの基準）は書けません。"
+    },
+    "RefVertexUnknown": {
+      "title": "無い頂点の参照",
+      "message": "頂点「{id}」が輪郭にありません",
+      "detail": "参照している頂点の ID が、輪郭の vertices にありません。頂点を消したなら、参照も付け替えるか消してください。"
+    },
+    "RefRoomUnknown": {
+      "title": "無い部屋の参照",
+      "message": "部屋「{room}」が rooms にありません",
+      "detail": "領域の room には、建物の rooms[].id のどれかか null を書きます。"
+    },
+    "RefRegionUnknown": {
+      "title": "無い領域の参照",
+      "message": "マスクの領域「{region}」が領域にも部屋にもありません",
+      "detail": "マスクの regions には、領域の id（regions.items[].id）か部屋の id（rooms[].id）を書きます。"
+    },
+    "RefBuildingUnknown": {
+      "title": "無い建物の参照",
+      "message": "建物「{building}」がマップにありません",
+      "detail": "通路の端の building には、.aumap の buildings[].id のどれかを書きます。"
+    },
+    "RefDoorUnknown": {
+      "title": "無いドアの参照",
+      "message": "建物「{building}」にドア「{door}」がありません",
+      "detail": "通路の端の door には、その建物の doors[].id のどれかを書きます。"
+    },
+    "WallHeightNoBreakInner": {
+      "title": "壁の高さの境目で内壁がつながる",
+      "message": "頂点「{vertex}」で壁の高さが変わりますが、内壁が途切れません（前後の辺がどちらも北を向いています）。高さの違う内壁がつながります",
+      "detail": "壁の高さ（edge.wallHeight）を変える所では、内壁が途切れている必要があります。輪郭が縦の辺へ折れ曲がる頂点で高さを変えてください。"
+    },
+    "WallHeightNoBreakExterior": {
+      "title": "壁の高さの境目で外壁がつながる",
+      "message": "頂点「{vertex}」で壁の高さが変わりますが、外壁が途切れません（前後の辺がどちらも南を向いています）。高さの違う外壁がつながります",
+      "detail": "壁の高さ（edge.wallHeight）を変える所では、外壁が途切れている必要があります。輪郭が縦の辺へ折れ曲がる頂点で高さを変えてください。"
+    },
+    "ShadingBlendRange": {
+      "title": "壁の影の blend の範囲",
+      "message": "blend は 0〜1 にしてください（{blend}）",
+      "detail": "壁の影の blend は、上書きする値を混ぜる割合です（1 で全部）。"
+    },
+    "ShadingPointsRange": {
+      "title": "壁の影の点の範囲",
+      "message": "profile.points は [位置 0〜1, 深さ 0〜1] にしてください",
+      "detail": "壁の影の点は、区間の中の位置（輪郭に沿った長さの割合）と、内壁の上端からの深さ（内壁の高さの割合）の組です。"
+    },
+    "ShadingNoDimensions": {
+      "title": "バリエーションの無い壁のパターンに壁の影",
+      "message": "壁のパターン {pattern} にバリエーションがありません（バリエーションのあるパターンにしてください）",
+      "detail": "壁の影は、壁のパターンのバリエーション（例: Shadow の Off / On）を混ぜて描きます。バリエーションのあるパターン（アセットパックの patterns の dimensions を持つ物）にしてください。"
+    },
+    "ShadingDimensionUnknown": {
+      "title": "壁の影のバリエーションが無い",
+      "message": "壁のパターン {pattern} にバリエーション {dimension} がありません（{dimensions}）",
+      "detail": "壁の影の set のキーは、壁のパターンの dimensions のどれかにします。"
+    },
+    "ShadingValueUnknown": {
+      "title": "壁の影の値が無い",
+      "message": "壁のパターン {pattern} のバリエーション {dimension} に値 {value} がありません",
+      "detail": "壁の影の set の値は、そのバリエーションに登録されたパターンの値のどれかにします。"
+    },
+    "ShadingSetEmpty": {
+      "title": "壁の影の set が空",
+      "message": "set（上書きする「バリエーション: 値」）がありません",
+      "detail": "壁の影の層には、上書きするバリエーションと値を set に 1 つ以上書きます。"
+    },
+    "ShadingInterpolation": {
+      "title": "壁の影の補間",
+      "message": "interpolation は linear / smooth です（{interpolation}）",
+      "detail": "linear は折れ線、smooth は 3 点以上で滑らかな曲線（点の間で行き過ぎない）。"
+    },
+    "DoorIdDuplicate": {
+      "title": "ドアの ID の重なり",
+      "message": "ドアの ID「{id}」が重なっています",
+      "detail": "ドアの ID は建物の中で重ねられません。通路がドアを ID で指します。"
+    },
+    "DoorOnCurve": {
+      "title": "曲線の辺にドア",
+      "message": "ドアの辺（頂点「{edge}」から）は曲線です（ドアは直線の辺にだけ置けます）",
+      "detail": "ドアは、曲線にしていない辺にだけ置けます。ドアを別の辺へ移すか、辺の曲線を外してください。"
+    },
+    "DoorEdgeNotAxis": {
+      "title": "斜めの辺にドア",
+      "message": "ドアの辺 {from}→{to} は水平でも垂直でもありません（ドアは水平・垂直な辺にだけ置けます）",
+      "detail": "ドアは水平か垂直な辺にだけ置けます（Polus のドアを合わせて置くため）。"
+    },
+    "DoorOverflow": {
+      "title": "ドアが辺をはみ出す",
+      "message": "辺の長さ {length:0.00} に対して at={at} width={width} がはみ出します",
+      "detail": "ドアの at（辺の始点からドアの中心まで）から幅の半分ずつが、辺の中に収まるようにします。"
+    },
+    "DoorRailLength": {
+      "title": "レールの長さがドアの幅と違う",
+      "message": "レール画像の長さ {railLength:0.00} がドアの幅 {width:0.00} と違うので伸縮します",
+      "detail": "ドアの種類のレール画像は、長さがドアの幅になる固定長の画像です。幅を変えたなら、レールの画像も合わせると画像が崩れません。"
+    },
+    "DoorWallHeight": {
+      "title": "ドアと壁の高さが違う",
+      "message": "ドア「{door}」は高さ {need} の壁にだけ置けますが、この壁の高さは {height} です",
+      "detail": "ドアは高さが決まっています。壁の高さをドアに合わせるか、ドアを別の壁へ移してください。通行口なら、どの高さの壁にも置けます。"
+    },
+    "DoorKindMismatch": {
+      "title": "ドアの種類と壁の向きが合わない",
+      "message": "ドアの種類 {type} は{kind}のドアですが、{wall}の壁に置いています",
+      "detail": "横開きのドアは横の壁に、縦開きのドアは縦の壁に置きます（ドアのアセットの kind）。"
+    },
+    "PartitionPassageNotStraight": {
+      "title": "通行口が真っすぐでない",
+      "message": "通行口は水平・垂直な 1 本の区間にだけ置けます",
+      "detail": "領域の境界の壁の通行口（passages）は、境界の折れ線の水平か垂直な 1 区間の中に収めます。"
+    },
+    "PartitionPassageOverflow": {
+      "title": "通行口が壁をはみ出す",
+      "message": "壁の長さ {length:0.00} に対して at={at} width={width} がはみ出します（垂直な通行口は、足元をさらに H だけ抜く分も壁の中に収まる必要があります）",
+      "detail": "通行口の at・width は、見えて通り抜けられる範囲です。垂直な通行口では、南側の足元をさらに壁の高さだけ抜きます。"
+    },
+    "PartitionDoorNotThick": {
+      "title": "ドアを置ける壁でない",
+      "message": "ドアは厚い壁にだけ置けます",
+      "detail": "領域の境界のドア（doors）は、壁の種類が厚い壁（wall.kind = thick）の境界にだけ置けます。"
+    },
+    "PartitionDoorNotAxis": {
+      "title": "ドアが真っすぐな区間にない",
+      "message": "ドアは水平・垂直な 1 本の区間にだけ置けます",
+      "detail": "領域の境界のドアは、境界の折れ線の水平か垂直な 1 区間の中に、ドアの幅ごと収めます。"
+    },
+    "PartitionDoorOverflow": {
+      "title": "ドアが壁をはみ出す",
+      "message": "壁の長さ {length:0.00} に対して at={at} width={width} のドアがはみ出します",
+      "detail": "ドアの幅はドアの種類（width）で決まります。"
+    },
+    "RegionIdDuplicate": {
+      "title": "領域の ID の重なり",
+      "message": "領域の ID「{id}」が重なっています",
+      "detail": "領域の ID は建物の中で重ねられません。"
+    },
+    "RegionSeedOutside": {
+      "title": "領域の点がどこにも入らない",
+      "message": "領域「{id}」の seed {seed} を含む領域がありません（境界で閉じた領域になっているか確認）",
+      "detail": "領域は、輪郭と領域の境界の線で分けた形のうち、seed の点を含む物です。点が床の外か、境界の線の上にあります。"
+    },
+    "RegionDuplicate": {
+      "title": "同じ領域を 2 回指定",
+      "message": "領域「{id}」は領域「{other}」と同じ領域です（後のものを使います）",
+      "detail": "2 つの領域の seed が、同じ領域に入っています。境界の線が閉じていないと、別の領域のつもりでも 1 つになります。"
+    },
+    "RoomIdDuplicate": {
+      "title": "部屋の ID の重なり",
+      "message": "部屋の ID「{id}」が重なっています",
+      "detail": "ゲームの部屋の UID は、マップの中で重ねられません（ゲームの部屋はマップ全体の rooms[] に持つ）。"
+    },
+    "RoomNoRegions": {
+      "title": "領域の無い部屋",
+      "message": "部屋「{id}」に、割り当てた領域がありません",
+      "detail": "部屋を割り当てた領域（建物の領域・通路）が無いので、ゲームの部屋（部屋名・アドミン）になりません。主な画面の「部屋 → 部屋割り」で、領域に部屋を割り当ててください。"
+    },
+    "WindowTypeMissing": {
+      "title": "窓の種類が無い",
+      "message": "窓の種類（type）を書いてください",
+      "detail": "窓の見た目は、アセットの窓で決まります。"
+    },
+    "WindowOverflow": {
+      "title": "窓が辺からはみ出す",
+      "message": "長さ {length:0.00} の辺の {at:0.00} に、幅 {width:0.00} の窓は収まりません",
+      "detail": "at は、辺の始点から窓の中心までの長さです。辺からはみ出す窓は作りません。"
+    },
+    "WindowHeightRange": {
+      "title": "窓が壁の高さに収まらない",
+      "message": "窓の下端 {bottom:0.00} と高さ {height:0.00} が、壁の高さ {wall:0.00} に収まりません",
+      "detail": "下端は、壁の足元から窓の下端までの高さです。壁からはみ出す窓は作りません。"
+    },
+    "WindowOnOpenEdge": {
+      "title": "壁なしの辺の窓",
+      "message": "頂点 {edge} からの辺には壁が無いので、窓を付けられません",
+      "detail": "窓は、壁のある辺に付けてください。"
+    },
+    "WindowOverlap": {
+      "title": "窓が重なる",
+      "message": "窓が、同じ壁の{what}と重なっています",
+      "detail": "窓の位置か幅を変えてください。ドア・通行口と重なる所には、窓を描きません。"
+    },
+    "WindowNoEffect": {
+      "title": "見えない窓",
+      "message": "この辺の壁は正面が見えないので、窓を描きません",
+      "detail": "左右の壁と、外壁を描かない辺の窓は、影が無くなる窓のときだけ、影が変わります。"
+    },
+    "WindowRowRange": {
+      "title": "窓の並べ方が正しくない",
+      "message": "窓を並べるときは、数を 1 以上、間隔を 0 より大きくしてください",
+      "detail": "count は 1 以上、spacing は 0 より大きい数、positions は 1 つ以上の位置です。"
+    },
+    "WindowOnNoWall": {
+      "title": "壁の無い境界の窓",
+      "message": "この領域の境界には壁が無いので、窓を付けられません",
+      "detail": "境界の「壁」を、薄い壁か厚い壁にしてください。"
+    },
+    "WindowFloorRange": {
+      "title": "窓の後ろの床の長さが正しくない",
+      "message": "半透明な壁の後ろに続く床の長さは、0 以上にしてください",
+      "detail": "0 なら床は続きません。書かなければ、アセットの値か、壁の足元までです。"
+    },
+    "CeilingRange": {
+      "title": "曲線の天井の範囲が正しくない",
+      "message": "曲線の天井の範囲（along）は、左右に離れた 2 つの頂点の間にしてください",
+      "detail": "from から to まで、頂点の番号が増える向きに続いた辺が範囲です。"
+    },
+    "CeilingLineBack": {
+      "title": "天井の線が左へ戻る",
+      "message": "天井の線は、左から右へ続くように、2 つ以上の点で書いてください",
+      "detail": "左へ戻る線からは、壁を作れません。点の順か、曲線の制御点を直してください。"
+    },
+    "CeilingBelowWall": {
+      "title": "天井の線が低すぎる",
+      "message": "天井の線が、左端から {at:0.00} の所で、壁の下の端より {gap:0.00} 低くなっています",
+      "detail": "足元から 1 枚の壁なら足元より、いまの壁の上に面を載せるなら、いまの壁の上端より高くしてください。"
+    },
+    "CeilingOnOpenEdge": {
+      "title": "壁なしの辺の、曲線の天井",
+      "message": "頂点 {edge} からの辺には壁が無いので、曲線の天井を付けられません",
+      "detail": "曲線の天井は、壁のある辺に付けてください。"
+    },
+    "CeilingDoor": {
+      "title": "曲線の天井の下のドア",
+      "message": "ドア {door} のある辺には、曲線の天井を付けられません",
+      "detail": "ドアと通行口の上には壁を作りません。ドアの脇に頂点を足して、天井の範囲から外してください。"
+    },
+    "CeilingOverlap": {
+      "title": "曲線の天井が重なる",
+      "message": "ほかの曲線の天井と、同じ辺が範囲に入っています",
+      "detail": "1 つの辺に付けられる曲線の天井は 1 つです。"
+    },
+    "CeilingNoEffect": {
+      "title": "見えない壁の、曲線の天井",
+      "message": "この範囲の壁は、部屋の中から正面が見えないので、曲線の天井を描きません",
+      "detail": "曲線の天井は、部屋の奥（上）の壁に付けてください。"
+    },
+    "CeilingOverRoom": {
+      "title": "曲線の天井がほかの建物に重なる",
+      "message": "曲線の天井が、{building} の部屋に重なっています",
+      "detail": "重なった部屋が隠れます。天井を低くするか、建物を離してください。"
+    },
+    "PillarTypeOrShape": {
+      "title": "柱の書き方（type / shape）",
+      "message": "柱は type か shape のどちらか一方を書いてください",
+      "detail": "柱は、種類（type）か、形を直接書く（shape.polygon）かのどちらかです。"
+    },
+    "PillarPlacement": {
+      "title": "柱の置き方（at / along / edge）",
+      "message": "種類の柱は、at（独立）、along（壁沿いに自動で並べる）、edge と positions（壁沿いの決めた位置）のどれか 1 つを書いてください",
+      "detail": "独立した柱は at、壁沿いの柱は along（from / to の頂点）と count・span か、edge（辺の始点の頂点）と positions（辺の始点からの距離）で置きます。"
+    },
+    "PillarOutsideFloor": {
+      "title": "柱が床の外",
+      "message": "柱が床の外にあります",
+      "detail": "独立した柱の足元が床と重なっていないので、柱を作りません。"
+    },
+    "PillarOverDoor": {
+      "title": "柱がドアに掛かる",
+      "message": "({x:0.00}, {y:0.00}) の柱がドア・通行口に掛かっています",
+      "detail": "壁沿いの柱がドアの通行口に重なっています。柱の数・span を変えるか、ドアを動かしてください（置くのはそのまま）。"
+    },
+    "PillarOutsideEdge": {
+      "title": "柱の位置が辺の外",
+      "message": "頂点 {edge} からの辺で柱を置けるのは {min}〜{max} なので、{at} の柱を作れません",
+      "detail": "辺を短くすると、柱の位置が辺の外になることがあります。柱の位置を変えるか、削除してください。"
+    },
+    "PillarSideUnknown": {
+      "title": "柱を立てる側が正しくない",
+      "message": "side「{side}」は使えません（inside / outside）",
+      "detail": "inside（書かないときと同じ）は壁の内側、outside は壁の外側です。"
+    },
+    "PatternWallMissing": {
+      "title": "壁のパターンが無い",
+      "message": "壁のパターンがありません（建物の walls.pattern かスタイルの patterns.wall）",
+      "detail": "内壁の壁の建物には、壁のパターンが要ります。"
+    },
+    "ScriptFailed": {
+      "title": "スクリプトを実行できない",
+      "message": "アセット「{asset}」のスクリプト {script}: {error}",
+      "detail": "アセットの画像を描くスクリプトでエラーが起きました。スクリプトのファイルの、示した行を確かめてください。"
+    },
+    "PatternFloorMissing": {
+      "title": "床のパターンが無い",
+      "message": "床のパターンがありません（regions.default.floor.pattern かスタイルの patterns.floor）",
+      "detail": "部屋の建物には、床のパターンが要ります。"
+    },
+    "PatternUnknown": {
+      "title": "パターンがアセットパックに無い",
+      "message": "パターン {reference} がアセットパック {pack} にありません",
+      "detail": "パターンの名前は、アセットパックの patterns の名前か、アセットパックの中の画像のパス（images/…）にします。"
+    },
+    "PatternRefNoPack": {
+      "title": "パターンのアセットパックが分からない",
+      "message": "パターン {reference} がありません（アセットパック/名前 で書いてください）",
+      "detail": "パターンは「アセットパック id/名前」で書きます。ドア・柱の種類の中で書くパターンは、その種類のアセットパックから探します。"
+    },
+    "PatternValueUnknown": {
+      "title": "バリエーションの値が無い",
+      "message": "パターン {pattern} のバリエーション {dimension} に値 {value} がありません（{values}）",
+      "detail": "バリエーションの値は、そのバリエーションに登録されたパターンの値のどれかにします（大文字小文字・空白は区別しない）。"
+    },
+    "PatternDimensionUnknown": {
+      "title": "バリエーションが無い",
+      "message": "パターン {pattern} にバリエーション {dimension} がありません（{dimensions}）",
+      "detail": "variant などのキーは、パターンの dimensions のどれかにします。"
+    },
+    "PatternNameEmpty": {
+      "title": "バリエーションの名前が空",
+      "message": "パターン {pattern} のバリエーションの名前が空です",
+      "detail": "アセットパックのパターンの dimensions に、空の名前があります。"
+    },
+    "PatternDimensionDuplicate": {
+      "title": "バリエーションの名前の重なり",
+      "message": "パターン {pattern} のバリエーションの名前「{dimension}」が重なっています",
+      "detail": "バリエーションの名前は、大文字小文字・空白を区別しないで比べて重ねられません。"
+    },
+    "PatternNoTextures": {
+      "title": "パターンに画像が無い",
+      "message": "パターン {pattern} に textures も image もありません",
+      "detail": "アセットパックのパターンのデータには、textures（バリエーション）か image（1 枚）を書きます。"
+    },
+    "PatternCoordinateTooLong": {
+      "title": "パターンの座標が長い",
+      "message": "{source}: 座標 [{coordinate}] がバリエーションの数 {count} より長いです",
+      "detail": "パターンの at は、バリエーションの順の値の列です。バリエーションの数より長くできません。"
+    },
+    "PatternSizeMismatch": {
+      "title": "パターンの大きさが違う",
+      "message": "{source}: 大きさ {size} が、ほかのパターン {expected} と違います",
+      "detail": "バリエーションのパターンは、同じ位置の画素どうしを混ぜるので、すべて同じ大きさにします。"
+    },
+    "PatternCoordinateDuplicate": {
+      "title": "パターンの座標の重なり",
+      "message": "{source}: 座標 [{coordinate}] には {existing} が登録済みです",
+      "detail": "1 つの座標には 1 枚のパターンだけを登録します。"
+    },
+    "PatternDefault": {
+      "title": "パターンの default の長さ",
+      "message": "パターン {pattern} の default [{coordinate}] はバリエーションの数 {count} の値の列にしてください",
+      "detail": "default は、バリエーションごとに 1 つずつの値の列です。"
+    },
+    "PatternNoTexture": {
+      "title": "当てはまる画像が無い",
+      "message": "パターン {pattern} の状態 [{coordinate}] に当てはまる画像がありません",
+      "detail": "パターンの画像は、上から順に見て条件を満たす最初の物を使います。この状態に当てはまる物がありません（すべて「-」のパターンを置くと、どの状態にも当てはまります）。"
+    },
+    "MaskImageMissing": {
+      "title": "マスク画像が無い",
+      "message": "マスク画像 {image} がありません",
+      "detail": "マスクの image は、プロジェクトのディレクトリからのパスで書きます。"
+    },
+    "ArtworkImageMissing": {
+      "title": "カスタムレイヤーの画像が無い",
+      "message": "カスタムレイヤーの画像 {image} がありません",
+      "detail": "建物の artwork.image に書いた PSD がプロジェクトのディレクトリにありません。建物エディタのペイントで、カスタムレイヤーの設定の「書き出し直す」を押すと作れます。"
+    },
+    "ArtworkReadFailed": {
+      "title": "カスタムレイヤーの画像を読めない",
+      "message": "カスタムレイヤーの画像 {image} を読めません: {error}",
+      "detail": "カスタムレイヤーは 8 ビット RGB の .psd か .ora が読めます。"
+    },
+    "ArtworkNoMask": {
+      "title": "カスタムレイヤーに MapMask のレイヤーが無い",
+      "message": "カスタムレイヤーの画像 {image} に MapMask のレイヤーがありません（生成した画像は隠しません）",
+      "detail": "MapMask（生成した画像を透明にする所を塗るレイヤー）が無くても、ほかのレイヤーは重ねます。隠したい所があるときは、MapMask という名前のレイヤーを作って塗ります。"
+    },
+    "MaskReadFailed": {
+      "title": "マスク画像を読めない",
+      "message": "マスク画像 {image} を読めません: {error}",
+      "detail": "マスクは 8 ビット RGB の .psd、.ora、.png が読めます。"
+    },
+    "MaskTargetUnknown": {
+      "title": "マスクの適用先が無い",
+      "message": "targets の {target} はありません（{targets}）",
+      "detail": "マスクの適用先は floor / wall / exterior / partition / pillar です。"
+    },
+    "MaskRegionUnknown": {
+      "title": "マスクの領域が無い",
+      "message": "regions の「{region}」という領域も部屋もありません",
+      "detail": "マスクの regions には、領域の id か部屋の id を書きます。"
+    },
+    "MaskLayerConfig": {
+      "title": "マスクの layers の書き方",
+      "message": "layers の「{layer}」の {key} は書けません（targets / regions）",
+      "detail": "layers では、レイヤーごとに targets と regions だけを上書きできます。"
+    },
+    "MaskLayerNotFound": {
+      "title": "マスクにレイヤーが無い",
+      "message": "layers の「{layer}」というレイヤーが {image} にありません",
+      "detail": "layers に書いたレイヤーの名前が、マスク画像のレイヤーにありません（名前は大文字小文字・空白を区別しない）。"
+    },
+    "MaskLayerName": {
+      "title": "マスクのレイヤーの名前",
+      "message": "マスク「{mask}」のレイヤー「{layer}」の名前は「バリエーション=値」にしてください（使わないレイヤーは MapImage か、# で始まる名前に）",
+      "detail": "マスクのレイヤーの名前で、上書きするバリエーションと値を決めます（例: Wetness=Soaked）。"
+    },
+    "MaskLayerMissing": {
+      "title": ".png のマスクに layer が無い",
+      "message": ".png のマスクには layer（\"バリエーション=値\"）を書いてください",
+      "detail": ".png はレイヤーを持たないので、マスクの layer に上書きするバリエーションと値を書きます。"
+    },
+    "MaskValueUnknown": {
+      "title": "マスクの値がパターンに無い",
+      "message": "マスク「{mask}」のレイヤー「{layer}」: パターン {pattern} のバリエーション {dimension} に値 {value} がありません",
+      "detail": "マスクのレイヤーの「バリエーション=値」の値が、その面のパターンのバリエーションにありません。"
+    },
+    "MaskLayerUnused": {
+      "title": "マスクのレイヤーの適用先が無い",
+      "message": "マスク「{mask}」のレイヤー「{layer}」のバリエーション {dimension} を持つパターンが、対象の面（targets）・領域（regions）にありません（layers でレイヤーごとに targets / regions を変えられます）",
+      "detail": "そのレイヤーのバリエーションを持つパターンが、マスクの適用先にありません。targets を見直すか、レイヤーの名前を直してください。"
+    },
+    "CorridorTooFewEnds": {
+      "title": "通路のつなぐ建物が足りない",
+      "message": "通路のつなぐ建物が {count} つしかありません",
+      "detail": "通路には、つなぐ建物が 2 つ以上要ります。"
+    },
+    "CorridorEndNotRoom": {
+      "title": "通路の端が部屋の建物ではない",
+      "message": "通路の端の建物「{building}」は、部屋の建物ではありません",
+      "detail": "通路は、部屋の建物どうしをつなぎます。通路に別の通路をつなぐときは、つなぐ建物を 3 つ以上にして、枝を作ります。"
+    },
+    "CorridorOverlap": {
+      "title": "通路どうしが重なっている",
+      "message": "通路「{corridor}」と「{other}」が重なっています。1 つにまとめてください",
+      "detail": "重なった所では、通路の壁が道をふさぎます。ヒエラルキーかインスペクタか、操作 corridor.merge で、1 つの通路にできます。まとめられないときは、建物を離すか、つなぐ位置を変えてください。"
+    },
+    "CorridorValueRange": {
+      "title": "通路の値が範囲の外",
+      "message": "通路の {key} は 0 より大きい数にしてください: {value}",
+      "detail": "幅（width）、端の幅と通行口の床の長さ（ends の width・reach）、枠の間隔（frames の spacing）は、0 より大きい数です。"
+    },
+    "CorridorFrameTypeMissing": {
+      "title": "通路の枠の種類が無い",
+      "message": "通路の枠の種類（frames.type）を書いてください",
+      "detail": "枠の見た目は、アセットの通路の枠で決まります。"
+    },
+    "CorridorEndValueUnused": {
+      "title": "ドアにつなぐ端の幅",
+      "message": "ドアにつなぐ端では、{key} は使われません",
+      "detail": "ドアにつなぐ端の幅と床の長さは、ドアの種類で決まります。"
+    },
+    "CorridorNoRoute": {
+      "title": "通路を通せない",
+      "message": "通路「{corridor}」を通せる道が見つかりません",
+      "detail": "つなぐ建物の間が狭いか、ほかの建物でふさがれています。建物を離すか、つなぐ位置・経由点を変えてください。"
+    },
+    "MapSystemTypeBuiltin": {
+      "title": "追加する部屋の種類がゲームにある",
+      "message": "マップデータ: systemTypes の {name} はゲームにある名前です（追加せずにゲームの値を使います）",
+      "detail": "ゲームにある部屋の種類は、マップデータで追加しなくても使えます。"
+    },
+    "MapSystemTypeUnknown": {
+      "title": "部屋の種類が無い",
+      "message": "部屋 {room} の systemType {systemType} は、ゲームにもマップデータにもありません",
+      "detail": "部屋の systemType には、ゲームにある名前か、マップデータ（definition.systemTypes）で追加した名前を書きます。"
+    },
+    "MapRoomTypeDuplicate": {
+      "title": "部屋の種類が重なっている",
+      "message": "部屋 {room} の種類 {systemType} は、部屋 {other} でも使っています",
+      "detail": "1 つの部屋の種類（systemType）は、1 つの部屋にだけ使えます（ゲームは部屋を種類で見分けます）。同じ所にしたい領域は同じ部屋に割り当て、別の部屋にするなら別の種類にします。"
+    },
+    "DoorOpeningUnknown": {
+      "title": "知らないドアサボタージュのタイプ",
+      "message": "ドアサボタージュのタイプ {value} は使えません（auto か minigame）",
+      "detail": "ドアサボタージュで閉めたドアのタイプ（doorOpening・rooms[].doorOpening・doors[].opening）は、auto（指定時間だけ封鎖）か minigame（ミニゲーム）です。"
+    },
+    "DoorCloseSecondsInvalid": {
+      "title": "封鎖時間が正しくない",
+      "message": "封鎖時間 {value} は使えません（0 より大きい秒数）",
+      "detail": "指定時間だけ封鎖のドアの封鎖時間（doorCloseSeconds・rooms[].doorCloseSeconds・doors[].closeSeconds）は、0 より大きい秒数です。"
+    },
+    "SpawnOutsideGround": {
+      "title": "スポーン地点が地面の外に出る",
+      "message": "{spawn}で、{players} 人のときに地面の外に出るプレイヤーがいます",
+      "detail": "プレイヤーは、スポーン地点の中心から半径 spawn.radius の円の上に、人数で等分して並びます（上に 0.3636 ずらす）。どれかの位置が地面（ground.rect）の外に出ます。"
+    },
+    "SpawnRadiusInvalid": {
+      "title": "スポーン地点の半径が正しくない",
+      "message": "スポーン地点の半径 {value} は使えません（0 以上）",
+      "detail": "spawn.radius は、プレイヤーを並べる円の半径です。0 以上の数を書きます。"
+    },
+    "OutputReadFailed": {
+      "title": "生成済みの出力を読めない",
+      "message": "生成済みの出力（build/game）を読めません: {error}",
+      "detail": "プレビューに使う生成済みの出力の JSON を読めませんでした。データ（輪郭など）だけを表示します。"
+    },
+    "BuildFailed": {
+      "title": "生成できない",
+      "message": "生成できません: {error}",
+      "detail": "生成の途中で予期しない問題が起きました。ほかの診断を直しても続くときは、エディタの不具合です。"
+    },
+    "EditVertexReferenced": {
+      "title": "参照されている頂点は消せない",
+      "message": "頂点「{vertex}」は {refs} から参照されているので消せません",
+      "detail": "ドアの辺・壁の影の区間・柱の区間・マスクの基準が、この頂点を ID で指しています。先にそれらを別の頂点へ付け替えるか消してから、頂点を消してください。"
+    },
+    "EditInsertOnCurve": {
+      "title": "曲線の辺には頂点を追加できない",
+      "message": "頂点「{vertex}」からの辺は曲線なので、頂点を追加できません",
+      "detail": "曲線（bezier / arc / circle）の辺を分けると、曲線の形が決まらなくなります。直線の辺に追加してください。"
+    },
+    "EditTooFewVertices": {
+      "title": "頂点が 3 つより少なくなる",
+      "message": "輪郭の頂点は 3 つより少なくできません",
+      "detail": "頂点の輪郭は、3 つ以上の頂点で閉じた形にします。"
+    },
+    "PatternUseMismatch": {
+      "title": "パターンの種類が合わない",
+      "message": "パターン「{pattern}」は{use}用ですが、{place}に使っています",
+      "detail": "パターンには、アセットの目録（pack.json の patterns の use）で種類を書きます: floor（床）・wall（汎用壁。内壁にも外壁にも使える）・innerWall（内壁）・outerWall（外壁）。目的別のアセットビューアでは、合う種類の物だけを選べます。"
+    },
+    "PatternUseUnknown": {
+      "title": "パターンの種類が読めない",
+      "message": "パターン「{pattern}」の種類「{use}」が分かりません（floor / wall / innerWall / outerWall）",
+      "detail": "pack.json の patterns の use には、floor・wall・innerWall・outerWall のどれかを書きます。"
+    },
+    "AssetPrivateRef": {
+      "title": "非公開のメディアを指している",
+      "message": "「{reference}」は、アセットの非公開のメディアです（マップ・建物からは指せません）",
+      "detail": "アセットパックの private/ の下は、外部に非公開のメディアです（アセットパックのアセットのデータだけが使えます）。マップや建物からは、公開のアセット（パターン・ドアなど）で指します。濡れた床などのバリエーションは、パターンのバリエーションの値で選びます。"
+    },
+    "AssetPrivateMissing": {
+      "title": "非公開のメディアが無い",
+      "message": "アセットパック {pack} の {section}/{asset} が指す非公開のメディアがありません（{path}）",
+      "detail": "private/ の下のメディアは、アセットパックのどのアセットからも使えます（マップ・建物からは指せません）。指しているファイルがアセットパックにありません。"
+    },
+    "AssetProjectIdInvalid": {
+      "title": "アセットパックの id が使えない",
+      "message": "アセットパックの id「{id}」は使えません",
+      "detail": "id は英字で始まり、英数字と _ . - だけを使います。local はマップのローカルアセットの id なので使えません。マップからは「id/アセットの表示名」で指すので、ほかのアセットパックと重ならない id にします。"
+    },
+    "AssetProjectIdMissing": {
+      "title": "アセットパックの id が無い",
+      "message": "アセットパックの id がありません（書き出すときに要ります）",
+      "detail": "マップからは「id/アセット」で指すので、書き出すアセットパックには id が要ります。英字で始まり、英数字と _ . - だけを使います。"
+    },
+    "AssetProjectNameMissing": {
+      "title": "アセットパックの表示名が無い",
+      "message": "アセットパックの表示名がありません（書き出すときに要ります）",
+      "detail": "書き出すアセットパックには、一覧に出す表示名が要ります。"
+    },
+    "AssetProjectVersionInvalid": {
+      "title": "アセットパックのバージョンの書き方が違う",
+      "message": "アセットパックのバージョン「{version}」は「メジャー.マイナー.パッチ」（例 1.0.0）の形ではありません",
+      "detail": "バージョンは 3 つの数を . でつないだ物です。中身を変えて配り直すときはバージョンを上げます（同じ id・同じバージョンで中身の違うアセットパックは作りません）。"
+    },
+    "AssetProjectOpenFailed": {
+      "title": "アセットプロジェクトを開けない",
+      "message": "アセットプロジェクト {path} を開けません: {error}",
+      "detail": ".auasset のファイルが無いか、JSON が壊れています。"
+    },
+    "AssetRefByName": {
+      "title": "アセットを表示名で指している",
+      "message": "アセットを表示名で指しています（{reference}）。UID で指します（{name}）",
+      "detail": "アセットは「アセットパックの id/アセットの UID」で指します（UID はアセットパックの中で一意。表示名を変えても変わりません）。aume migrate-uids <マップ>.aumap で、表示名の参照を UID に直せます。"
+    },
+    "AssetValueMissing": {
+      "title": "アセットに要る値が無い",
+      "message": "アセット {asset} に {key} がありません",
+      "detail": "アセットの種類ごとに、無いと使えない値があります。パターンは image（か textures）、ドアは width、柱は shape、通路の壁は style（か base）、オブジェクトは image、タスクは map・task・taskType です。アセットのエディタで、画像の欄かデータの欄で書きます。"
+    },
+    "AssetValueInvalid": {
+      "title": "アセットの値が正しくない",
+      "message": "アセット {asset} の {key} の値 {value} が正しくありません",
+      "detail": "大きさ（ドアの width・wallHeight、オブジェクトの ppu）は 0 より大きい数です。柱の shape は {\"circle\": 半径} か {\"rect\": [幅, 奥行き]} です。通路の壁の base は、同じアセットパックのほかの通路の壁の UID です。"
+    },
+    "AssetFrameSize": {
+      "title": "コマの大きさがそろっていない",
+      "message": "アセット {asset} のコマ {image} の大きさ {size} が、画像 {still} の大きさ {expected} と違います",
+      "detail": "コマは、アセットの画像と同じ大きさ（画素）にしてください。大きさが違うと、コマが変わるたびに位置がずれます。"
+    },
+    "ScriptPropertyInvalid": {
+      "title": "スクリプトのプロパティの宣言が正しくない",
+      "message": "アセット {asset} のスクリプト {script} の properties にある {key} の宣言が正しくありません",
+      "detail": "プロパティには、label（名前）と default（初めの値）を書きます。default が無いプロパティには type（number・color・choice・flag）、choice には options（値と名前の組）が要ります。default は、min・max・options に合う値にしてください。"
+    },
+    "AssetImageNone": {
+      "title": "ドアにレールの画像が無い",
+      "message": "アセット {asset} に {key}（レールの画像）がありません。ドアのレールを描きません",
+      "detail": "ドアの rail は、ドアの下に描くレールの画像です。無くてもドアは置けますが、レールは描きません。"
+    },
+    "EditTooFewPartitionPoints": {
+      "title": "境界の点が 2 つより少なくなる",
+      "message": "領域の境界の点は 2 つより少なくできません",
+      "detail": "領域の境界は、2 つ以上の点の折れ線です。境界そのものを無くすときは、境界を選んで消してください。"
+    },
+    "EditAssetNameTaken": {
+      "title": "同じ表示名のアセットがある",
+      "message": "{section} に、もう「{name}」があります",
+      "detail": "アセットの表示名は、種類（節）の中で重ならないようにします（大文字小文字・空白は区別しません）。"
+    },
+    "EditAssetNameInvalid": {
+      "title": "アセットの表示名が使えない",
+      "message": "アセットの表示名「{name}」は使えません",
+      "detail": "表示名は空にできず、/ で始まる・終わる物、\\ や .. を含む物は使えません（オブジェクトの表示名は polus/panel のように / で区切れます）。"
+    },
+    "EditAssetExportFailed": {
+      "title": "書き出せなかった",
+      "message": "{path} に書き出せませんでした: {error}",
+      "detail": "書き出し先のディレクトリにもうファイルがあるか、書き込めません。"
+    },
+    "EditAssetExported": {
+      "title": "書き出した",
+      "message": "{path} に書き出しました",
+      "detail": "zip のアセットパックはアセット置き場に取り込むと、マップから使えます。アセットプロジェクトはアセットのエディタで開けます。"
+    },
+    "EditMaskNotEditable": {
+      "title": "このマスクはエディタで塗れない",
+      "message": "マスク画像 {image} は PSD ではないので、エディタで塗れません",
+      "detail": "エディタで塗れるのは .psd のマスクです。.ora と .png のマスクは、ほかのペイントソフトで描いてください。"
+    },
+    "EditSaveFailed": {
+      "title": "保存できない",
+      "message": "{path} に保存できません: {error}",
+      "detail": "ファイルが別のソフトで開かれていて書けないか、書く権限がありません。"
+    },
+    "EditSaved": {
+      "title": "保存した",
+      "message": "{path} に保存しました",
+      "detail": "建物エディタの変更をファイルに書きました。"
+    },
+    "ObjectIdDuplicate": {
+      "title": "オブジェクトの ID の重なり",
+      "message": "オブジェクトの ID「{id}」が重なっています",
+      "detail": "objects[].id は、1 つの建物の中と、屋外の中で重ねられません。"
+    },
+    "ConsoleTaskTypeUnknown": {
+      "title": "コンソールのタスクの種類が無い",
+      "message": "タスクの種類 {taskType} は、ゲームにもマップデータにもありません",
+      "detail": "コンソールの taskTypes と validTasks[].taskType には、ゲームの TaskTypes の名前か、マップデータ（definition.taskTypes）で追加した名前を書きます。"
+    },
+    "ConsoleNoTasks": {
+      "title": "タスクを受け付けないコンソール",
+      "message": "コンソール「{id}」は、どのタスクも受け付けません（taskTypes も validTasks もありません）",
+      "detail": "コンソールの taskTypes か validTasks に、受け付けるタスクの種類を書いてください。装飾として置くだけなら console を消してください。"
+    },
+    "ConsoleRoomUnknown": {
+      "title": "コンソールの部屋が無い",
+      "message": "コンソールの部屋「{room}」が、建物の rooms にありません",
+      "detail": "コンソールの room には、建物の rooms[].id を書きます。"
+    },
+    "ConsoleNoRoom": {
+      "title": "コンソールの部屋が決まらない",
+      "message": "コンソール「{id}」の部屋が決まりません（部屋の種類 Hallway にします）",
+      "detail": "room を書かないコンソールは、置いた位置の領域の部屋になります。その領域が部屋に属していないか、部屋に systemType がありません。"
+    },
+    "ObjectImageInvalid": {
+      "title": "オブジェクトの画像を使えない",
+      "message": "オブジェクト {asset} の画像 {image} を使えません: {error}",
+      "detail": "オブジェクトの画像は、アセットパックの中の PNG です。アセット（アセットパックの objects）の image と、画像のファイルを確かめてください。"
+    },
+    "ObjectLayerUnknown": {
+      "title": "知らない描く位置",
+      "message": "描く位置 {value} は使えません（back・just・front・under）",
+      "detail": "オブジェクトの描く位置（layer）は、back（背面）・just（ジャスト）・front（前面）と、屋外の物だけの under（背景の後ろ）です。"
+    },
+    "ObjectLayerUnderInBuilding": {
+      "title": "建物の中のオブジェクトが、背景の後ろ",
+      "message": "背景の後ろ（under）に描けるのは、屋外のオブジェクトだけです",
+      "detail": "建物に置いた物は、背面・ジャスト・前面のどれかにするか、屋外へ移してください。"
+    },
+    "ObjectShapeInvalid": {
+      "title": "オブジェクトの形を使えない",
+      "message": "オブジェクト {asset} の{what}の形を使えません",
+      "detail": "当たり判定（collider）・影（shadow）は、基準点からの点 [x, y] を 3 つ以上並べた多角形です。アセット（アセットパックの objects）か、カスタムにしたオブジェクトの points を確かめてください。"
+    },
+    "ObjectShapeSelfIntersecting": {
+      "title": "自分と交わるオブジェクトの形",
+      "message": "オブジェクト {id} の{what}の形が自分と交わっています",
+      "detail": "辺どうしが交わる多角形は、交わりを直してから部屋の当たり判定・影と合わせます。思った形にならないことがあるので、点の並びを確かめてください。"
+    },
+    "FrontMaskUseUnknown": {
+      "title": "知らない前面マスクの決め方",
+      "message": "前面マスクの決め方 {value} は使えません（asset・custom・none）",
+      "detail": "frontMask の use は、asset（アセットの前面マスク）・custom（image の画像）・none（使わない）です。"
+    },
+    "FrontMaskImageInvalid": {
+      "title": "前面マスクの画像が使えない",
+      "message": "前面マスクの画像 {image} が使えません: {error}",
+      "detail": "建物エディタのペイントで塗り直すか、frontMask の image を確かめてください。使えないときは、前面マスクが無い物として描きます。"
+    },
+    "FrontMaskDepthInvalid": {
+      "title": "前面マスクの位置が正しくない",
+      "message": "前面マスクの位置 {value} は使えません（front・just・y を書いた at）",
+      "detail": "frontMask の depth は、front（前面）・just（ジャスト）・at（y で指定した位置）です。at には y も必要です。使えないときは、at ならジャスト、ほかは前面として描きます。"
+    },
+    "ObjectAnimationInvalid": {
+      "title": "動きの値が正しくない",
+      "message": "オブジェクトの動きの {key} の値 {value} は使えません",
+      "detail": "fps は 0 より大きく 60 以下、wait は [最短, 最長] の秒数（0〜600）、scatter は [幅, 高さ]（0〜100）です。x・y・lift・angle・scale・alpha には、波形の並びを書きます（仕様 35）。frames は、アセットだけに書けます。"
+    },
+    "DecontaminatingObjectUsed": {
+      "title": "除染中だけ表示する物は使えない",
+      "message": "オブジェクト {name} は、コンソールか装置なので、除染中だけ表示することはできません",
+      "detail": "decontaminating は、見せるだけのオブジェクトに付けます。コンソールか装置にするなら、decontaminating を消してください。"
+    },
+    "DecontaminatingObjectAlone": {
+      "title": "除染中だけ表示する物の除染室が無い",
+      "message": "オブジェクト {name} を置いた所に、使える除染室がありません",
+      "detail": "decontaminating のオブジェクトは、同じ建物の、いちばん近い除染室の除染中に表示します。除染室のある建物に置いてください。"
+    },
+    "DeviceUnknown": {
+      "title": "知らない装置",
+      "message": "装置 {value} は使えません（vent・emergencyButton・adminMap・monitor・camera・vitals）",
+      "detail": "オブジェクトの device には、ゲームの装置の種類を書きます。"
+    },
+    "DeviceWithConsole": {
+      "title": "装置とコンソールの両方になっている",
+      "message": "{device}「{id}」は、コンソールにもなっています",
+      "detail": "1 つのオブジェクトは、装置（device）とコンソール（console）のどちらか一方にします。両方が必要なときは、オブジェクトを 2 つ置いてください。"
+    },
+    "DeviceSettingInvalid": {
+      "title": "装置の設定が正しくない",
+      "message": "{device}「{id}」の {key} に {value} は使えません",
+      "detail": "使える設定は種類ごとに決まっています。緊急ボタン・バイタルは usableDistance・onlyFromBelow、アドミンは usableDistance、カメラのモニターは usableDistance・onlyFromBelow・screen（grid・switch）、カメラは viewOffset・viewSize です。usableDistance は 0 より大きく 10 以下、viewSize は 0 より大きく 20 以下です。"
+    },
+    "EmergencyButtonMissing": {
+      "title": "緊急ボタンがない",
+      "message": "緊急ボタンが置かれていません。ゲームでは、マップの原点（0, 0）に置きます",
+      "detail": "建物にオブジェクトを置き、緊急ボタンにすると、その位置と画像になります。"
+    },
+    "EmergencyButtonDuplicate": {
+      "title": "緊急ボタンの重複",
+      "message": "緊急ボタン「{id}」は 2 つ目です",
+      "detail": "ゲームの緊急ボタンは、マップに 1 つだけです。"
+    },
+    "MonitorNoCamera": {
+      "title": "写すカメラがない",
+      "message": "モニター「{id}」に写すカメラがありません",
+      "detail": "カメラが 1 つもないと、ゲームでモニターを開いたときに止まります。カメラを置くか、モニターを削除してください。"
+    },
+    "MonitorTooManyCameras": {
+      "title": "4 画面のモニターに写せるカメラの数を超えている",
+      "message": "4 画面のモニター「{id}」に写せるカメラは {max} つまでです（{n}）",
+      "detail": "カメラを減らすか、モニターの画面を切り替え（switch）にしてください。"
+    },
+    "CameraNoMonitor": {
+      "title": "カメラを見るモニターがない",
+      "message": "カメラ「{id}」を見るモニターがありません",
+      "detail": "カメラは、モニターから見ます。モニターを置いてください。"
+    },
+    "AssetSoundMissing": {
+      "title": "音のアセットが無い",
+      "message": "アセット「{asset}」が使う音「{reference}」がありません",
+      "detail": "アセットが指す、別のアセットパックの音・足音が見つかりません。そのパックを、マップのアセットパックに追加してください。"
+    },
+    "AmbientValueInvalid": {
+      "title": "環境音の値の誤り",
+      "message": "環境音の {key} に {value} は使えません",
+      "detail": "音量（volume）は 0〜2、距離（distance）は 0 より大きい数です。"
+    },
+    "SoundReadFailed": {
+      "title": "音のファイルを読めない",
+      "message": "音「{sound}」のファイル {file} を読めません: {message}",
+      "detail": "使えるのは、WAV・Ogg Vorbis・MP3 のファイルです。"
+    },
+    "VentStyleUnknown": {
+      "title": "知らないベントのタイプ",
+      "message": "ベントのタイプ {value} は使えません（skeld か polus）",
+      "detail": "ベントのタイプ（vents.style）は、マップに 1 つです。書かなければ skeld です。"
+    },
+    "VentLinkMissing": {
+      "title": "つながる先のベントが無い",
+      "message": "「{building}」に、ベント {vent} がありません",
+      "detail": "ベントのつながり（vents.links）の両端は、置いたベントを、建物とオブジェクトの UID で指します。屋外のベントには、建物を書きません。"
+    },
+    "VentLinkDuplicate": {
+      "title": "ベントのつながりの重複",
+      "message": "ベント「{from}」と「{to}」は、もうつながっているか、同じベントです",
+      "detail": "同じ 2 つのベントのつながりは、1 つだけです。向きはありません（どちらからも移動できます）。"
+    },
+    "VentTooManyLinks": {
+      "title": "ベントのつながりが多すぎる",
+      "message": "ベント「{vent}」のつながりは {max} つまでです",
+      "detail": "ゲームのベントには、移動の矢印が 3 つしかありません。"
+    },
+    "OutdoorVentUnreachable": {
+      "title": "屋外のベントに近づけない",
+      "message": "ベント「{vent}」は、屋外の歩ける所にありません",
+      "detail": "屋外のベントは、「屋外」にした背景の上の、建物と重ならない所に置いてください。"
+    },
+    "VentOutsideFloor": {
+      "title": "ベントが床の外にある",
+      "message": "ベント「{vent}」が床の外にあります",
+      "detail": "床の外のベントには、プレイヤーが近づけません。建物の床の上に動かしてください。"
+    },
+    "TransportIdDuplicate": {
+      "title": "移動装置の UID の重複",
+      "message": "移動装置の id「{id}」が重複しています",
+      "detail": "移動装置（はしご・ジップライン・移動足場）の id は、マップの中で 1 つずつ別にしてください。"
+    },
+    "TransportKindUnknown": {
+      "title": "知らない移動装置",
+      "message": "移動装置の種類 {value} は使えません（{kinds}）",
+      "detail": "移動装置の kind には、ladder（はしご）・zipline（ジップライン）・platform（移動足場）のどれかを書きます。"
+    },
+    "TransportStyleUnknown": {
+      "title": "知らない移動装置のタイプ",
+      "message": "「{name}」のタイプ {value} は使えません（{styles}）",
+      "detail": "使えるタイプ（style）は、種類ごとに決まっています。書かなければ、最初の物になります。"
+    },
+    "TransportSettingInvalid": {
+      "title": "移動装置の設定が正しくない",
+      "message": "「{name}」の {key} に {value} は使えません",
+      "detail": "upSeconds・downSeconds はジップラインだけの設定で、0.5 から 30 までです。stopDistance は移動足場だけの設定で、0.6 から 1.8 までです。"
+    },
+    "TransportBuildingUnknown": {
+      "title": "移動装置の端の建物が無い",
+      "message": "「{name}」の端の建物 {building} がありません",
+      "detail": "移動装置の端（from・to）の building には、部屋の建物の UID を書きます。屋外に置くときは書きません。"
+    },
+    "TransportBuildingUnplaced": {
+      "title": "移動装置の端の建物が未配置",
+      "message": "「{name}」の端の建物「{building}」が未配置です",
+      "detail": "建物をマップに置くまで、この移動装置はゲームに出ません。"
+    },
+    "LadderNotVertical": {
+      "title": "はしごがまっすぐでない",
+      "message": "はしご「{name}」の上の端と下の端の x が違います",
+      "detail": "ゲームのはしごは、真上と真下にだけ進みます。2 つの端の x をそろえてください。"
+    },
+    "TransportTooShort": {
+      "title": "移動装置が短すぎる",
+      "message": "「{name}」の{what}は {min} 以上必要です（{value}）",
+      "detail": "はしごは画像の一番短い長さ、ジップラインは 2 本の柱が重ならない間隔、移動足場は足場の無い側から使えない間隔が必要です。"
+    },
+    "LadderTooMany": {
+      "title": "はしごが多すぎる",
+      "message": "はしごは {max} 個までです",
+      "detail": "ゲームのはしごの番号は 1 バイトで、はしご 1 つに上と下の 2 つを使います。"
+    },
+    "TransportEndOutsideFloor": {
+      "title": "移動装置の端が床の外にある",
+      "message": "「{name}」の{end}が、歩ける床の上にありません",
+      "detail": "プレイヤーが乗り降りする位置です。建物の床か、「屋外」にした背景の上に動かしてください。"
+    },
+    "SabotageKindUnknown": {
+      "title": "知らないサボタージュ",
+      "message": "サボタージュの種類 {value} は使えません（{kinds}）",
+      "detail": "サボタージュ（sabotages）の kind には、ゲームにある種類を書きます。"
+    },
+    "SabotageKindDuplicate": {
+      "title": "サボタージュの重複",
+      "message": "サボタージュ「{sabotage}」が 2 つ以上あります",
+      "detail": "同じ種類のサボタージュは、マップに 1 つだけです。"
+    },
+    "SabotageSecondsInvalid": {
+      "title": "サボタージュの制限時間が正しくない",
+      "message": "サボタージュ「{sabotage}」の制限時間 {value} は使えません",
+      "detail": "制限時間は 0 より大きい秒数です。停電とコミュには、制限時間がありません。"
+    },
+    "SabotageFixUnknown": {
+      "title": "知らない復旧方法",
+      "message": "サボタージュ「{sabotage}」の復旧方法 {value} は使えません（{fixes}）",
+      "detail": "復旧方法（fix）を書かなければ、その種類の始めの方法になります。"
+    },
+    "SabotageConsoleCount": {
+      "title": "復旧するコンソールの数が合わない",
+      "message": "「{sabotage}」を復旧するコンソールは {need} 必要です（今は {have}）",
+      "detail": "サボタージュを復旧するタスクの種類を受け付けるコンソールを、建物に置きます。2 か所で復旧する方法では、ちょうど 2 つでないと復旧できません。"
+    },
+    "SabotageConsoleUnused": {
+      "title": "サボタージュの無い復旧コンソール",
+      "message": "コンソール {id} は「{sabotage}」の復旧にしか使えませんが、マップにそのサボタージュがありません",
+      "detail": "ゲームでは使えないコンソールになります。サボタージュを追加するか、受け付けるタスクの種類を変えてください。"
+    },
+    "SabotageConsoleNumber": {
+      "title": "復旧するコンソールの番号が正しくない",
+      "message": "「{sabotage}」を復旧するコンソールの番号が 0 からの連番になっていません（{numbers}）",
+      "detail": "コンソールの番号を書かなければ、重ならない番号が付きます。"
+    },
+    "MinigameInvalid": {
+      "title": "ミニゲームの定義が正しくない",
+      "message": "ミニゲーム「{minigame}」のもとになるミニゲームが見つかりません",
+      "detail": "base は、ほかのミニゲームか、アセットパックから取り込んだミニゲームを指します。"
+    },
+    "MinigameMismatch": {
+      "title": "タスクに合わないミニゲーム",
+      "message": "ミニゲーム「{minigame}」は、このタスクには使えません",
+      "detail": "このミニゲーム（{own}）は、もとのタスクの中身を使うので、{original} の代わりにはなりません。サボタージュの復旧では、もとと同じ種類のミニゲームだけが使えます。"
+    },
+    "TaskTypeFixed": {
+      "title": "種類を変えられないタスク",
+      "message": "タスク {task} は、種類を {taskType} に変えられません",
+      "detail": "{original} は、ゲームがタスクの種類を見てコンソールや進み方を決めているので、別の種類にすると進められなくなります。taskType を消してください。"
+    },
+    "ObjectShapeUseUnknown": {
+      "title": "知らない形の決め方",
+      "message": "当たり判定・影の決め方 {value} は使えません（asset・custom・none）",
+      "detail": "オブジェクトの collider・shadow の use は、asset（アセットの形）・custom（points の形）・none（置かない）です。"
+    },
+    "TaskDuplicate": {
+      "title": "同じタスクを 2 回入れた",
+      "message": "タスク {task} を 2 回入れています",
+      "detail": "同じタスクを 2 つの表（common / long / short）や同じ表に 2 回入れると、同じタスクが 2 つ配られることがあります。"
+    },
+    "TaskStartAtUnknown": {
+      "title": "タスクの部屋の種類が無い",
+      "message": "タスク {task} の startAt「{startAt}」は、ゲームにもマップデータにも無い部屋の種類です",
+      "detail": "startAt には、ゲームの SystemTypes の名前か、マップデータで追加した名前を書きます。"
+    },
+    "TaskNoConsole": {
+      "title": "タスクを受け付けるコンソールが無い",
+      "message": "タスク {task}（{taskType}）を受け付けるコンソールが、マップにありません",
+      "detail": "タスクは、その種類（taskTypes か validTasks）を受け付けるコンソールが無いと、ゲームで配ったときに止まります。コンソールを置くか、タスクを表から外してください。"
+    },
+    "TaskTooFewConsoles": {
+      "title": "タスクのコンソールが足りない",
+      "message": "タスク {task}（{taskType}）には {need} 個のコンソールが要りますが、{have} 個しかありません",
+      "detail": "配線（FixWiring）やベントの掃除（VentCleaning）は、段階の数だけ別々のコンソールを選びます。足りないとゲームで配ったときに止まります。"
+    },
+    "TaskDefinitionInvalid": {
+      "title": "タスクのデータの誤り",
+      "message": "タスク {task} のデータ（アセットパックの tasks）に {key} がありません",
+      "detail": "アセットパックの tasks の項目には map・task・taskType が要ります。"
+    },
+    "TaskListEmpty": {
+      "title": "タスクの無い種類",
+      "message": "{list}がありません",
+      "detail": "ゲームの設定でこの種類のタスクの数を増やしても、1 つも配られません。"
+    },
+    "AttachBuildingUnknown": {
+      "title": "接続先の建物が無い",
+      "message": "接続先の建物「{building}」がありません",
+      "detail": "attach.to.building には、マップに置いた建物（buildings[] の id）を書いてください。"
+    },
+    "AttachDoorUnknown": {
+      "title": "接続するドアが無い",
+      "message": "建物「{building}」にドア「{door}」がありません",
+      "detail": "attach.door は自分の建物のドア、attach.to.door は接続先の建物のドアの id です。"
+    },
+    "AttachNotRoom": {
+      "title": "通路の建物は接続できない",
+      "message": "建物「{child}」と「{parent}」は接続できません（部屋の建物どうしだけ）",
+      "detail": "接続（attach）は、頂点の輪郭を持つ部屋の建物どうしだけです。通路（outline.mode が path）は、ドアどうしを道筋でつなぎます。"
+    },
+    "AttachCycle": {
+      "title": "接続が輪になる",
+      "message": "建物「{id}」の接続が輪になっています（自分の子孫にはつなげません）",
+      "detail": "依存する側（attach を書いた建物）は、依存される側の子になります。親をたどって自分に戻る接続は使えないので、この接続は無いものとして、建物を position の位置に置きます。"
+    },
+    "AttachSideMismatch": {
+      "title": "ドアの向きが向かい合っていない",
+      "message": "建物「{id}」のドア「{door}」（{side}）は、「{parent}」のドア「{parentDoor}」（{parentSide}）につなげません（{need} のドアが要ります）",
+      "detail": "接続するドアは向かい合っている必要があります（南と北、東と西）。建物は回さないので、依存する側の建物に、向かい合う向きのドアを作ってください。"
+    },
+    "AttachDoorWidthMismatch": {
+      "title": "接続したドアの幅が違う",
+      "message": "建物「{id}」の接続で、ドアの幅が違います（親 {parentWidth}、子 {childWidth}）",
+      "detail": "ドアは手前の建物の物だけを出します。奥の建物の通行口の幅が違うと、すき間や壁の欠けが見えます。"
+    },
+    "AttachWallHeightMismatch": {
+      "title": "接続した壁の高さが違う",
+      "message": "建物「{id}」の接続で、壁の高さが違います（親 {parentHeight}、子 {childHeight}）",
+      "detail": "南北につなぐ 2 つの壁は、同じ高さにしてください。違うと、つなぎ目の床にすき間が空きます。"
+    },
+    "AttachDoorUsedTwice": {
+      "title": "ドアを 2 つの接続で使った",
+      "message": "建物「{building}」のドア「{door}」は、すでに「{other}」の接続で使っています",
+      "detail": "1 つのドアには、1 つの建物しかつなげません。"
+    },
+    "AttachPositionIgnored": {
+      "title": "接続した建物の位置は使わない",
+      "message": "建物「{id}」は接続で置くので、position は使いません",
+      "detail": "接続（attach）した建物の位置は、つないだドアから決まります。position は消してかまいません。"
+    },
+    "AttachDoorUsedByCorridor": {
+      "title": "接続したドアに通路をつないだ",
+      "message": "建物「{building}」のドア「{door}」は建物の接続で使っているので、通路「{corridor}」はつなげません",
+      "detail": "接続したドアは、2 つの建物の間のドアです。通路は、別のドアにつないでください。"
+    },
+    "WallKindUnknown": {
+      "title": "知らない壁の見た目",
+      "message": "壁の見た目「{kind}」はありません",
+      "detail": "壁の見た目（style.wall.kind、walls.kind、edge.wallKind）は shell（外壁あり）・embedded（埋め込み。壁色の空間にくり抜く）・line（枠線）・open（壁なし）のどれかです。辺の一部だけの外壁設定（wallOverrides）には open を書けません。知らない値は shell として生成を続けます。"
+    },
+    "WallThicknessRange": {
+      "title": "壁の厚さが負の数",
+      "message": "辺の壁の厚さ {value} は使えません（0 以上）",
+      "detail": "辺の壁の厚さ（edge.wallThickness）は 0 以上の数です。壁を無くすときは、壁の見た目を open（壁なし）にしてください。"
+    },
+    "WallFaceUnknown": {
+      "title": "知らない内壁・外壁の設定",
+      "message": "内壁・外壁の設定「{face}」はありません",
+      "detail": "辺を内壁・外壁のどちらとして描くか（edge.wallFace）は、inner（内壁）か outer（外壁）です。書かなければ、部屋の中に見える壁は内壁、建物の外から見える壁は外壁になります。"
+    },
+    "EdgeNotOpen": {
+      "title": "壁のある辺の柵・床の縁",
+      "message": "辺（頂点「{vertex}」から）には壁があるので、柵と床の縁は使われません",
+      "detail": "柵（edge.railing）と床の縁（edge.floorRim）は、壁の見た目が open（壁なし）の辺にだけ付きます。辺を壁なしにするか、柵と床の縁を外してください。"
+    },
+    "ScriptValueInvalid": {
+      "title": "スクリプトのプロパティの値が正しくない",
+      "message": "アセット「{asset}」のプロパティ {key} に、値 {value} は使えません",
+      "detail": "柵・床の縁の values に、スクリプトの宣言（properties）に無いキーがあるか、値の種類か範囲が宣言と合いません。"
+    },
+    "FloorRimRange": {
+      "title": "床の縁の大きさが負の数",
+      "message": "床の縁の幅・側面の高さは 0 以上の数です（幅 {width}、高さ {height}）",
+      "detail": "床の縁（edge.floorRim）の width と height には、0 以上の数を書いてください。"
+    },
+    "OpeningWidthRange": {
+      "title": "通行口の幅が 0 以下",
+      "message": "通行口の幅は正の数です: {value}",
+      "detail": "通行口（doors[] の doorless が true の物）の width には、0 より大きい数を書いてください。"
+    },
+    "DoorMechanismUnknown": {
+      "title": "知らないドアの仕組み",
+      "message": "ドアの仕組み {value} は使えません（sensor・maze・mazeExit）",
+      "detail": "ドアの mechanism は、sensor（近づくと開く）・maze（迷路）・mazeExit（迷路の出口）です。書かなければ、ドアサボタージュで閉まります。"
+    },
+    "DoorMechanismPart": {
+      "title": "この仕組みに使えないドア",
+      "message": "ドア {door} の種類は、「{mechanism}」に使えません",
+      "detail": "Airship の電気室のドアは迷路と迷路の出口に、MIRA HQ のガラスのドアは「近づくと開く」にだけ使えます。ドアの種類か仕組みを変えてください。"
+    },
+    "DoorDistanceRange": {
+      "title": "反応する距離が正しくない",
+      "message": "反応する距離 {value} は使えません（0 より大きく {max} まで）",
+      "detail": "近づくと開くドアの distance は、0 より大きく 10 以下の数です。"
+    },
+    "DoorMechanismConflict": {
+      "title": "除染室のドアに使えない",
+      "message": "ドア {door} は、除染室 {region} のドアに使えません",
+      "detail": "除染室のドアは、機能的なドアで、ほかの仕組み（近づくと開く・迷路）を持たず、ほかの除染室のドアでもない物にします。"
+    },
+    "MazeDoorSides": {
+      "title": "迷路のドアの両側が小部屋でない",
+      "message": "ドア {door} の両側が、この建物の中の別々の小部屋になっていません",
+      "detail": "迷路のドアは、同じ建物の中の 2 つの小部屋の間に置きます。外に出るドアは、迷路の出口にします。壁の無い境界や通行口でつながっている所は、1 つの小部屋とみなします。"
+    },
+    "MazeUnreachable": {
+      "title": "迷路に行けない小部屋がある",
+      "message": "迷路のドアを全部開けても、行けない小部屋があります",
+      "detail": "迷路のドアでつながっていない小部屋があります。迷路のドアを足すか、境界に通行口を作ってください。"
+    },
+    "MazeExitCount": {
+      "title": "迷路の出口が 1 枚だけ",
+      "message": "迷路の出口が 1 枚しかありません",
+      "detail": "迷路の出口は、試合ごとに 1 枚だけが開きます。2 枚以上にするか、いつも通れる口にするなら、ドアの仕組みを変えてください。"
+    },
+    "MazeDoorLimit": {
+      "title": "迷路のドアが多すぎる",
+      "message": "迷路のドアと出口は {max} 枚までです（{count} 枚あります）",
+      "detail": "1 つの建物の迷路のドアと迷路の出口は、合わせて 32 枚までです。"
+    },
+    "DoorSystemLimit": {
+      "title": "除染室と迷路が多すぎる",
+      "message": "除染室と迷路は、合わせて {max} 個までです（{count} 個あります）",
+      "detail": "ゲームに登録できる番号が足りません。除染室か迷路を減らしてください。"
+    },
+    "RegionViewRange": {
+      "title": "見える範囲の倍率が正しくない",
+      "message": "見える範囲の倍率 {value} は使えません（0 より大きく {max} まで）",
+      "detail": "領域の light.view は、中にいる人の見える範囲に掛ける数です。0.3 なら Airship の暗室と同じ狭さになります。"
+    },
+    "PartitionSightFrom": {
+      "title": "見通しの向きが正しくない",
+      "message": "見通しの向き {value} は使えません（使えるのは {values}）",
+      "detail": "境界の sight.from は、both（両方から見える）・left・right（その側からだけ見える）・none（両方から見えない）のどれかです。"
+    },
+    "DecontaminationSeconds": {
+      "title": "除染室の秒数が正しくない",
+      "message": "除染室の秒数 {value} は使えません（0 より大きく {max} まで）",
+      "detail": "除染室の openSeconds（ドアが開いている秒数）と washSeconds（除染の秒数）は、0 より大きく 60 以下の数です。"
+    },
+    "DecontaminationDoors": {
+      "title": "除染室のドアの数が正しくない",
+      "message": "除染室 {region} のドアは {min}〜{max} 枚にします（{count} 枚あります）",
+      "detail": "除染室は、2 枚以上のドアで仕切った領域です。領域に面したドアが、すべて除染室のドアになります。"
+    },
+    "DecontaminationOpen": {
+      "title": "除染室がドアのほかでつながっている",
+      "message": "除染室 {region} は、ドアを通らずに出入りできます",
+      "detail": "除染室が、通行口・壁の無い境界・壁なしの辺で、ほかの所とつながっています。壁を付けるか、通行口をなくしてください。"
+    },
+    "FloorDepthRange": {
+      "title": "床の低さ・側面の高さが負の数",
+      "message": "床の低さと側面の高さは 0 以上の数です: {value}",
+      "detail": "領域の depth（部屋の床より、どれだけ低いか）と side.height には、0 以上の数を書いてください。"
+    },
+    "DoorOnOpenEdge": {
+      "title": "壁なしの辺にドア",
+      "message": "ドアの辺（頂点「{edge}」から）には壁がありません",
+      "detail": "ドアは壁のある辺にだけ置けます。ドアを別の辺へ移すか、辺の壁の見た目を変えてください。"
+    },
+    "MapColorInvalid": {
+      "title": "色の書き方",
+      "message": "色「{color}」を読めません（#RRGGBB か #RRGGBBAA）",
+      "detail": "色は 16 進の #RRGGBB（不透明）か #RRGGBBAA（不透明度付き）で書きます。読めない色は、既定の色にして続けます。"
+    },
+    "BackgroundIdDuplicate": {
+      "title": "重複した背景の id",
+      "message": "背景の id「{id}」が重複しています",
+      "detail": "背景（backgrounds[]）の id は、出力のファイル名にも使うので重ねられません。大文字小文字・空白は区別しません。"
+    },
+    "ShapeInvalid": {
+      "title": "形の書き方",
+      "message": "形を読めません: {error}",
+      "detail": "形は polygon（3 点以上の [x, y] の並び）、rect（[x0, y0, x1, y1]。x0 < x1、y0 < y1）、circle（center と、0 より大きい radius）のどれか 1 つを書きます。"
+    },
+    "BackgroundEmpty": {
+      "title": "背景が空",
+      "message": "背景「{id}」は、穴をくり抜くと何も残りません",
+      "detail": "形（shape）がすべて穴（holes）に含まれているので、何も描きません。"
+    },
+    "PaintInvalid": {
+      "title": "描き込みの書き方",
+      "message": "背景「{id}」の描き込み {index} を読めません: {error}",
+      "detail": "描き込み（paint[]）の kind は area・path・scatter・stamp のどれかです。area は shape、path は 2 点以上の points と 0 より大きい width、scatter は brush（散布ブラシ）と 0 より大きい density と size、stamp は stamp（メッシュスタンプ）と at を書きます。"
+    },
+    "PaintTooMany": {
+      "title": "散布の数が多すぎる",
+      "message": "背景「{id}」の描き込み {index} は、{count} 個のうち {max} 個だけを置きました",
+      "detail": "散布（scatter）で 1 つの描き込みに置ける数には上限があります。密度（density）を下げるか、範囲を狭めてください。"
+    },
+    "SceneryInvalid": {
+      "title": "景色の書き方",
+      "message": "景色「{name}」の {key} に、使えない値があります: {value}",
+      "detail": "kind は clouds・stars・snow、place は back・middle・front、amount は 0 より大きく 300 以下、size は [最小, 最大]（0 より大きく 50 以下）、speed は [x, y]（−50〜50）、variation・twinkle・opacity は 0〜1、sway は 0〜10、parallax は [x, y]（−1〜1）、area は [x0, y0, x1, y1] で書きます。shape は、clouds なら puffy・long・mist、stars なら dot・spark、snow なら dot・flake です（仕様 45）。"
+    },
+    "SceneryIdDuplicate": {
+      "title": "景色の UID が重複",
+      "message": "景色の UID「{id}」が重複しています",
+      "detail": "scenery の id は、マップの中で重ならないようにします。"
+    },
+    "ParallaxInvalid": {
+      "title": "パララックスの値",
+      "message": "「{name}」のパララックスの値 {value} は使えません",
+      "detail": "parallax は [x, y] で、どちらも −1〜1 です。1 なら画面に付いて動き、0 なら動きません。"
+    },
+    "ParallaxNotAllowed": {
+      "title": "パララックスを使えない物",
+      "message": "「{name}」には、パララックスを使えません",
+      "detail": "歩ける所や使う物の位置が変わらないように、パララックスを使えるのは、屋外でない背景と、「背景の後ろ」に描く、見せるだけのオブジェクトです。"
+    },
+    "PaintMaskMissing": {
+      "title": "散布の範囲の画像が無い",
+      "message": "背景「{id}」の描き込み {index} の範囲の画像「{path}」がありません",
+      "detail": "散布（scatter）の範囲（mask.image）の画像が見つからないので、この散布は何も置きません。範囲を塗り直すか、mask を消してください。"
+    },
+    "WallOverrideEdge": {
+      "title": "外壁の上書きの辺",
+      "message": "外壁設定の辺「{edge}」がありません",
+      "detail": "wallOverrides の edge には、ドアと同じく、辺の始点の頂点の ID を書きます。この上書きは使いません。"
+    },
+    "WallOverrideRange": {
+      "title": "外壁の上書きの範囲",
+      "message": "外壁設定の範囲 {range} を読めません（0 ≤ 始め < 終わり ≤ 1）",
+      "detail": "range は、辺の始点を 0・終点を 1 とした [始め, 終わり] です。端は割合か、その辺の上のドアの表示名（ドアの中心）で書きます。例えば [0, 0.25] は始点に近い 1/4、[0, \"door1\"] は始点からドア door1 の中心までです。この上書きは使いません。"
+    },
+    "WallOverrideDoor": {
+      "title": "外壁の上書きのドア",
+      "message": "外壁設定の範囲 {range} のドアが、辺「{edge}」の上にありません",
+      "detail": "範囲の端にドアの表示名を書くときは、同じ辺の上のドア（ドアの edge が、上書きの edge と同じ）を書きます。この上書きは使いません。"
+    }
+  }
+}

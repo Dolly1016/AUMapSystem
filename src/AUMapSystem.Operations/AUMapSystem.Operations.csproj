@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <ProjectReference Include="../AUMapSystem.Audio/AUMapSystem.Audio.csproj" />
+    <ProjectReference Include="../AUMapSystem.Geometry/AUMapSystem.Geometry.csproj" />
+    <ProjectReference Include="../AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>AUMapRuntime</AssemblyName>
+    <RootNamespace>AUMapRuntime</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>annotations</Nullable>
+    <NoWarn>CS0649;CS0169</NoWarn>
+    <!-- BepInEx を入れて、1 度起動した Among Us のディレクトリ。環境変数 AUMAP_GAME_DIR か -p:AUDir= で指定する -->
+    <AUDir Condition="'$(AUDir)' == ''">$(AUMAP_GAME_DIR)</AUDir>
+  </PropertyGroup>
+  <!-- 動く画像と景色の計算は、エディタと同じファイルを使う -->
+  <ItemGroup>
+    <Compile Include="..\..\src\AUMapSystem.Core\Assets\MotionClock.cs" Link="Building\MotionClock.cs" />
+    <Compile Include="..\..\src\AUMapSystem.Core\Scenery\SceneryField.cs" Link="Building\SceneryField.cs" />
+    <Compile Include="..\..\src\AUMapSystem.Core\Assets\ShipDoors.cs" Link="Building\ShipDoors.cs" />
+    <Compile Include="..\..\src\AUMapSystem.Core\Assets\FrontSplit.cs" Link="Building\FrontSplit.cs" />
+  </ItemGroup>
+  <!-- 参照 DLL はゲーム側にあるので出力へコピーしない -->
+  <ItemDefinitionGroup>
+    <Reference><Private>false</Private></Reference>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="$(AUDir)\BepInEx\core\BepInEx.Core.dll" />
+    <Reference Include="$(AUDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll" />
+    <Reference Include="$(AUDir)\BepInEx\core\BepInEx.Unity.Common.dll" />
+    <Reference Include="$(AUDir)\BepInEx\core\Il2CppInterop.Runtime.dll" />
+    <Reference Include="$(AUDir)\BepInEx\core\Il2CppInterop.Common.dll" />
+    <Reference Include="$(AUDir)\BepInEx\core\0Harmony.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Il2Cppmscorlib.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Il2CppSystem.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Assembly-CSharp.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Hazel.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.CoreModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.Physics2DModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.ParticleSystemModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.InputLegacyModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.ScreenCaptureModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.ImageConversionModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.AnimationModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.AudioModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Unity.TextMeshPro.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.UI.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\UnityEngine.UIModule.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Unity.Addressables.dll" />
+    <Reference Include="$(AUDir)\BepInEx\interop\Unity.ResourceManager.dll" />
+  </ItemGroup>
+  <Target Name="CheckGame" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(AUDir)\BepInEx\interop\Assembly-CSharp.dll')">
+    <Error Text="BepInEx を入れて 1 度起動した Among Us のディレクトリを、環境変数 AUMAP_GAME_DIR か -p:AUDir= で指定してください" />
+  </Target>
+</Project>

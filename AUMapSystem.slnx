@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <Project Path="src/AUMapSystem.Geometry/AUMapSystem.Geometry.csproj" />
+    <Project Path="src/AUMapSystem.Audio/AUMapSystem.Audio.csproj" />
+    <Project Path="src/AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+    <Project Path="src/AUMapSystem.Operations/AUMapSystem.Operations.csproj" />
+    <Project Path="src/AUMapSystem.Drawing/AUMapSystem.Drawing.csproj" />
+    <Project Path="src/AUMapSystem.Cli/AUMapSystem.Cli.csproj" />
+    <Project Path="src/AUMapSystem.Render/AUMapSystem.Render.csproj" />
+    <Project Path="src/AUMapSystem.Game/AUMapSystem.Game.csproj" />
+    <Project Path="src/AUMapSystem.Pictures/AUMapSystem.Pictures.csproj" />
+    <Project Path="src/AUMapSystem.Draw/AUMapSystem.Draw.csproj" />
+    <Project Path="src/AUMapSystem.Editor/AUMapSystem.Editor.csproj" />
+  </Folder>
+  <Folder Name="/third_party/">
+    <Project Path="third_party/PsdFile/PsdFile.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,5 @@
+{"size": [66, 44], "color": "dark", "hand": 0.3, "parts": [
+  {"type": "box", "behind": true, "color": "gray", "at": [0.5, 1.12], "size": [0.24, 0.3]},
+  {"type": "box", "behind": true, "shape": "oval", "color": "gray", "at": [0.5, 1.28], "size": [0.66, 0.24], "parts": [{"type": "shade", "amount": 0.4}]},
+  {"type": "screen", "color": "#1E78C8", "parts": ["person:white", {"type": "lines", "color": "white"}]}
+]}

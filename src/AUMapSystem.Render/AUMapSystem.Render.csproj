@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aumap-render</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>aumap-render</PackageId>
+    <Description>Among Us の追加マップの入力から、画像とゲーム用の出力を作るコマンド</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <ProjectReference Include="../AUMapSystem.Geometry/AUMapSystem.Geometry.csproj" />
+    <ProjectReference Include="../AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+    <ProjectReference Include="../AUMapSystem.Operations/AUMapSystem.Operations.csproj" />
+    <ProjectReference Include="../AUMapSystem.Drawing/AUMapSystem.Drawing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="AUMapSystem.Imaging" />
+  </ItemGroup>
+</Project>

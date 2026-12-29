@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AUMapEditor</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.3" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.3" />
+    <PackageReference Include="Avalonia.Win32" Version="12.1.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <ProjectReference Include="../AUMapSystem.Geometry/AUMapSystem.Geometry.csproj" />
+    <ProjectReference Include="../AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+    <ProjectReference Include="../AUMapSystem.Operations/AUMapSystem.Operations.csproj" />
+    <!-- コードは使わない。実行ファイルを横に置いて、別のプロセスとして動かす（Tools） -->
+    <ProjectReference Include="../AUMapSystem.Cli/AUMapSystem.Cli.csproj" />
+    <ProjectReference Include="../AUMapSystem.Render/AUMapSystem.Render.csproj" />
+    <ProjectReference Include="../AUMapSystem.Game/AUMapSystem.Game.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AUMapSystem.EditorTests" />
+  </ItemGroup>
+</Project>

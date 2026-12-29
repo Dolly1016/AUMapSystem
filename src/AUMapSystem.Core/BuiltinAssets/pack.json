@@ -1,0 +1,56 @@
+{
+  "format": "aumap.pack/1",
+  "id": "aumapDefault",
+  "version": "1.0.0",
+  "name": "既定のアセット",
+  "patterns": {
+    "a-dffr23": {
+      "name": "tiles",
+      "use": "floor",
+      "dimensions": [ { "name": "Shadow", "values": ["Off", "On"] } ],
+      "textures": [
+        { "at": ["On"], "image": "images/floor_tiles_shade.png" },
+        { "at": [null], "image": "images/floor_tiles.png" }
+      ]
+    },
+    "a-dfwn23": {
+      "name": "panelWall",
+      "use": "innerWall",
+      "dimensions": [ { "name": "Shadow", "values": ["Off", "On"] } ],
+      "textures": [
+        { "at": ["On"], "image": "images/wall_panel_shade.png" },
+        { "at": [null], "image": "images/wall_panel.png" }
+      ]
+    },
+    "a-dfwx23": { "name": "brickWall", "use": "outerWall", "image": "images/wall_brick.png" },
+    "a-dfjb23": { "name": "doorJamb", "use": "innerWall", "image": "images/door_jamb_polus.png" }
+  },
+  "doors": {
+    "a-dfdf23": { "name": "frontDoor", "kind": "front", "width": 1.3, "wallHeight": 0.7, "rail": "images/rail_polus_front.png", "template": "Electrical/BottomDoor" },
+    "a-dfds23": { "name": "sideDoor", "kind": "side", "width": 1, "wallHeight": 0.7, "rail": "images/rail_polus_side.png", "wallPattern": "a-dfjb23", "template": "Office/RightDoor" }
+  },
+  "windows": {
+    "a-dfgw23": {
+      "name": "glassWall", "shadow": false,
+      "lineColor": "#003399", "values": { "glass": "#2186B6", "opacity": 0.52, "border": 0, "glassLine": false }
+    },
+    "a-dfgt23": {
+      "name": "glassWallTwoTone", "shadow": false, "innerLines": false,
+      "lineColor": "#003399", "values": {
+        "glass": "#2186B6", "opacity": 0.52, "glass2": "#2C6F88", "opacity2": 0.52, "border": 0, "glassLine": false,
+        "tone": { "points": [{ "at": [0.06, 0], "curve": { "arc": [0.5, 0.68] } }, { "at": [0.94, 0] }] }
+      }
+    }
+  },
+  "scatterBrushes": {
+    "a-dfsp23": {"name": "粒", "faces": [{"shape": {"curve": [{"at": [0.5, 0.0]}, {"at": [0.25, 0.433]}, {"at": [-0.25, 0.433]}, {"at": [-0.5, 0.0]}, {"at": [-0.25, -0.433]}, {"at": [0.25, -0.433]}]}}], "jitter": 0.15},
+    "a-dfck23": {"name": "ひび", "faces": [{"shape": {"polygon": [[-0.5, 0.0], [-0.218, 0.08], [0.081, 0.005], [0.5, 0.02], [0.079, -0.065], [-0.222, 0.02]]}}], "jitter": 0.03}
+  },
+  "meshStamps": {
+    "a-dfbc23": {"name": "大きなひび", "faces": [{"shape": {"polygon": [[-2.0, 0.2], [-1.202, -0.02], [-0.396, 0.37], [0.511, -0.03], [1.303, 0.18], [2.0, -0.2], [1.297, 0.02], [0.489, -0.27], [-0.404, 0.13], [-1.198, -0.18]]}}, {"shape": {"polygon": [[-0.479, 0.293], [-0.137, 0.833], [0.35, 1.1], [-0.063, 0.767], [-0.321, 0.207]]}}, {"shape": {"polygon": [[0.573, -0.117], [0.75, -0.7], [0.427, -0.183]]}}]}
+  },
+  "themes": {
+    "a-dftb23": { "name": "既定", "type": "building", "floor": "a-dffr23", "innerWall": "a-dfwn23", "outerWall": "a-dfwx23", "sideDoor": "a-dfds23", "frontDoor": "a-dfdf23" },
+    "a-dftm23": { "name": "既定", "type": "map", "cap": "#3B4A47", "line": "#151B1B" }
+  }
+}

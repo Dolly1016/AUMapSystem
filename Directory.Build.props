@@ -1,0 +1,36 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Windows（x64）だけに対応する -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>Dolly</Authors>
+    <Company>Dolly</Company>
+    <Copyright>Copyright (c) 2026 Dolly</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>among-us;map;modding</PackageTags>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- 配る物に、デバッグ情報と、手元のパスを入れない -->
+    <DebugType>none</DebugType>
+    <PathMap>$(MSBuildThisFileDirectory)=/</PathMap>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectName) == 'AUMapSystem.Drawing' Or $(MSBuildProjectName) == 'AUMapSystem.Imaging' Or $(MSBuildProjectName) == 'AUMapSystem.Draw' Or $(MSBuildProjectName) == 'AUMapSystem.Geometry'">
+    <!-- 画素と形の計算は、最適化しないと何倍も遅いので、Debug でも最適化する -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

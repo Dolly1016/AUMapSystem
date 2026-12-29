@@ -1,0 +1,10 @@
+{"size": [71.5, 60], "line": 4, "color": "steel", "parts": [
+  {"type": "band", "amount": 0.06, "line": 0},
+  {"type": "screen", "parts": [
+    {"symbol": "wifi", "at": [0.31, 0.41], "size": [0.54, 0.74]},
+    {"symbol": "wifi", "at": [0.84, 0.19], "size": [0.24, 0.28]},
+    {"type": "lines", "at": [0.76, 0.76], "size": [0.44, 0.38], "count": [3]}
+  ]},
+  {"type": "lamps", "colors": ["amber"], "side": "left"},
+  {"type": "lamps", "colors": ["green", "green", "red"]}
+]}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aumap-cli</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>aumap-cli</PackageId>
+    <Description>Among Us の追加マップの入力を、見る・変えるコマンド</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />
+    <ProjectReference Include="../AUMapSystem.Operations/AUMapSystem.Operations.csproj" />
+  </ItemGroup>
+</Project>

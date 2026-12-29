@@ -1,0 +1,8 @@
+{"size": [44, 58], "color": "beige", "hand": 0.2, "parts": [
+  {"type": "stroke", "behind": true, "points": [[0.2, 0.9], [0.18, 1.12], [0.45, 1.18], [0.5, 1.4]], "smooth": true, "width": 5, "taper": 0},
+  {"type": "seam", "at": [0.5, 0.62]},
+  "screws",
+  {"type": "gauge", "amount": 0.75, "at": [0.5, 0.31], "size": [0.84, 0.58]},
+  {"type": "buttons", "colors": ["green", "red"], "at": [0.5, 0.8], "size": [0.36, 0.36]},
+  {"type": "shine", "side": "left", "amount": 0.05}
+]}
