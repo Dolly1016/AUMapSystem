@@ -25,7 +25,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 dotnet build AUMapSystem.slnx
 ```
 
-配るファイルは `packaging/build.ps1` で作る。手順は [packaging](packaging/README.md)。
+エディタとコマンドは、NuGet の .NET ツールとして配る。手順は [packaging](packaging/README.md)。
 
 プラグインは、BepInEx を入れて 1 度起動した Among Us のディレクトリを指定してビルドする。
 

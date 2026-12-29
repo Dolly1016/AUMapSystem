@@ -1,14 +1,11 @@
 <Project>
   <PropertyGroup>
-    <!-- パッケージにするのは、コマンドのツールだけ -->
+    <!-- パッケージにするのは、エディタとコマンドだけ -->
     <IsPackable Condition="'$(PackAsTool)' != 'true'">false</IsPackable>
   </PropertyGroup>
   <ItemGroup Condition="'$(PackAsTool)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)packaging/NuGet.md" Pack="true" PackagePath="README.md" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" Visible="false" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(OutputType)' != 'Library' And '$(IsTestProject)' != 'true'">
-    <None Include="$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" Visible="false" Condition="'$(PackAsTool)' != 'true'" />
   </ItemGroup>
   <!-- SkiaSharp と HarfBuzzSharp のパッケージに入っている、ネイティブのデバッグ情報（約 100 MB）は写さない -->
   <Target Name="RemoveNativeSymbols" AfterTargets="ResolvePackageAssets">

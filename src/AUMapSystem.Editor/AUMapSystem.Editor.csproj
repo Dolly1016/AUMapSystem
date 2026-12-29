@@ -2,6 +2,11 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>AUMapEditor</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>aumap-editor</PackageId>
+    <ToolCommandName>aumap-editor</ToolCommandName>
+    <Description>Among Us の追加マップを作るエディタ。An editor for making custom maps for Among Us.</Description>
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.3" />
