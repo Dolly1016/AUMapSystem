@@ -13,7 +13,7 @@ Among Us の追加マップを作るツール。Windows（x64）用。
 
 ゲームの画像と音は入っていない。手元の Among Us から抽出して使う。抽出したデータは配布しない。
 
-This tool is not affiliated with Among Us or Innersloth LLC.
+This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.
 
 設計の図と用語集は [Structure](Structure/README.md)、エラーと警告の一覧は [Docs/Diagnostics.md](Docs/Diagnostics.md)。
 
@@ -25,12 +25,7 @@ This tool is not affiliated with Among Us or Innersloth LLC.
 dotnet build AUMapSystem.slnx
 ```
 
-配るファイルは `artifacts/` に作る。
-
-```
-dotnet publish src/AUMapSystem.Editor -c Release -o artifacts/AUMapEditor
-dotnet pack src/AUMapSystem.Cli -c Release -o artifacts        # Render・Draw・Game も同じ
-```
+配るファイルは `packaging/build.ps1` で作る。手順は [packaging](packaging/README.md)。
 
 プラグインは、BepInEx を入れて 1 度起動した Among Us のディレクトリを指定してビルドする。
 

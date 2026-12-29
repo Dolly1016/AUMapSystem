@@ -4,7 +4,7 @@
     <AssemblyName>aumap-game</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <PackageId>aumap-game</PackageId>
-    <Description>手元の Among Us から、マップ作りに使う画像と音を抽出するコマンド</Description>
+    <Description>手元の Among Us から、マップ作りに使う画像と音を抽出するコマンド。Extracts the images and sounds used for map making from your own copy of Among Us.</Description>
     <NoWarn>$(NoWarn);NU5104</NoWarn>
   </PropertyGroup>
   <ItemGroup>

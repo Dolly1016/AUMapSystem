@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+
+PackageIdentifier: Dolly.AUMapEditor
+PackageVersion: {version}
+PackageLocale: ja-JP
+Publisher: Dolly
+PublisherUrl: https://github.com/Dolly1016
+PackageName: AUMapEditor
+PackageUrl: https://github.com/Dolly1016/AUMapSystem
+License: MIT
+LicenseUrl: https://github.com/Dolly1016/AUMapSystem/blob/v{version}/LICENSE
+Copyright: Copyright (c) 2026 Dolly
+ShortDescription: Among Us の追加マップを作るエディタ
+Description: |-
+  Among Us の追加マップを作るエディタ。
+  ゲームの画像と音は入っていない。手元の Among Us から抽出して使う。
+ManifestType: locale
+ManifestVersion: 1.12.0

@@ -4,7 +4,7 @@
     <AssemblyName>aumap-render</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <PackageId>aumap-render</PackageId>
-    <Description>Among Us の追加マップの入力から、画像とゲーム用の出力を作るコマンド</Description>
+    <Description>Among Us の追加マップの入力から、画像とゲーム用の出力を作るコマンド。Renders images and the game-ready output of custom maps for Among Us.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />

@@ -33,8 +33,9 @@ public sealed class App(string[] args) : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            desktop.Exit += (_, _) => Tools.StopGame();
             var path = args.FirstOrDefault(a => a.EndsWith(MapProject.Extension, StringComparison.OrdinalIgnoreCase) || MapProject.IsAssetFile(a));
             if (path != null) { if (AppWindows.Open(path) is { } error) AppWindows.Start().ShowError(error); }
             else if (Settings.Shared.NeedsSetup)

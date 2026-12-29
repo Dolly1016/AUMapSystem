@@ -4,7 +4,7 @@
     <AssemblyName>aumap-cli</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <PackageId>aumap-cli</PackageId>
-    <Description>Among Us の追加マップの入力を、見る・変えるコマンド</Description>
+    <Description>Among Us の追加マップの入力を、見る・変えるコマンド。Views and edits the input of custom maps for Among Us.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />

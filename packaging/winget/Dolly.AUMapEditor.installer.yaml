@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: Dolly.AUMapEditor
+PackageVersion: {version}
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+MinimumOSVersion: 10.0.17763.0
+ProductCode: '{0E0B7B55-6C0E-4B0A-9C3E-5D8A6B8F2A41}_is1'
+ReleaseDate: {date}
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/Dolly1016/AUMapSystem/releases/download/v{version}/AUMapEditor-{version}-setup.exe
+  InstallerSha256: {sha256}
+ManifestType: installer
+ManifestVersion: 1.12.0

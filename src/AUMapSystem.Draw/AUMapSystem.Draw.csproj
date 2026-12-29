@@ -4,7 +4,7 @@
     <AssemblyName>aumap-draw</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <PackageId>aumap-draw</PackageId>
-    <Description>Among Us 風のコンソールなどの画像を、部品の指定から描くコマンド</Description>
+    <Description>Among Us 風のコンソールなどの画像を、部品の指定から描くコマンド。Draws console images in the style of Among Us from a list of parts.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../AUMapSystem.Core/AUMapSystem.Core.csproj" />

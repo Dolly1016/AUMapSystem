@@ -35,6 +35,7 @@ public sealed record ToolResult(int ExitCode, JsonObject Output)
 /// <summary>横に置いた aumap-cli・aumap-render・aumap-game を、別のプロセスとして動かす</summary>
 public static class Tools
 {
+    static readonly CancellationTokenSource closing = new();
     static int running;
     /// <summary>動いているツールの数（画面のテストが、マップを消す前に終わりを待つ）</summary>
     internal static int Running => Volatile.Read(ref running);
@@ -42,7 +43,14 @@ public static class Tools
     public static Task<ToolResult> Cli(string? input, params string[] args) => Run("aumap-cli", input, args);
     public static Task<ToolResult> Render(string? input, params string[] args) => Run("aumap-render", input, args);
     /// <summary>progress は経過の 1 行ごとに呼ぶ（別のスレッドから）。cancel で、動かしたプロセスを止める</summary>
-    public static Task<ToolResult> Game(Action<string>? progress, CancellationToken cancel, params string[] args) => Run("aumap-game", null, args, progress, cancel);
+    public static async Task<ToolResult> Game(Action<string>? progress, CancellationToken cancel, params string[] args)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, closing.Token);
+        return await Run("aumap-game", null, args, progress, stop.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>エディタを終えるときに、抽出を止める（残ると、エディタの更新や削除ができない）。マップを書く aumap-cli は止めない</summary>
+    public static void StopGame() => closing.Cancel();
 
     static async Task<ToolResult> Run(string tool, string? input, string[] args, Action<string>? progress = null, CancellationToken cancel = default)
     {
