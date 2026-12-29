@@ -16,7 +16,7 @@ namespace AUMapRuntime
     [BepInIncompatibility("local.research.originalmap")]   // 研究用のプラグインも mapId 6 を使う
     public class Plugin : BasePlugin
     {
-        public const string Id = "local.research.aumapruntime";
+        public const string Id = "dolly.aumapruntime";
 
         /// <summary>マップの zip を置くフォルダー（相対パスなら BepInEx フォルダーから）</summary>
         internal static ConfigEntry<string> MapsFolder;
