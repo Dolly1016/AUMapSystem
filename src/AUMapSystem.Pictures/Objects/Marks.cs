@@ -117,6 +117,7 @@ public sealed record FrameMark : Mark
 {
     /// <summary>縁から枠までの割合</summary>
     public double Inset { get; init; } = 0.1;
+    /// <summary>太さ（画素）</summary>
     public double Width { get; init; } = 1.2;
 
     internal override void Draw(SKCanvas canvas, Face face, float line)
