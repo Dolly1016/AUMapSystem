@@ -758,6 +758,8 @@ classDiagram
         string file
         number turn
         number down
+        number forward
+        number left
         number height
         string picture
         point pivot

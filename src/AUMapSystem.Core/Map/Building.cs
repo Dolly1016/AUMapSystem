@@ -160,13 +160,20 @@ public sealed record ObjectModel
     public double Turn { get; init; }
     /// <summary>見下ろす量（0: 真横、1: 床の奥行きが横と同じ長さに見える）。書かなければ 0.5</summary>
     public double? Down { get; init; }
-    /// <summary>モデルの高さ（単位）</summary>
+    /// <summary>手前への傾き（度）。負の数なら、奥へ傾く</summary>
+    public double? Forward { get; init; }
+    /// <summary>左への傾き（度）。負の数なら、右へ傾く</summary>
+    public double? Left { get; init; }
+    /// <summary>モデルの高さ（単位）。傾ける前の長さ</summary>
     public double Height { get; init; } = 1;
-    /// <summary>仕上げる前の画像（プロジェクトの中のパス。向きと大きさを変えるたびに描き直す）。仕上げると無くなる</summary>
+    /// <summary>仕上げる前の画像（プロジェクトの中のパス。3D モデルを、この向きと大きさでレンダリングした物）。仕上げると無くなる</summary>
     public string? Picture { get; init; }
     /// <summary>仕上げる前の画像の、床の上の中心の位置（左下からの割合）</summary>
     public Offset? Pivot { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
+
+    /// <summary>aumap-draw model の rotate に書く角度</summary>
+    [JsonIgnore] public double[] Rotate => [Forward ?? 0, 0, Left ?? 0];
 
     /// <summary>モデルの名前（写した先のディレクトリの名前）</summary>
     [JsonIgnore] public string Name => File.Split('/') is [.., var folder, _] ? folder : File;

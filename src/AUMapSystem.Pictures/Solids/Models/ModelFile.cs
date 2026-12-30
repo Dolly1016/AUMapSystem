@@ -43,6 +43,13 @@ sealed record ModelFile(Vector3[] Points, IReadOnlyList<ModelTriangle> Triangles
         catch (Exception e) when (e is FormatException or ArgumentException or IndexOutOfRangeException or JsonException or KeyNotFoundException or InvalidOperationException) { throw new DrawException($"3D モデルの中身が正しくありません（{path}）: {e.Message}"); }
     }
 
+    /// <summary>面に使っている点の範囲</summary>
+    public (Vector3 Min, Vector3 Max) Bounds()
+    {
+        var used = Triangles.SelectMany(t => new[] { t.A.Point, t.B.Point, t.C.Point }).Distinct().Select(i => Points[i]).ToList();
+        return (used.Aggregate(Vector3.Min), used.Aggregate(Vector3.Max));
+    }
+
     /// <summary>面を集める。向きのそろった、つぶれていない三角形だけを残す</summary>
     public sealed class Builder
     {

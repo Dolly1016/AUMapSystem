@@ -13,13 +13,19 @@ namespace AUMapSystem.Editor;
 public sealed class ModelHandles(Func<double, double, Point> toScreen)
 {
     /// <summary>向きの刻み（度）と、大きさの刻み（単位）。Alt を押している間は、細かく変えられる</summary>
-    const double TurnStep = 5, HeightStep = 0.05;
+    const double TurnStep = 1, FineTurnStep = 0.1, HeightStep = 0.01, FineHeightStep = 0.001;
     /// <summary>輪の大きさの下限（画面の画素）。小さな物でも、つまみが重ならないように</summary>
     const double MinRadius = 28;
     /// <summary>輪のつぶれ方の下限（真横から見るときも、つまめるように）</summary>
     const double MinSquash = 0.25;
 
     static JsonObject Pose(PlacedObject o, string key, double value) => Op("model.pose", ("object", o.Id), (key, value));
+
+    static double Step(double value, KeyModifiers mods, double usual, double fine)
+    {
+        double step = mods.HasFlag(KeyModifiers.Alt) ? fine : usual;
+        return Math.Round(Math.Round(value / step) * step, 3);
+    }
 
     static double Squash(ObjectModel m) => Math.Max(m.Down ?? ObjectModel.UsualDown, MinSquash);
 
@@ -53,14 +59,14 @@ public sealed class ModelHandles(Func<double, double, Point> toScreen)
                 {
                     var p = toScreen(q.X, q.Y);
                     double turn = Math.Atan2(at.X - p.X, (p.Y - at.Y) / Squash(model)) * 180 / Math.PI;
-                    return Pose(o, "turn", mods.HasFlag(KeyModifiers.Alt) ? Math.Round(turn, 1) : Math.Round(turn / TurnStep) * TurnStep);
+                    return Pose(o, "turn", Step(turn, mods, TurnStep, FineTurnStep));
                 });
             case 1:
                 double start = Math.Max(1, EditHandles.Dist(at, image.TopRight));
                 return new("model.height.label", (q, mods) =>
                 {
-                    double height = model.Height * EditHandles.Dist(at, toScreen(q.X, q.Y)) / start, step = mods.HasFlag(KeyModifiers.Alt) ? 0.01 : HeightStep;
-                    return Pose(o, "height", Math.Clamp(Math.Round(Math.Round(height / step) * step, 2), ObjectModel.MinHeight, ObjectModel.MaxHeight));
+                    double height = Step(model.Height * EditHandles.Dist(at, toScreen(q.X, q.Y)) / start, mods, HeightStep, FineHeightStep);
+                    return Pose(o, "height", Math.Clamp(height, ObjectModel.MinHeight, ObjectModel.MaxHeight));
                 });
             default: return null;
         }

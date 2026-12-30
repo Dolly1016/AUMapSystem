@@ -67,10 +67,10 @@ sealed class Projector
         var box = Bounds();
         posture = new(box, (float)spec.Asymmetry, 0, spec.Seed);
         box = Bounds();
-        float margin = ObjectPainter.LineOf(spec) / 2 + 1.5f;
+        float margin = MarginOf(spec);
         box.Inflate(margin, margin);
         (Width, Height) = ((int)MathF.Ceiling(box.Width), (int)MathF.Ceiling(box.Height));
-        if (Width > MaxSize || Height > MaxSize) throw new DrawException($"画像が大きすぎます（{Width}x{Height}）。{MaxSize} 画素までです");
+        CheckSize(Width, Height);
         shift = new(-box.Left + (Width - box.Width) / 2, -box.Top + (Height - box.Height) / 2);
         foreach (var (piece, patch) in turned) items.Add(new(piece, patch, [.. patch.Points.Select(Screen)], [.. patch.Points.Select(Closeness)]));
 
@@ -89,6 +89,14 @@ sealed class Projector
             foreach (var p in turned.SelectMany(t => t.Patch.Points).Select(Floor).Select(Flat)) box.Union(new SKRect(p.X, p.Y, p.X, p.Y));
             return box;
         }
+    }
+
+    /// <summary>立体のまわりに空ける幅。外側の線が入る</summary>
+    public static float MarginOf(Subject subject) => ObjectPainter.LineOf(subject) / 2 + 1.5f;
+
+    public static void CheckSize(int width, int height)
+    {
+        if (width > MaxSize || height > MaxSize) throw new DrawException($"画像が大きすぎます（{width}x{height}）。{MaxSize} 画素までです");
     }
 
     Vector3 Turned(Vector3 v) => Vector3.Transform(v * scale, Matrix4x4.CreateRotationY(yaw));
@@ -139,7 +147,7 @@ sealed class Projector
     }
 
     /// <summary>三角形の中の格子ごとに、3 つの角の重みを渡す</summary>
-    static void Fill(SKPoint p, SKPoint q, SKPoint r, float fine, int wide, int high, Action<int, float, float, float> each)
+    public static void Fill(SKPoint p, SKPoint q, SKPoint r, float fine, int wide, int high, Action<int, float, float, float> each)
     {
         (p, q, r) = (new(p.X * fine - 0.5f, p.Y * fine - 0.5f), new(q.X * fine - 0.5f, q.Y * fine - 0.5f), new(r.X * fine - 0.5f, r.Y * fine - 0.5f));
         float area = (q.X - p.X) * (r.Y - p.Y) - (q.Y - p.Y) * (r.X - p.X);

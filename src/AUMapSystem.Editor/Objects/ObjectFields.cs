@@ -77,6 +77,8 @@ public sealed class ObjectFields(PropertySheet sheet, MapProject project, Placed
         sheet.Row(T("model.state"), T(m.Unfinished ? "model.state.unfinished" : "model.state.finished"));
         sheet.NumberField(T("model.turn"), m.Turn, null, v => Pose("turn", v));
         sheet.NumberField(T("model.down"), m.Down ?? ObjectModel.UsualDown, null, v => Pose("down", v));
+        sheet.NumberField(T("model.forward"), m.Forward ?? 0, null, v => Pose("forward", v));
+        sheet.NumberField(T("model.left"), m.Left ?? 0, null, v => Pose("left", v));
         sheet.NumberField(T("model.height"), m.Height, null, v => Pose("height", v));
     }
 

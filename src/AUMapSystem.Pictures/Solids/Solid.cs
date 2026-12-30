@@ -36,14 +36,20 @@ public abstract record Solid : Skin
     /// <summary>置いた位置の面。1 つ目は、写しも含めた 1 個ごと</summary>
     internal IEnumerable<IReadOnlyList<Patch>> Placed()
     {
-        var turn = Vector(Rotate, "rotate") * (MathF.PI / 180);
-        var spin = Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn.Y) * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, turn.Z) * Quaternion.CreateFromAxisAngle(Vector3.UnitX, turn.X);
+        var spin = Spin(Rotate);
         var patches = Patches().ToList();
         foreach (var by in new[] { Vector3.Zero }.Concat((Copies ?? []).Select(c => Vector(c, "copies"))))
         {
             var at = Vector(At, "at") + by;
             yield return [.. patches.Select(p => p.Moved(v => Vector3.Transform(v, spin) + at, v => Vector3.Transform(v, spin)))];
         }
+    }
+
+    /// <summary>rotate の角度（度）の回し方</summary>
+    internal static Quaternion Spin(double[] rotate)
+    {
+        var turn = Vector(rotate, "rotate") * (MathF.PI / 180);
+        return Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn.Y) * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, turn.Z) * Quaternion.CreateFromAxisAngle(Vector3.UnitX, turn.X);
     }
 
     private protected static Vector3 Vector(double[] p, string name) => p is [var x, var y, var z] ? new((float)x, (float)y, (float)z) : throw new DrawException($"{name} は [横, 高さ, 手前] の 3 つの数です");

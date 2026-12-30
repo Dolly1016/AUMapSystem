@@ -17,7 +17,7 @@ static class ModelsCommand
         {
             ["ok"] = true,
             // 同じ姿の物は、1 枚の画像で足りる
-            ["models"] = new JsonArray([.. placed.GroupBy(x => (x.Model.File, x.Model.Turn, x.Model.Down, x.Model.Height, x.Model.Unfinished, x.Model.Unfinished ? null : x.Object.Object)).Select(g => (JsonNode)Describe(p, g.ToList()))]),
+            ["models"] = new JsonArray([.. placed.GroupBy(x => (x.Model.File, x.Model.Turn, x.Model.Down, x.Model.Forward, x.Model.Left, x.Model.Height, x.Model.Unfinished, x.Model.Unfinished ? null : x.Object.Object)).Select(g => (JsonNode)Describe(p, g.ToList()))]),
         });
         return ExitCodes.Ok;
     }
@@ -28,7 +28,9 @@ static class ModelsCommand
         var spec = new JsonObject();
         if (same.Any(x => x.Object.Console != null || x.Object.Device != null)) spec["use"] = true;
         spec["view"] = new JsonObject { ["turn"] = m.Turn, ["down"] = m.Down ?? ObjectModel.UsualDown };
-        spec["parts"] = new JsonArray(new JsonObject { ["solid"] = "mesh", ["file"] = p.Files.FullPath(m.File).Replace('\\', '/'), ["height"] = Math.Round(m.Height * ObjectModel.Ppu, 1), ["color"] = "#888888" });
+        var mesh = new JsonObject { ["solid"] = "mesh", ["file"] = p.Files.FullPath(m.File).Replace('\\', '/'), ["height"] = Math.Round(m.Height * ObjectModel.Ppu, 1), ["color"] = "#888888" };
+        if (m.Rotate.Any(a => a != 0)) mesh["rotate"] = new JsonArray([.. m.Rotate.Select(a => (JsonNode)a)]);
+        spec["parts"] = new JsonArray(mesh);
         return new JsonObject
         {
             ["name"] = Named.ObjectLabel(p, first), ["finished"] = !m.Unfinished,

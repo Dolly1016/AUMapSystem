@@ -789,7 +789,7 @@
     "ObjectModelUnfinished": {
       "title": "仕上げていない 3D モデル",
       "message": "3D モデル「{name}」は、まだ仕上げていません",
-      "detail": "自動で描いた画像を使っています。aumap-cli models で一覧を出し、aumap-draw model で描いた画像を、操作 model.finish に渡すと仕上がります。"
+      "detail": "3D モデルをレンダリングした画像を使っています。aumap-cli models で一覧を出し、aumap-draw model で描いた画像を、操作 model.finish に渡すと仕上がります。"
     },
     "ObjectLayerUnknown": {
       "title": "知らない描く位置",

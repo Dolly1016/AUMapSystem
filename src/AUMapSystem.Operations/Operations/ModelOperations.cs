@@ -7,7 +7,7 @@ using AUMapSystem.Imaging;
 
 namespace AUMapSystem.Operations;
 
-/// <summary>3D モデルのファイル（glTF・GLB・OBJ）を、オブジェクトとして置く。使っている画像なども一緒に、map/models/ に写す。向きと大きさを決めている間は、ふつうの描き方で描いた画像を使う。model.finish で仕上げる</summary>
+/// <summary>3D モデルのファイル（glTF・GLB・OBJ）を、オブジェクトとして置く。使っている画像なども一緒に、map/models/ に写す。向きと大きさを決めている間は、3D モデルをその向きでレンダリングした画像を使う。model.finish で仕上げる</summary>
 [Operation("model.place", "model.place.label")]
 public sealed record PlaceModel : ObjectOperation
 {
@@ -19,20 +19,25 @@ public sealed record PlaceModel : ObjectOperation
     public double? Turn { get; init; }
     /// <inheritdoc cref="ObjectModel.Down"/>
     public double? Down { get; init; }
-    /// <summary>モデルの高さ（単位）。書かなければ 1</summary>
+    /// <inheritdoc cref="ObjectModel.Forward"/>
+    public double? Forward { get; init; }
+    /// <inheritdoc cref="ObjectModel.Left"/>
+    public double? Left { get; init; }
+    /// <summary>モデルの高さ（単位）。書かなければ、1 単位。横に長い物は、幅が 2 単位に収まる高さ</summary>
     public double? Height { get; init; }
 
     public override string Apply(MapDraft draft)
     {
         var host = draft.Host(Building);
-        var model = new ObjectModel { File = Models.Import(draft, File), Turn = Turn ?? 25, Down = Down, Height = Height ?? 1 };
-        var o = new PlacedObject { Id = Uids.New(Uids.Object, host.Objects.Select(x => x.Id)), Name = Texts.Clean(Name), At = Texts.Round(At), Model = Models.Draw(draft, model) };
+        var file = Models.Import(draft, File);
+        var model = new ObjectModel { File = file, Turn = Turn ?? 25, Down = Down, Forward = Forward, Left = Left, Height = Height ?? Models.UsualHeight(draft, file) };
+        var o = new PlacedObject { Id = Uids.New(Uids.Object, host.Objects.Select(x => x.Id)), Name = Texts.Clean(Name), At = Texts.Round(At), Model = Models.Render(draft, model) };
         draft.SetObjects(host, [.. host.Objects, o]);
         return o.Id;
     }
 }
 
-/// <summary>置いた 3D モデルの、向きと大きさを変える。画像は、仕上げる前の物に描き直す</summary>
+/// <summary>置いた 3D モデルの、向きと大きさを変える。画像は、3D モデルをその向きでレンダリングした物になる</summary>
 [Operation("model.pose", "model.pose.label")]
 public sealed record PoseModel : ObjectOperation
 {
@@ -41,6 +46,10 @@ public sealed record PoseModel : ObjectOperation
     public double? Turn { get; init; }
     /// <inheritdoc cref="ObjectModel.Down"/>
     public double? Down { get; init; }
+    /// <inheritdoc cref="ObjectModel.Forward"/>
+    public double? Forward { get; init; }
+    /// <inheritdoc cref="ObjectModel.Left"/>
+    public double? Left { get; init; }
     /// <inheritdoc cref="ObjectModel.Height"/>
     public double? Height { get; init; }
 
@@ -49,7 +58,7 @@ public sealed record PoseModel : ObjectOperation
         var host = draft.Host(Building);
         var o = draft.Object(host, Object);
         var before = Models.Of(draft, o);
-        var next = Models.Draw(draft, before with { Turn = Turn ?? before.Turn, Down = Down ?? before.Down, Height = Height ?? before.Height });
+        var next = Models.Render(draft, before with { Turn = Turn ?? before.Turn, Down = Down ?? before.Down, Forward = Forward ?? before.Forward, Left = Left ?? before.Left, Height = Height ?? before.Height });
         if (next == before) return null;
         draft.SetObjects(host, host.Objects.Select(x => x == o ? x with { Model = next } : x).ToList());
         Models.Forget(draft, before.Picture);
@@ -166,20 +175,35 @@ static class Models
         throw new InvalidOperationException();
     }
 
-    /// <summary>向きと大きさを決めた画像を描く。同じ姿の画像は、同じファイルになる</summary>
-    public static ObjectModel Draw(MapDraft draft, ObjectModel model)
+    /// <summary>モデルと同じディレクトリのファイルを読む</summary>
+    static Func<string, byte[]?> Beside(MapDraft draft, string file) => inner => draft.Files.Read(file[..(file.LastIndexOf('/') + 1)] + inner);
+    static string Key(MapDraft draft, string file) => $"{draft.Files.FullPath(file)}|{draft.Files.Stamp(file)}";
+
+    /// <summary>置いたときの高さ（単位）</summary>
+    public static double UsualHeight(MapDraft draft, string file)
     {
-        model = model with { Turn = Math.Round((model.Turn % 360 + 360) % 360, 1), Down = model.Down is { } d && d != ObjectModel.UsualDown ? Math.Round(d, 3) : null, Height = Math.Round(model.Height, 3) };
+        const double Usual = 1, Widest = 2;
+        try { return Math.Clamp(PosedModel.Proportion(Path.GetFileName(file), Beside(draft, file), Key(draft, file)) * Widest, ObjectModel.MinHeight, Usual); }
+        catch (DrawException e) { throw new OperationException("op.error.model", new { message = e.Message }); }
+    }
+
+    static double Degrees(double angle) => Math.Round((angle % 360 + 360) % 360, 1);
+    /// <summary>傾きは、-180 より大きく 180 まで。傾いていなければ null</summary>
+    static double? Lean(double? angle) => Degrees(angle ?? 0) switch { 0 or 360 => null, > 180 and var a => Math.Round(a - 360, 1), var a => a };
+
+    /// <summary>決めた向きと大きさで、3D モデルをレンダリングする。同じ姿の画像は、同じファイルになる</summary>
+    public static ObjectModel Render(MapDraft draft, ObjectModel model)
+    {
+        model = model with { Turn = Degrees(model.Turn), Forward = Lean(model.Forward), Left = Lean(model.Left), Down = model.Down is { } d && d != ObjectModel.UsualDown ? Math.Round(d, 3) : null, Height = Math.Round(model.Height, 3) };
         if (model.Height is < ObjectModel.MinHeight or > ObjectModel.MaxHeight) throw new OperationException("op.error.badValue", new { path = "height" });
         if (model.Down is < 0 or > 1.5) throw new OperationException("op.error.badValue", new { path = "down" });
         double down = model.Down ?? ObjectModel.UsualDown;
-        var folder = model.File[..(model.File.LastIndexOf('/') + 1)];
-        var pose = $"{model.File}|{model.Turn:R}|{down:R}|{model.Height:R}";
+        var pose = $"{model.File}|{model.Turn:R}|{down:R}|{model.Forward:R}|{model.Left:R}|{model.Height:R}";
         var picture = $"{Pictures}{model.Name}_{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pose)))[..10]}.png";
         if (model.Picture == picture) return model;
         try
         {
-            var (image, x, y) = PosedModel.Draw(model.File[folder.Length..], inner => draft.Files.Read(folder + inner), $"{draft.Files.FullPath(model.File)}|{draft.Files.Stamp(model.File)}", model.Turn, down, model.Height * ObjectModel.Ppu);
+            var (image, x, y) = PosedModel.Render(Path.GetFileName(model.File), Beside(draft, model.File), Key(draft, model.File), new(model.Turn, down, model.Rotate, model.Height * ObjectModel.Ppu));
             draft.SetImage(picture, new FileBytes(Png.Encode(image)));
             return model with { Picture = picture, Pivot = new Offset(x, y) };
         }

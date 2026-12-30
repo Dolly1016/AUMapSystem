@@ -219,7 +219,7 @@ sequenceDiagram
     Editor->>Cli: model.place（ファイルを map/models/ に写す）
     loop 向きと大きさを決める
         User->>Editor: つまみをドラッグ
-        Editor->>Cli: model.pose（仕上げる前の画像を描き直す）
+        Editor->>Cli: model.pose（3D モデルを、その向きでレンダリングする）
     end
     Agent->>Cli: models（仕上げる前の物と、描くための指定）
     Agent->>Draw: model（色や材質を足して描く）
