@@ -12,6 +12,7 @@
     <ProjectReference Include="../AUMapSystem.Pictures/AUMapSystem.Pictures.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Guide.md" LogicalName="Guide" />
     <EmbeddedResource Include="Samples/*.json" LogicalName="Samples/%(Filename)" />
     <EmbeddedResource Include="Samples/Objects/*.json" LogicalName="Objects/%(Filename)" />
   </ItemGroup>

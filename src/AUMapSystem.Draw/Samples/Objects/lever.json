@@ -1,0 +1,14 @@
+{
+  "size": [52, 64],
+  "use": true,
+  "seed": 5,
+  "forms": [
+    {"form": "panel", "color": "#78868e", "box": [5, 14, 42, 45], "corner": 4,
+      "marks": [
+        {"mark": "stripes", "area": [0.1, 0.72, 0.8, 0.18], "on": "front"}
+      ]},
+    {"form": "panel", "color": "#2f343c", "box": [19, 20, 14, 24], "corner": 4, "material": "plain"},
+    {"form": "tube", "color": "#a9b2b5", "points": [[26, 34], [33, 12]], "width": 5},
+    {"form": "oval", "color": "#c23a34", "center": [34, 9], "radius": [6.5, 6]}
+  ]
+}

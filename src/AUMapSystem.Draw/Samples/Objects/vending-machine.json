@@ -1,0 +1,31 @@
+{
+  "size": [84, 130],
+  "use": true,
+  "seed": 3,
+  "forms": [
+    {"form": "panel", "color": "#2f6f8f", "box": [5, 5, 74, 120], "corner": 5,
+      "marks": [
+        {"mark": "label", "area": [0.08, 0.03, 0.84, 0.09], "color": "#e0a83c", "on": "front"},
+        {"mark": "buttons", "area": [0.75, 0.2, 0.17, 0.24], "columns": 2, "rows": 4, "on": "front"},
+        {"mark": "vents", "area": [0.1, 0.91, 0.6, 0.05], "count": 1, "on": "front"},
+        {"mark": "screen", "area": [0.75, 0.49, 0.17, 0.07], "color": "#1f2a30", "show": "text", "on": "front"}
+      ]},
+    {"form": "panel", "color": "#1f2c38", "box": [11, 22, 46, 72], "corner": 3, "material": "plain", "shades": []},
+    {"form": "can", "color": "#c9473c", "top": [18, 29], "bottom": [18, 43], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#c9473c", "top": [29, 29], "bottom": [29, 43], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#d8b04a", "top": [40, 29], "bottom": [40, 43], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#4f9a76", "top": [50, 29], "bottom": [50, 43], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#7a5fae", "top": [18, 52], "bottom": [18, 66], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#d8d3c2", "top": [29, 52], "bottom": [29, 66], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#d8d3c2", "top": [40, 52], "bottom": [40, 66], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#c9473c", "top": [50, 52], "bottom": [50, 66], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#4f9a76", "top": [18, 75], "bottom": [18, 89], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#d8b04a", "top": [29, 75], "bottom": [29, 89], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#7a5fae", "top": [40, 75], "bottom": [40, 89], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "can", "color": "#7a5fae", "top": [50, 75], "bottom": [50, 89], "widths": [[0, 4.6], [1, 4.6]], "line": 1.4},
+    {"form": "panel", "color": "#7f8f98", "box": [12, 45, 44, 3.5], "corner": 0.5, "line": 1.2, "material": "plain", "shades": []},
+    {"form": "panel", "color": "#7f8f98", "box": [12, 68, 44, 3.5], "corner": 0.5, "line": 1.2, "material": "plain", "shades": []},
+    {"form": "panel", "color": "#7f8f98", "box": [12, 90, 44, 3.5], "corner": 0.5, "line": 1.2, "material": "plain", "shades": []},
+    {"form": "panel", "color": "#1d1d26", "box": [14, 100, 42, 13], "corner": 2, "shades": [], "material": "plain"}
+  ]
+}

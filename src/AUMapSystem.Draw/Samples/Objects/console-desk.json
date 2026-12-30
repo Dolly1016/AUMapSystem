@@ -1,0 +1,24 @@
+{
+  "size": [120, 84],
+  "use": true,
+  "seed": 8,
+  "forms": [
+    {"form": "free", "color": "#4f5d6a", "outline": [[8, 44, 2], [112, 44, 2], [106, 79, 4], [14, 79, 4]], "material": "metal", "asymmetry": 0,
+      "marks": [
+        {"mark": "vents", "area": [20, 53, 24, 16], "count": 3},
+        {"mark": "line", "points": [[52, 48], [53, 78]], "width": 1.8},
+        {"mark": "stripes", "area": [60, 70, 42, 5]},
+        {"mark": "label", "area": [62, 52, 14, 11], "symbol": "wave"}
+      ]},
+    {"form": "plane", "color": "#7f909a", "corners": [[17, 17], [103, 17], [115, 46], [5, 46]], "corner": 4,
+      "marks": [
+        {"mark": "screen", "area": [0.05, 0.15, 0.36, 0.62], "color": "#3aa0b8", "show": "wave", "on": "front"},
+        {"mark": "buttons", "area": [0.47, 0.15, 0.24, 0.66], "columns": 4, "rows": 3, "colors": ["red", "#c9c6b4", "#c9c6b4", "amber", "#c9c6b4"], "on": "front"},
+        {"mark": "buttons", "area": [0.77, 0.16, 0.17, 0.62], "columns": 1, "rows": 2, "round": true, "colors": ["green", "red"], "on": "front"}
+      ]},
+    {"form": "panel", "color": "#5b6975", "box": [36, 3, 48, 20], "corner": 3,
+      "marks": [
+        {"mark": "screen", "area": [0.08, 0.16, 0.84, 0.62], "color": "#28506e", "show": "text", "on": "front"}
+      ]}
+  ]
+}

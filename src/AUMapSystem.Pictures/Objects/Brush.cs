@@ -24,6 +24,31 @@ sealed class Brush(SKCanvas canvas, int seed, Side light, Side shine, float amou
         canvas.DrawPath(path, paint);
     }
 
+    /// <summary>部品の縁の線。太さは変わらない</summary>
+    public void Outline(SKPath path, float width, SKColor color)
+    {
+        using var paint = new SKPaint { Color = color, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeJoin = SKStrokeJoin.Round, StrokeCap = SKStrokeCap.Round };
+        canvas.DrawPath(path, paint);
+    }
+
+    /// <summary>角のある小さな点</summary>
+    public void Blot(SKPoint at, float size, SKColor color)
+    {
+        using var ink = new SKPath();
+        Nib(ink, [at, new(at.X + size * Any(-0.15f, 0.15f), at.Y + size * Any(-0.15f, 0.15f))], size);
+        Fill(ink, color);
+    }
+
+    /// <summary>縫い目</summary>
+    public void Stitch(SKPath along, float width, SKColor color)
+    {
+        using var ink = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var way in Way.Of(along))
+            for (float at = width; at < way.Length - width; at += width * Any(2.8f, 4))
+                Nib(ink, [way.At(at, width * Any(-0.4f, 0.4f)), way.At(at + width * Any(1.1f, 1.9f), width * Any(-0.4f, 0.4f))], width);
+        Fill(ink, color);
+    }
+
     /// <summary>光の筆跡。細いペンを左右に振りながら進め、途中で離す。大きな塊・点・短い線が、不ぞろいに並ぶ</summary>
     public void Scribble(SKPath along, float width, SKColor color)
     {

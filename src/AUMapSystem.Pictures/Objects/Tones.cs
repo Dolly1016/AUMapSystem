@@ -48,7 +48,7 @@ static class Tones
         return SKColor.FromHsv(h * 360, s * 100, v * rule.Value * 100, c.Alpha);
     }
 
-    static SKColor Lerp(SKColor a, SKColor b, float t)
+    public static SKColor Lerp(SKColor a, SKColor b, float t)
     {
         byte Of(byte x, byte y) => (byte)MathF.Round(x + (y - x) * t);
         return new(Of(a.Red, b.Red), Of(a.Green, b.Green), Of(a.Blue, b.Blue), a.Alpha);

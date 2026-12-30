@@ -1,0 +1,15 @@
+{
+  "size": [86, 100],
+  "seed": 3,
+  "forms": [
+    {"form": "free", "color": "#b06a3a", "outline": [[24, 20], [42, 12], [62, 18], [74, 40], [76, 82], [60, 92], [26, 93], [10, 82], [12, 42]]},
+    {"form": "free", "color": "#c47a45", "outline": [[14, 34], [30, 18], [56, 17], [72, 32], [70, 50], [42, 55], [15, 51]], "material": "cloth", "detail": 0.2},
+    {"form": "panel", "color": "#9a5a30", "box": [24, 60, 38, 25], "corner": 6, "material": "plain", "asymmetry": 0.35,
+      "marks": [
+        {"mark": "stitch", "points": [[0.08, 0.12, 1], [0.92, 0.12, 1], [0.92, 0.88, 1], [0.08, 0.88, 1], [0.08, 0.12, 1]], "on": "front"}
+      ]},
+    {"form": "tube", "color": "#5a3a28", "points": [[42, 44], [43, 64]], "width": 6, "material": "plain", "asymmetry": 0.35},
+    {"form": "panel", "color": "#d3b04a", "box": [37, 56, 11, 9], "corner": 2, "material": "plain", "asymmetry": 0.35},
+    {"form": "tube", "color": "#5a3a28", "points": [[33, 15], [38, 5], [48, 5], [53, 15]], "width": 4.5, "material": "plain", "asymmetry": 0.35}
+  ]
+}

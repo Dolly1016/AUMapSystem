@@ -21,7 +21,7 @@ public sealed record RockForm : Form
     internal override string UsualMaterial => "rock";
     internal override bool Layered => true;
 
-    internal override IEnumerable<Face> Faces(Side light)
+    internal override IEnumerable<Face> Faces(Setting setting)
     {
         if (Lumps is < 1 or > 4 || Snow is < 0 or > 1 || Pebbles is < 0 or > 4) throw new DrawException("lumps は 1〜4、snow は 0〜1、pebbles は 0〜4 です");
         var box = BoxOf(Box);
@@ -37,7 +37,7 @@ public sealed record RockForm : Form
             float share = i == 0 ? (Lumps == 1 ? 1 : 0.8f) : Any(0.42f, 0.58f) - 0.05f * (i - 1), tall = i == 0 ? 1 : Any(0.46f, 0.64f) - 0.07f * (i - 1);
             bool left = i % 2 == 0 == leftFirst;
             float width = body.Width * share, x = left ? body.Left : body.Right - width, bottom = box.Bottom - (Lumps - 1 - i) * 0.03f * box.Height;
-            var lump = new Lump(SKRect.Create(x, i == 0 ? box.Top : bottom - box.Height * tall, width, i == 0 ? bottom - box.Top : box.Height * tall), light, Any);
+            var lump = new Lump(SKRect.Create(x, i == 0 ? box.Top : bottom - box.Height * tall, width, i == 0 ? bottom - box.Top : box.Height * tall), setting.Light, Any);
             yield return lump.Face(Base, Shades);
             if (Snow > 0 && lump.Box.Top < box.Top + box.Height * 0.3f) yield return Cap(lump, Any);
         }

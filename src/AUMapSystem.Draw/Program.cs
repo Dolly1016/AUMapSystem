@@ -17,6 +17,7 @@ const string Usage = """
                                     --save なら、同じ画像の指定を JSON に書く（細かく直すための始まり）
       aumap-draw picture <指定>.json --out <画像>.png [--preview <画像>.png]    JSON の指定から描く（- なら標準入力）
       aumap-draw object <指定>.json --out <画像>.png [--preview <画像>.png]     小物（岩・箱・椅子など）を、形と色の指定から描く（- なら標準入力）
+      aumap-draw guide              小物を描く手順（最初に読む）
       aumap-draw forms [<種類>]     小物の指定に書ける形・模様と、その項目の説明
       aumap-draw list               部品・記号・色の一覧
       aumap-draw samples --out <ディレクトリ>                                   見本の指定と画像を書く
@@ -40,6 +41,7 @@ static int Run(string[] args) => args.FirstOrDefault() switch
     "console" => Console(args[1..]),
     "picture" => Picture(args[1..]),
     "object" => Object(args[1..]),
+    "guide" => Guide(args[1..]),
     "forms" => Forms(args[1..]),
     "list" => List(args[1..]),
     "samples" => Samples(args[1..]),
@@ -80,7 +82,19 @@ static int Object(string[] args)
 {
     var line = new CommandLine(args, ["--out", "--preview"], []);
     line.AtMost(1);
-    CommandOutput.Print(Write(ObjectPainter.Draw(ObjectSpec.Read(CommandLine.ReadInput(line.Required(0, "小物の指定（JSON）")))), line));
+    var spec = ObjectSpec.Read(CommandLine.ReadInput(line.Required(0, "小物の指定（JSON）")));
+    var image = ObjectPainter.Draw(spec);
+    var result = Write(image, line);
+    result["notes"] = new JsonArray([.. ObjectReview.Of(spec, image).Select(n => (JsonNode?)n)]);
+    CommandOutput.Print(result);
+    return ExitCodes.Ok;
+}
+
+static int Guide(string[] args)
+{
+    new CommandLine(args, [], []).AtMost(0);
+    using var reader = new StreamReader(typeof(ObjectReference).Assembly.GetManifestResourceStream("Guide")!);
+    System.Console.Out.Write(reader.ReadToEnd());
     return ExitCodes.Ok;
 }
 

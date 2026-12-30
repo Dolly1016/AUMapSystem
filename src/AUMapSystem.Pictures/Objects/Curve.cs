@@ -57,10 +57,10 @@ static class Curve
     }
 
     /// <summary>細かい点に分けて、面の上の位置から画像の位置へ移す</summary>
-    static SKPath Mapped(SKPath path, Func<SKPoint, SKPoint> place)
+    public static SKPath Mapped(SKPath path, Func<SKPoint, SKPoint> place)
     {
         var all = new SKPath();
-        foreach (var (points, closed) in Lines(path, 48)) all.AddPoly([.. points.Select(place)], closed);
+        foreach (var (points, closed) in Lines(path, 240)) all.AddPoly([.. points.Select(place)], closed);
         return all;
     }
 

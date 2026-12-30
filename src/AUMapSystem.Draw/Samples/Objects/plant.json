@@ -1,0 +1,13 @@
+{
+  "size": [100, 124],
+  "light": [-0.5, -1],
+  "seed": 2,
+  "forms": [
+    {"form": "free", "color": "#3f7a50", "outline": [[49, 80], [30, 74], [12, 52], [6, 30, 1], [26, 42], [42, 60]], "material": "leaf"},
+    {"form": "free", "color": "#3f7a50", "outline": [[51, 80], [70, 76], [88, 58], [95, 38, 1], [74, 46], [58, 62]], "material": "leaf"},
+    {"form": "free", "color": "#4f9458", "outline": [[48, 82], [31, 60], [26, 34], [32, 10, 1], [45, 30], [53, 58]], "material": "leaf"},
+    {"form": "free", "color": "#4f9458", "outline": [[51, 82], [50, 56], [58, 32], [76, 14, 1], [74, 40], [63, 64]], "material": "leaf"},
+    {"form": "free", "color": "#62a862", "outline": [[49, 84], [38, 70], [20, 68], [8, 76, 1], [24, 86], [42, 88]], "material": "leaf"},
+    {"form": "can", "color": "#b8663c", "top": [50, 86], "bottom": [50, 116], "widths": [[0, 23], [0.24, 23], [0.25, 20], [1, 14]], "topColor": "#4a3226", "material": "leather", "asymmetry": 0}
+  ]
+}

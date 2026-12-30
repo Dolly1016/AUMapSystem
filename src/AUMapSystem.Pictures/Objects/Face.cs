@@ -9,6 +9,10 @@ sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade
     public Edge? Edge { get; init; }
     /// <summary>この面だけの材質（岩に積もった雪）</summary>
     public Surface? Finish { get; init; }
+    /// <summary>この面の姿勢。画像の画素で書いた模様も、面と一緒に動く</summary>
+    public Posture? Posture { get; init; }
+    /// <summary>画像の画素で書いた位置を、姿勢に合わせて動かす</summary>
+    public SKPoint Moved(SKPoint p) => Posture?.Of(p) ?? p;
     /// <summary>筒のように丸い面か</summary>
     public bool Round { get; init; }
     /// <summary>つやの通る線（面の上の割合）。無ければ、光の側の縁に沿う</summary>
@@ -17,15 +21,18 @@ sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade
     public List<double[]>? Worn { get; init; }
     /// <summary>外形線と同じ線で描く割れ目（画像の位置）</summary>
     public IReadOnlyList<SKPath> Cracks { get; init; } = [];
+    /// <summary>面の中の、外形線と同じ太さのままの線（側面の稜線）</summary>
+    public IReadOnlyList<SKPath> Edges { get; init; } = [];
     /// <summary>形に固有の凹凸（箱の縁の枠・筒の明暗の帯）</summary>
-    public Action<Brush>? Relief { get; init; }
+    public Action<Brush, Face>? Relief { get; init; }
 
     /// <summary>面の、縦の長さ（画素）</summary>
     public float Tall => SKPoint.Distance(At(new(0.5f, 0)), At(new(0.5f, 1)));
 
-    SKPoint At(SKPoint p)
+    /// <summary>面の上の割合を、画像の位置へ移す。面の傾きが決まっていない形は、囲む四角の中の割合</summary>
+    public SKPoint At(SKPoint p)
     {
-        if (Place != null) return Place(p);
+        if (Place != null) return Moved(Place(p));
         var box = Shape.TightBounds;
         return new(box.Left + p.X * box.Width, box.Top + p.Y * box.Height);
     }
@@ -69,6 +76,16 @@ sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade
         var line = new SKPath();
         line.AddPoly([In(0), In(0.35f), In(0.7f), In(1)], false);
         return line;
+    }
+
+    /// <summary>いちばん遠い 2 点を結ぶ線（葉の筋）と、幅の半分。光から遠い方を根元とする</summary>
+    public (SKPoint Root, SKPoint Tip, float Half) Spine(Side light)
+    {
+        var points = Rim().Select(r => r.At).ToArray();
+        var (a, b) = points.SelectMany(p => points.Select(q => (p, q))).MaxBy(x => SKPoint.Distance(x.p, x.q));
+        if (a.X * light.X + a.Y * light.Y > b.X * light.X + b.Y * light.Y) (a, b) = (b, a);
+        float l = Math.Max(SKPoint.Distance(a, b), 1e-3f);
+        return (a, b, points.Max(p => Math.Abs((p.X - a.X) * (b.Y - a.Y) - (p.Y - a.Y) * (b.X - a.X)) / l));
     }
 
     /// <summary>輪郭の点と、外への向き</summary>

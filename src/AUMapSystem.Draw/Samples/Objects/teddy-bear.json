@@ -1,0 +1,19 @@
+{
+  "size": [84, 100],
+  "seed": 6,
+  "forms": [
+    {"form": "oval", "color": "#a9764a", "center": [20, 18], "radius": [10, 10]},
+    {"form": "oval", "color": "#a9764a", "center": [62, 16], "radius": [10, 10]},
+    {"form": "free", "color": "#a9764a", "outline": [[24, 50], [58, 50], [70, 72], [62, 90], [22, 91], [13, 72]], "material": "cloth", "asymmetry": 0.4},
+    {"form": "free", "color": "#c99a68", "outline": [[8, 82], [16, 74], [27, 80], [28, 91], [12, 93]], "material": "cloth", "asymmetry": 0.2, "line": 2},
+    {"form": "free", "color": "#c99a68", "outline": [[54, 82], [64, 74], [76, 80], [75, 92], [58, 92]], "material": "cloth", "asymmetry": 0.2, "line": 2},
+    {"form": "free", "color": "#a9764a", "outline": [[42, 8], [62, 16], [69, 36], [58, 51], [40, 55], [21, 50], [12, 34], [22, 14]], "material": "leather", "asymmetry": 0.4},
+    {"form": "oval", "color": "#e0bf90", "center": [41, 41], "radius": [11, 9], "line": 1.6,
+      "marks": [
+        {"mark": "patch", "area": [[36, 34], [45, 34], [41, 40]], "color": "#2f221c"}
+      ]},
+    {"form": "oval", "color": "#241c1c", "center": [29, 28], "radius": [2.8, 3.4], "line": 0.5, "material": "plain", "shades": []},
+    {"form": "oval", "color": "#241c1c", "center": [53, 27], "radius": [2.8, 3.4], "line": 0.5, "material": "plain", "shades": []},
+    {"form": "free", "color": "#c23f4a", "outline": [[41, 57], [26, 50, 1], [27, 66, 1]], "mirror": 41, "material": "cloth", "asymmetry": 0.4, "line": 1.8}
+  ]
+}

@@ -3,10 +3,13 @@
   "forms": [
     { "form": "panel", "color": "#6f8f8a", "box": [6, 6, 52, 98], "corner": 5,
       "marks": [
-        { "mark": "frame", "on": "front", "inset": 0.09, "width": 2 },
-        { "mark": "line", "on": "front", "points": [[0.3, 0.2], [0.7, 0.2]], "width": 2.5 },
-        { "mark": "line", "on": "front", "points": [[0.3, 0.26], [0.7, 0.26]], "width": 2.5 },
-        { "mark": "line", "on": "front", "points": [[0.8, 0.5], [0.8, 0.6]], "width": 4 }
+        { "mark": "line", "on": "front", "points": [[0.5, 0.03], [0.5, 0.97]], "width": 2 },
+        { "mark": "vents", "on": "front", "area": [0.11, 0.09, 0.28, 0.13] },
+        { "mark": "vents", "on": "front", "area": [0.61, 0.09, 0.28, 0.13] },
+        { "mark": "label", "on": "front", "area": [0.62, 0.32, 0.26, 0.09] },
+        { "mark": "line", "on": "front", "points": [[0.41, 0.48], [0.41, 0.58]], "width": 3.5 },
+        { "mark": "line", "on": "front", "points": [[0.59, 0.48], [0.59, 0.58]], "width": 3.5 },
+        { "mark": "patch", "on": "front", "area": [[0.14, 0.66], [0.38, 0.63], [0.36, 0.8], [0.18, 0.82]], "color": "#8a6a4a" }
       ] }
   ]
 }

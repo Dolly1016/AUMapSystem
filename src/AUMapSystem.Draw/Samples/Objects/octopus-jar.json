@@ -1,0 +1,19 @@
+{
+  "size": [84, 114],
+  "seed": 2,
+  "forms": [
+    {"form": "can", "color": "#8fc7c0", "top": [42, 22], "bottom": [42, 98], "widths": [[0, 26], [0.1, 32], [1, 32]], "material": "glass",
+      "marks": [
+        {"mark": "patch", "area": [[0, 0.22], [0.5, 0.18], [1, 0.22], [1, 1, 0], [0, 1, 0]], "color": "#5fa39c", "on": "side"}
+      ]},
+    {"form": "free", "color": "#c9577a", "outline": [[42, 34], [56, 42], [58, 58], [52, 66], [62, 78], [70, 80], [64, 88], [52, 82], [50, 92], [42, 96], [40, 82], [30, 92], [18, 90], [24, 82], [32, 72], [28, 62], [26, 46]], "material": "leather", "asymmetry": 0.4, "line": 1.8,
+      "marks": [
+        {"mark": "specks", "points": [[34, 44], [50, 42], [30, 56]], "size": 2.6, "color": "#eba0b4"}
+      ]},
+    {"form": "oval", "color": "#f0ead8", "center": [36, 54], "radius": [4, 4.6], "line": 1.4, "material": "plain", "shades": []},
+    {"form": "oval", "color": "#f0ead8", "center": [49, 52], "radius": [4, 4.6], "line": 1.4, "material": "plain", "shades": []},
+    {"form": "oval", "color": "#241c1c", "center": [37, 55], "radius": [1.6, 2], "line": 0.4, "material": "plain", "shades": []},
+    {"form": "oval", "color": "#241c1c", "center": [50, 53], "radius": [1.6, 2], "line": 0.4, "material": "plain", "shades": []},
+    {"form": "panel", "color": "#8a5a3c", "box": [14, 9, 56, 14], "corner": 4, "material": "wood", "detail": 0.3}
+  ]
+}

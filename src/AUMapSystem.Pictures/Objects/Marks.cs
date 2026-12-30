@@ -10,9 +10,16 @@ namespace AUMapSystem.Draw;
 [JsonDerivedType(typeof(GleamMark), "gleam")]
 [JsonDerivedType(typeof(SpecksMark), "specks")]
 [JsonDerivedType(typeof(FrameMark), "frame")]
+[JsonDerivedType(typeof(ScreenMark), "screen")]
+[JsonDerivedType(typeof(ButtonsMark), "buttons")]
+[JsonDerivedType(typeof(VentsMark), "vents")]
+[JsonDerivedType(typeof(BoltsMark), "bolts")]
+[JsonDerivedType(typeof(LabelMark), "label")]
+[JsonDerivedType(typeof(StripesMark), "stripes")]
+[JsonDerivedType(typeof(StitchMark), "stitch")]
 public abstract record Mark
 {
-    /// <summary>描く面: 箱は top・left・right、筒は side・top。省略すると、形全体</summary>
+    /// <summary>描く面: 箱は top・left・right、筒は side・top、ほかは front（厚みのある形の側面は side）。省略すると、形全体</summary>
     public string? On { get; init; }
     /// <summary>色。省略すると、面の色から決まる</summary>
     public string? Color { get; init; }
@@ -21,7 +28,7 @@ public abstract record Mark
 
     private protected SKColor ColorOr(SKColor usual) => Color == null ? usual : Palette.Get(Color);
     /// <summary>on を書いたときだけ、面の上の位置として読む</summary>
-    private protected SKPath PathOf(List<double[]> points, bool closed, Face face) => Curve.Of(points, closed, On == null ? null : face.Place);
+    private protected SKPath PathOf(List<double[]> points, bool closed, Face face) => Curve.Of(points, closed, On == null ? face.Moved : face.At);
 
     private protected static void Fill(SKCanvas canvas, SKPath path, SKColor color)
     {
@@ -104,7 +111,7 @@ public sealed record SpecksMark : Mark
     {
         if (Points.Any(p => p.Length != 2)) throw new DrawException("points は [x, y] の並びです");
         var at = Points.Select(p => new SKPoint((float)p[0], (float)p[1]));
-        brush.Specks(On != null && face.Place != null ? at.Select(face.Place) : at, (float)Size, ColorOr(Tones.Nick(face.Color)));
+        brush.Specks(at.Select(p => On != null ? face.At(p) : face.Moved(p)), (float)Size, ColorOr(Tones.Nick(face.Color)));
     }
 }
 
@@ -119,8 +126,7 @@ public sealed record FrameMark : Mark
     internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
         double a = Inset, b = 1 - Inset;
-        using var path = Curve.Of([[a, a, 0], [b, a, 0], [b, b, 0], [a, b, 0]], true, face.Place ?? throw new DrawException("frame は、on に面を書いてください"));
-        using var paint = new SKPaint { Color = ColorOr(Tones.Seam(face.Color)), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)Width, StrokeJoin = SKStrokeJoin.Round };
-        canvas.DrawPath(path, paint);
+        using var path = Curve.Of([[a, a, 0], [b, a, 0], [b, b, 0], [a, b, 0]], true, face.At);
+        brush.Outline(path, (float)Width, ColorOr(Tones.Seam(face.Color)));
     }
 }
