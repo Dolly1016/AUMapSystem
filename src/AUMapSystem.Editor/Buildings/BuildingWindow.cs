@@ -156,7 +156,13 @@ public sealed class BuildingWindow : EditWindow
         DockPanel.SetDock(add, Dock.Right);
         var vent = Icons.Tool(Icons.Vent, UiText.T("vent.add"), () => { canvas.AddVent(); canvas.Focus(); });
         DockPanel.SetDock(vent, Dock.Right);
-        objectPanel.Children.Add(new DockPanel { Children = { add, vent, new TextBlock { Text = UiText.T("object.list"), FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center } } });
+        var model = Icons.Tool(Icons.ModeObject, UiText.T("model.place"), async () =>
+        {
+            if (await ModelFiles.Pick(StorageProvider) is { } file) canvas.AddModel(file);
+            canvas.Focus();
+        });
+        DockPanel.SetDock(model, Dock.Right);
+        objectPanel.Children.Add(new DockPanel { Children = { add, model, vent, new TextBlock { Text = UiText.T("object.list"), FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center } } });
         objectPanel.Children.Add(objects);
         objects.Selected += key => { canvas.SelectObject(key); canvas.Focus(); };
         objects.IsSelected = key => canvas.SelectedObject is { } id && Names.Same(id, key);

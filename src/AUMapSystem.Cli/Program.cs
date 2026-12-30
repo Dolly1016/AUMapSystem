@@ -20,6 +20,8 @@ const string Usage = """
       aumap-cli history <マップ> [--limit <件数>] [--ops]
       aumap-cli revert <マップ> [<番号>] [--author <名前>]
       aumap-cli assets <マップ> [--section <節>] [--name <名前の一部>]
+      aumap-cli models <マップ> [--all]           置いた 3D モデルのうち、まだ仕上げていない物と、aumap-draw model に渡す指定の一覧
+                                                  （--all なら、仕上げた物も）
       aumap-cli packs                             手元にあるアセットパックの一覧（操作 pack.add で、マップに追加する）
       aumap-cli packs --import <パス>.zip         アセットパックを取り込む
       aumap-cli translations <マップ>             翻訳のキーごとの訳と、訳の無い言語
@@ -54,6 +56,7 @@ return CommandOutput.Run(args, () =>
             "history" => ChangeCommands.History(rest),
             "revert" => ChangeCommands.Revert(rest),
             "assets" => CatalogCommands.Assets(rest),
+            "models" => ModelsCommand.Run(rest),
             "packs" => CatalogCommands.Packs(rest),
             "translations" => TranslationsCommand.Run(rest),
             "export" => ExportCommand.Run(rest),

@@ -248,6 +248,15 @@ public sealed class MapDraft
     public void SetImage(string file, IFileDraft image)
     {
         images[ProjectFiles.Normalize(file)] = image;
+        deletedFiles.Remove(ProjectFiles.Normalize(file));
+        project = null;
+    }
+
+    /// <summary>画像のファイルを消す（続く操作からは、まだ読める）</summary>
+    public void RemoveImage(string file)
+    {
+        images.Remove(ProjectFiles.Normalize(file));
+        deletedFiles.Add(ProjectFiles.Normalize(file));
         project = null;
     }
 

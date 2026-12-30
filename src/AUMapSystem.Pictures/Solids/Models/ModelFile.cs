@@ -19,14 +19,24 @@ readonly record struct ModelTriangle(ModelCorner A, ModelCorner B, ModelCorner C
 /// <summary>3D モデルのファイルの中身。Y が上。同じ位置の点は、1 つにまとめてある</summary>
 sealed record ModelFile(Vector3[] Points, IReadOnlyList<ModelTriangle> Triangles)
 {
-    static readonly Dictionary<string, Func<string, ModelFile>> Readers = new(StringComparer.OrdinalIgnoreCase) { [".obj"] = ObjFile.Read, [".gltf"] = GltfFile.Read, [".glb"] = GltfFile.Read };
+    /// <summary>ファイルを読む。path は、モデルのファイルから見たパス。無ければ null</summary>
+    public delegate byte[]? FileReader(string path);
 
-    public static ModelFile Load(string path)
+    static readonly Dictionary<string, Func<string, FileReader, ModelFile>> Readers = new(StringComparer.OrdinalIgnoreCase) { [".obj"] = ObjFile.Read, [".gltf"] = GltfFile.Read, [".glb"] = GltfFile.Read };
+
+    /// <summary>読めるファイルの拡張子</summary>
+    public static IReadOnlyCollection<string> Extensions => Readers.Keys;
+
+    public static ModelFile Load(string path) =>
+        Load(Path.GetFileName(path), inner => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, inner) is var file && File.Exists(file) ? File.ReadAllBytes(file) : null);
+
+    /// <param name="path">モデルのファイル。色のファイルや画像は、このファイルのあるディレクトリから探す</param>
+    public static ModelFile Load(string path, FileReader files)
     {
         if (!Readers.TryGetValue(Path.GetExtension(path), out var read)) throw new DrawException($"3D モデルは {string.Join("・", Readers.Keys)} のどれかです: {path}");
         try
         {
-            var model = read(path);
+            var model = read(path, files);
             return model.Triangles.Count == 0 ? throw new DrawException($"3D モデルに面がありません: {path}") : model;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new DrawException($"3D モデルを読めません: {e.Message}"); }
@@ -56,6 +66,11 @@ sealed record ModelFile(Vector3[] Points, IReadOnlyList<ModelTriangle> Triangles
 
         public ModelFile Build() => new([.. points], triangles);
     }
+}
+
+static class ModelFileReading
+{
+    public static byte[] Need(this ModelFile.FileReader files, string path) => files(path) ?? throw new FileNotFoundException($"{path} がありません");
 }
 
 /// <summary>モデルの色の画像</summary>

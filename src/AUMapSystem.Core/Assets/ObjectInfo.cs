@@ -31,12 +31,12 @@ public sealed record ObjectInfo(PlacedObject Placed, AssetPack Pack, JsonObject 
     /// </summary>
     public static ObjectInfo? Of(MapProject project, PlacedObject o, DiagnosticLog? diags = null, string file = "", string? ptr = null, double[]? canvas = null)
     {
-        if ((o.Device == Devices.Vent ? Devices.Image(project.Map, o.Device) : project.AssetType("objects", o.Object)) is not { } def) return null;   // 参照の検査で知らせている
+        if ((o.Device == Devices.Vent ? Devices.Image(project.Map, o.Device) : o.Model?.Unfinished == true ? Unfinished(project, o) : project.AssetType("objects", o.Object)) is not { } def) return null;   // 参照の検査で知らせている
         var (pack, d) = def;
         var inner = d["image"]?.GetValue<string>();
         if (inner == null || pack.ImageSize(inner) == null)
         {
-            diags?.Add(DiagnosticCode.ObjectImageInvalid, file, ptr + "/object", new { asset = o.Object, image = inner ?? UiText.T("ObjectsBuilder.Build.1"), error = inner == null ? UiText.T("ObjectsBuilder.Build.2") : UiText.T("ObjectsBuilder.Build.3") });
+            diags?.Add(DiagnosticCode.ObjectImageInvalid, file, ptr + "/object", new { asset = Named.ObjectLabel(project, o), image = inner ?? UiText.T("ObjectsBuilder.Build.1"), error = inner == null ? UiText.T("ObjectsBuilder.Build.2") : UiText.T("ObjectsBuilder.Build.3") });
             return null;
         }
         var layer = o.Layer ?? d["layer"]?.GetValue<string>() ?? ObjectLayers.Just;
@@ -85,4 +85,13 @@ public sealed record ObjectInfo(PlacedObject Placed, AssetPack Pack, JsonObject 
         return inside ? info with { Bake = true } : info;
     }
 
+    /// <summary>仕上げていない 3D モデルの、画像と基準点。形やコンソールの既定値は、前に仕上げたアセットの物を使う</summary>
+    static (AssetPack Pack, JsonObject Def) Unfinished(MapProject project, PlacedObject o)
+    {
+        var def = (JsonObject?)project.AssetType("objects", o.Object)?.Def.DeepClone() ?? new JsonObject();
+        foreach (var key in new[] { "frontMask", "animation" }) def.Remove(key);   // 前の画像に合わせた物
+        (def["image"], def["ppu"]) = (o.Model!.Picture, ObjectModel.Ppu);
+        def["pivot"] = new JsonArray(o.Model.Pivot?.X ?? 0.5, o.Model.Pivot?.Y ?? 0);
+        return (AssetPack.OfProject(project.Files), def);
+    }
 }

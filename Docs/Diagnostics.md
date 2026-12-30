@@ -150,6 +150,8 @@
 | AUM2623 | `MonitorNoCamera` | エラー | 写すカメラがない | モニター「{id}」に写すカメラがありません |
 | AUM2624 | `MonitorTooManyCameras` | エラー | 4 画面のモニターに写せるカメラの数を超えている | 4 画面のモニター「{id}」に写せるカメラは {max} つまでです（{n}） |
 | AUM2625 | `CameraNoMonitor` | 警告 | カメラを見るモニターがない | カメラ「{id}」を見るモニターがありません |
+| AUM2626 | `ObjectModelMissing` | 警告 | 3D モデルのファイルが無い | オブジェクト「{name}」の 3D モデル {file} がありません |
+| AUM2627 | `ObjectModelUnfinished` | 情報 | 仕上げていない 3D モデル | 3D モデル「{name}」は、まだ仕上げていません |
 | AUM2701 | `VentStyleUnknown` | エラー | 知らないベントのタイプ | ベントのタイプ {value} は使えません（skeld か polus） |
 | AUM2702 | `VentLinkMissing` | エラー | つながる先のベントが無い | 「{building}」に、ベント {vent} がありません |
 | AUM2703 | `VentLinkDuplicate` | エラー | ベントのつながりの重複 | ベント「{from}」と「{to}」は、もうつながっているか、同じベントです |

@@ -198,6 +198,8 @@ public enum DiagnosticCode
     [Diagnostic(Severity.Error)] MonitorNoCamera = 2623,
     [Diagnostic(Severity.Error)] MonitorTooManyCameras = 2624,
     [Diagnostic(Severity.Warning)] CameraNoMonitor = 2625,
+    [Diagnostic(Severity.Warning)] ObjectModelMissing = 2626,
+    [Diagnostic(Severity.Info)] ObjectModelUnfinished = 2627,
 
     // ---- 27xx ベント
     [Diagnostic(Severity.Error)] VentStyleUnknown = 2701,

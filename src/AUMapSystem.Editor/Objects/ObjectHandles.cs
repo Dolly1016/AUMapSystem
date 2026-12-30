@@ -13,7 +13,7 @@ namespace AUMapSystem.Editor;
 public sealed record ObjectGrab(string LabelKey, Func<RoomPoint, KeyModifiers, JsonObject> Move, Action? Shown = null);
 
 /// <summary>
-/// 選んだオブジェクトのつまみ: カスタムの形（当たり判定・影）の頂点と中点、カメラが写す範囲。オブジェクト自体を動かす操作も作る。
+/// 選んだオブジェクトのつまみ: カスタムの形（当たり判定・影）の頂点と中点、カメラが写す範囲、3D モデルの向きと大きさ。オブジェクト自体を動かす操作も作る。
 /// 建物エディタと、主な画面のビュー（屋外）で共通。座標は、オブジェクトを置いた所の座標系（toScreen で画面にする）
 /// </summary>
 public sealed class ObjectHandles(Func<double, double, Point> toScreen)
@@ -21,6 +21,7 @@ public sealed class ObjectHandles(Func<double, double, Point> toScreen)
     public static readonly IBrush ColliderBrush = new SolidColorBrush(Color.FromRgb(90, 230, 120)), ShadowBrush = new SolidColorBrush(Color.FromRgb(190, 120, 255));
     static readonly IBrush ViewLine = new SolidColorBrush(Color.FromRgb(90, 200, 250)), ViewFill = new SolidColorBrush(Color.FromArgb(28, 90, 200, 250));
     static readonly string[] ShapeKinds = ["collider", "shadow"];
+    readonly ModelHandles models = new(toScreen);
     const double LineReach = 6;
     /// <summary>画像の無いオブジェクトの、画面の四角の大きさ</summary>
     const double EmptySize = 16;
@@ -123,7 +124,7 @@ public sealed class ObjectHandles(Func<double, double, Point> toScreen)
     {
         if (o == null) return null;
         var handles = Shape(o).ToList();
-        if (EditHandles.Nearest(handles.Select(h => h.Screen).ToList(), screen) is not (var i and >= 0)) return PressView(project, o, screen, at);
+        if (EditHandles.Nearest(handles.Select(h => h.Screen).ToList(), screen) is not (var i and >= 0)) return Model(project, o) is { } image && models.Press(o, image, screen) is { } grab ? grab : PressView(project, o, screen, at);
         var h = handles[i];
         var pts = Custom(o, h.Kind)!;
         int index = h.Mid ? h.Index + 1 : h.Index;
@@ -157,6 +158,7 @@ public sealed class ObjectHandles(Func<double, double, Point> toScreen)
     public void Draw(DrawingContext ctx, MapProject project, PlacedObject? o)
     {
         if (o == null) return;
+        if (Model(project, o) is { } image) models.Draw(ctx, o, image);
         if (View(project, o) is { } view)
             foreach (var half in view.Half)
             {
@@ -168,6 +170,9 @@ public sealed class ObjectHandles(Func<double, double, Point> toScreen)
             if (mid) EditHandles.Midpoint(ctx, p);
             else EditHandles.Vertex(ctx, p, SelectedPoint == (kind, i));
     }
+
+    /// <summary>置いた 3D モデルの、画像の四角（3D モデルでなければ null）</summary>
+    Rect? Model(MapProject project, PlacedObject o) => o.Model != null && ObjectInfo.Of(project, o) is { } info ? Rect(info) : null;
 
     // ---- カスタムの形
 

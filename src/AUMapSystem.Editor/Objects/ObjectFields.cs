@@ -17,13 +17,14 @@ public sealed class ObjectFields(PropertySheet sheet, MapProject project, Placed
         JsonObject Set(string key, JsonNode? value) => ObjectHandles.SetObject(o.Id, (key, value));
         var info = ObjectInfo.Of(project, o);
         sheet.EditableTitle(o.Name, Named.ObjectLabel(project, o with { Name = null }), T("object.title"), null, n => apply("object.rename.label", Set("name", n)));
-        if (o.Device != Devices.Vent) sheet.AssetField(T("object.asset"), o.Object, null, AssetPurpose.ObjectType, project, r => apply("object.asset.label", Set("object", r)), allowNone: false);
+        if (o.Device != Devices.Vent && (o.Object != null || o.Model?.Unfinished != true)) sheet.AssetField(T("object.asset"), o.Object, null, AssetPurpose.ObjectType, project, r => apply("object.asset.label", Set("object", r)), allowNone: false);
         if (o.Device != Devices.Vent)
         {
             int role = o.Console != null ? 1 : Array.FindIndex(Devices.Kinds, k => k.Id == o.Device) is var i and >= 0 ? i + 2 : 0;
             sheet.Choice(T("object.role"), [T("object.role.none"), T("object.console"), .. Devices.Kinds.Select(k => k.Name)], role, i => apply("object.role.label",
                 i == 1 ? Set("console", new JsonObject()) : i >= 2 ? Set("device", Devices.Kinds[i - 2].Id) : Set(o.Console != null ? "console" : "device", null)));
         }
+        ModelFields();
         sheet.Section(T("object.position"));
         sheet.NumberField("x", o.At.X, null, v => { if (v is { } x) apply("object.move.label", Set("at", Value(new RoomPoint(x, o.At.Y)))); });
         sheet.NumberField("y", o.At.Y, null, v => { if (v is { } y) apply("object.move.label", Set("at", Value(new RoomPoint(o.At.X, y)))); });
@@ -64,6 +65,19 @@ public sealed class ObjectFields(PropertySheet sheet, MapProject project, Placed
         if (DeviceInfo.Of(project, o) is { } device) DeviceFields(device);
         AmbientFields();
         sheet.Button(T("object.delete"), delete);
+    }
+
+    /// <summary>置いた 3D モデルの、向きと大きさ</summary>
+    void ModelFields()
+    {
+        if (o.Model is not { } m) return;
+        void Pose(string key, double? value) { if (value is { } v) apply("model.pose.label", Op("model.pose", ("object", o.Id), (key, v))); }
+        sheet.Section(T("model.title"));
+        sheet.Row(T("model.file"), Path.GetFileName(m.File));
+        sheet.Row(T("model.state"), T(m.Unfinished ? "model.state.unfinished" : "model.state.finished"));
+        sheet.NumberField(T("model.turn"), m.Turn, null, v => Pose("turn", v));
+        sheet.NumberField(T("model.down"), m.Down ?? ObjectModel.UsualDown, null, v => Pose("down", v));
+        sheet.NumberField(T("model.height"), m.Height, null, v => Pose("height", v));
     }
 
     /// <summary>ここから鳴る環境音</summary>

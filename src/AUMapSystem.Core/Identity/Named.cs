@@ -61,7 +61,7 @@ public static class Named
         ObjectHost.Find(p, r.Building) is { } host && host.Find(r.Object) is { } o ? $"{host.Name} {ObjectLabel(p, o)}" : r.Object;
 
     /// <summary>オブジェクトの、画面に出す名前: 表示名か、装置の種類・アセットの名前（アセットが無ければ参照のまま）</summary>
-    public static string ObjectLabel(MapProject p, PlacedObject o) => o.Name ?? (o.Device != null ? UiText.T("device." + o.Device) : AssetCatalog.Label(p, o.Object));
+    public static string ObjectLabel(MapProject p, PlacedObject o) => o.Name ?? (o.Device != null ? UiText.T("device." + o.Device) : o.Object == null && o.Model != null ? o.Model.Name : AssetCatalog.Label(p, o.Object));
 
     /// <summary>移動装置の、画面に出す名前: 表示名か、種類の名前</summary>
     public static string TransportLabel(TransportSpec t) => t.Name ?? TransportKinds.Of(t.Kind)?.Name ?? t.Id;

@@ -36,6 +36,8 @@ public sealed class ProjectFiles
     public const string ArtworkDir = "map/artwork";
     /// <summary>背景の散布の範囲の画像のディレクトリ</summary>
     public const string PaintDir = "map/paint";
+    /// <summary>オブジェクトとして置いた 3D モデルのディレクトリ。pictures/ に、仕上げる前の画像を置く</summary>
+    public const string ModelDir = "map/models";
     /// <summary>アセットのディレクトリと、その目録</summary>
     public const string AssetDir = "assets", AssetManifest = "assets/pack.json";
 
@@ -126,7 +128,7 @@ public sealed class ProjectFiles
     public string Revision(string main)
     {
         using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var f in BuildingFiles().Prepend(main).Concat(FilesIn(MaskDir)).Concat(FilesIn(PaintDir)).Concat(AssetFiles()))
+        foreach (var f in BuildingFiles().Prepend(main).Concat(FilesIn(MaskDir)).Concat(FilesIn(PaintDir)).Concat(FilesIn(ModelDir)).Concat(AssetFiles()))
         {
             h.AppendData(Encoding.UTF8.GetBytes(f + "\n"));
             h.AppendData(SHA256.HashData(Read(f) ?? []));

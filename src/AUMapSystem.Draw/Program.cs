@@ -7,6 +7,12 @@ using AUMapSystem.Imaging;
 
 const string Usage = """
     aumap-draw: コンソールや小物の画像を、簡単な指定から、Among Us に合わせた線と面で描く
+      aumap-draw guide              小物を描く手順（最初に読む。3D モデルから描くのが基本）
+      aumap-draw model <指定>.json --out <画像>.png [--turns 4] [--preview <画像>.png]    小物（家具・機械・植物・像など）を、3D モデルのファイル（glTF・GLB・OBJ）や、
+                                    組んだ立体（箱・回転体など）から描く（- なら標準入力）。--turns なら、回した向きの画像も並べて描く
+      aumap-draw solids [<種類>]    model の指定に書ける物と、その項目の説明（3D モデルは mesh）
+      aumap-draw object <指定>.json --out <画像>.png [--preview <画像>.png]     岩・雪・布・正面から見た平らな物を、平らな形の指定から描く（- なら標準入力）
+      aumap-draw forms [<種類>]     object の指定に書ける形・模様と、その項目の説明
       aumap-draw console --size <横>x<縦> [--color <色>] [--parts <部品>,…] [--view front|left|right] [--shape box|rounded|oval]
                          [--hand 0〜1] [--slip 0〜1] [--detail 0〜1] [--seed <数>]
                          [--contrast 1.12] [--saturation 1] [--brightness 0.98] [--warmth -1〜1] [--mottle 0〜1] --out <画像>.png [--save <指定>.json] [--preview <画像>.png]
@@ -16,11 +22,6 @@ const string Usage = """
                                     --contrast から --mottle は色合い（明暗の差・鮮やかさ・明るさ・暖かさ・色むら）。
                                     --save なら、同じ画像の指定を JSON に書く（細かく直すための始まり）
       aumap-draw picture <指定>.json --out <画像>.png [--preview <画像>.png]    JSON の指定から描く（- なら標準入力）
-      aumap-draw object <指定>.json --out <画像>.png [--preview <画像>.png]     小物（岩・箱・椅子など）を、形と色の指定から描く（- なら標準入力）
-      aumap-draw model <指定>.json --out <画像>.png [--turns 4] [--preview <画像>.png]    立体（箱・回転体・3D モデルのファイルなど）を組んで描く。--turns なら、回した向きの画像も並べて描く
-      aumap-draw solids [<種類>]    立体の指定に書ける物と、その項目の説明
-      aumap-draw guide              小物を描く手順（最初に読む）
-      aumap-draw forms [<種類>]     小物の指定に書ける形・模様と、その項目の説明
       aumap-draw list               部品・記号・色の一覧
       aumap-draw samples --out <ディレクトリ>                                   見本の指定と画像を書く
     マップの作り方の説明は aumap-cli guide。

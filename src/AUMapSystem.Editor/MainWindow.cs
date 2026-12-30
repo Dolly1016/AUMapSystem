@@ -91,6 +91,7 @@ public sealed class MainWindow : Window
         tree.AddBuildingRequested += () => _ = AddBuilding();
         tree.AddBackgroundRequested += () => _ = AddBackground();
         tree.AddObjectRequested += () => _ = AddObject();
+        tree.AddModelRequested += () => _ = AddModel();
         tree.AddVentRequested += () => _ = AddVent();
         tree.AddTransportRequested += kind => _ = AddTransport(kind);
         canvas.TransportMoved += (id, op) => _ = session?.Apply(UiText.T("transport.edit.label", new { name = TransportName(id) }), op);
@@ -256,6 +257,14 @@ public sealed class MainWindow : Window
         if (session is not { } s) return;
         if (asset == null) (_, asset) = await AssetPickerWindow.Pick(this, s.Project, AssetPurpose.ObjectType, null, false);
         if (asset != null && session == s) await Place(s, "object.add.label", ("op", "object.add"), ("object", asset));
+    }
+
+    /// <summary>屋外に、3D モデルのファイルを選んで置く（ビューの中央）</summary>
+    internal async Task AddModel(string? file = null)
+    {
+        if (session is not { } s) return;
+        file ??= await ModelFiles.Pick(StorageProvider);
+        if (file != null && session == s) await Place(s, "model.place.label", ("op", "model.place"), ("file", file));
     }
 
     /// <summary>屋外に、ベントを追加する（ビューの中央）</summary>

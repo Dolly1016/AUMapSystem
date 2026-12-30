@@ -110,6 +110,8 @@ public sealed record PlacedObject
     public string? Name { get; init; }
     /// <summary>オブジェクトのアセット（"パック/UID"。節は objects）</summary>
     public string? Object { get; init; }
+    /// <summary>置いた 3D モデルと、その向き・大きさ</summary>
+    public ObjectModel? Model { get; init; }
     /// <summary>ゲームの装置（Devices）。ベントは画像もゲームの物なので、object を書かない。ほかの装置は object の画像を使う</summary>
     public string? Device { get; init; }
     /// <summary>調べる装置の設定。書かない項目は、アセットの値、種類の既定値の順で決まる</summary>
@@ -137,6 +139,40 @@ public sealed record PlacedObject
     /// <summary>コンソールの設定。書けば、タスクなどのコンソールになる</summary>
     public ConsoleSpec? Console { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
+}
+
+/// <summary>
+/// オブジェクトとして置いた 3D モデルの、向きと大きさ。picture があれば、まだ仕上げていない（この画像を、アセットの画像の代わりに使う）。
+/// 仕上げた画像は、オブジェクトのアセットになる（model.finish）。向きや大きさを変えると、また仕上げる前に戻る
+/// </summary>
+public sealed record ObjectModel
+{
+    /// <summary>高さの範囲（単位）</summary>
+    public const double MinHeight = 0.05, MaxHeight = 10;
+    /// <summary>見下ろす量の、いつもの値</summary>
+    public const double UsualDown = 0.5;
+    /// <summary>画像の、1 単位の画素数</summary>
+    public const double Ppu = 100;
+
+    /// <summary>3D モデルのファイル（glTF・GLB・OBJ。プロジェクトの中のパス）</summary>
+    public string File { get; init; } = "";
+    /// <summary>向き（度）。0 なら正面、正の数なら、物の右の面が見えてくる</summary>
+    public double Turn { get; init; }
+    /// <summary>見下ろす量（0: 真横、1: 床の奥行きが横と同じ長さに見える）。書かなければ 0.5</summary>
+    public double? Down { get; init; }
+    /// <summary>モデルの高さ（単位）</summary>
+    public double Height { get; init; } = 1;
+    /// <summary>仕上げる前の画像（プロジェクトの中のパス。向きと大きさを変えるたびに描き直す）。仕上げると無くなる</summary>
+    public string? Picture { get; init; }
+    /// <summary>仕上げる前の画像の、床の上の中心の位置（左下からの割合）</summary>
+    public Offset? Pivot { get; init; }
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
+
+    /// <summary>モデルの名前（写した先のディレクトリの名前）</summary>
+    [JsonIgnore] public string Name => File.Split('/') is [.., var folder, _] ? folder : File;
+
+    /// <summary>まだ仕上げていないか</summary>
+    [JsonIgnore] public bool Unfinished => Picture != null;
 }
 
 /// <summary>

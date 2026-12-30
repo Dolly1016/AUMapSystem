@@ -549,17 +549,17 @@ public sealed partial class BuildingCanvas : WorldCanvas
     }
 
     /// <summary>画面の中央に、アセット asset のオブジェクトを追加して選ぶ</summary>
-    public void AddObject(string asset)
-    {
-        if (edit.Apply(UiText.T("object.add.label"), Op("object.add", ("object", asset), ("at", Value(PointSnap.OnGrid(Center.X, Center.Y, false))))) is not { } added) return;
-        SelectObject(added[0]);
-        Message?.Invoke(UiText.T("object.added", new { name = ObjectLabel(FindObject(added[0])!) }));
-    }
+    public void AddObject(string asset) => AddInCenter("object.add.label", "object.add", ("object", asset));
+
+    /// <summary>画面の中央に、3D モデルのファイルを置いて選ぶ</summary>
+    public void AddModel(string file) => AddInCenter("model.place.label", "model.place", ("file", file));
 
     /// <summary>画面の中央に、ベントを追加して選ぶ（タイプは、マップで決めた物）</summary>
-    public void AddVent()
+    public void AddVent() => AddInCenter("vent.add.label", "vent.add");
+
+    void AddInCenter(string label, string op, params (string, JsonNode?)[] what)
     {
-        if (edit.Apply(UiText.T("vent.add.label"), Op("vent.add", ("at", Value(PointSnap.OnGrid(Center.X, Center.Y, false))))) is not { } added) return;
+        if (edit.Apply(UiText.T(label), Op(op, [.. what, ("at", Value(PointSnap.OnGrid(Center.X, Center.Y, false)))])) is not { } added) return;
         SelectObject(added[0]);
         Message?.Invoke(UiText.T("object.added", new { name = ObjectLabel(FindObject(added[0])!) }));
     }

@@ -739,6 +739,7 @@ classDiagram
         string id
         string name
         string object
+        ObjectModel model
         string device
         DeviceSpec deviceSettings
         bool flipX
@@ -752,6 +753,14 @@ classDiagram
         ObjectAnimation animation
         bool decontaminating
         point parallax
+    }
+    class ObjectModel {
+        string file
+        number turn
+        number down
+        number height
+        string picture
+        point pivot
     }
     class ObjectAnimation {
         string[] frames
@@ -831,6 +840,7 @@ classDiagram
     Pillar *-- VertexSpan : along
     PlacedObject *-- ObjectShapeSpec : collider
     PlacedObject *-- ObjectShapeSpec : shadow
+    PlacedObject *-- ObjectModel : model
     PlacedObject *-- ConsoleSpec : console
     PlacedObject *-- ObjectAnimation : animation
     ObjectAnimation *-- "*" AnimationWave : x, y, lift, angle, scale, alpha

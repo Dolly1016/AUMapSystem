@@ -256,6 +256,9 @@ public sealed record AssetPack
         };
     }
 
+    /// <summary>マップの中の画像（置いた 3D モデルの、仕上げる前の画像）を、パックの画像と同じように読むための物。アセットは持たない</summary>
+    public static AssetPack OfProject(ProjectFiles files) => new() { Id = "model", Key = files.Root, Reader = files.Read, Stamp = files.Stamp };
+
     /// <summary>
     /// アセットを探す。key が UID ならその UID（節も合う物）。名前なら、その節で名前の合う最初の物
     /// （名前で探すのは、パックの中の定義どうしの参照と、古い形の変換だけ。マップからは UID で指す）

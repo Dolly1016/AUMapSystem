@@ -130,7 +130,7 @@ static class ShowCommand
 
     static JsonObject PlacedObject(MapProject p, PlacedObject x) => new()
     {
-        ["id"] = x.Id, ["name"] = x.Name, ["asset"] = x.Object == null ? null : AssetCatalog.Label(p, x.Object), ["device"] = x.Device,
+        ["id"] = x.Id, ["name"] = x.Name, ["asset"] = x.Object == null ? null : AssetCatalog.Label(p, x.Object), ["model"] = x.Model == null ? null : ModelJson.ToNode(x.Model), ["device"] = x.Device,
         ["deviceSettings"] = x.DeviceSettings == null ? null : ModelJson.ToNode(x.DeviceSettings), ["at"] = Point(x.At.X, x.At.Y), ["console"] = x.Console != null,
     };
 

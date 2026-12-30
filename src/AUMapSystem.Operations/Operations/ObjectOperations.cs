@@ -94,6 +94,7 @@ public sealed record SetObject : ObjectOperation
         var host = draft.Host(Building);
         var o = draft.Object(host, Object);
         draft.SetObjects(host, host.Objects.Select(x => x == o ? Change(draft, x, Set) : x).ToList());
+        Models.Forget(draft, o.Model?.Picture);
         return null;
     }
 
@@ -118,7 +119,7 @@ public sealed record SetObject : ObjectOperation
         {
             Parallax = shifts ? s.Parallax : null,
             Decontaminating = s.Decontaminating == true && !used ? true : null,
-            Name = Texts.Clean(s.Name), Object = set.Has("object") && s.Object != null ? draft.Asset("objects", s.Object) : o.Object, At = Texts.Round(s.At ?? o.At),
+            Name = Texts.Clean(s.Name), Model = set.Has("object") ? null : o.Model, Object = set.Has("object") && s.Object != null ? draft.Asset("objects", s.Object) : o.Object, At = Texts.Round(s.At ?? o.At),
             Layer = s.Layer, Collider = s.Collider, Shadow = s.Shadow, Animation = s.Animation == new ObjectAnimation() ? null : s.Animation, Console = console, Ambients = set.Has("ambients") ? ListEdits.OrNull(SoundReferences.Ambients(draft, s.Ambients) ?? []) : s.Ambients, Device = device, DeviceSettings = settings,
         };
     }
@@ -154,6 +155,7 @@ public sealed record RemoveObject : ObjectOperation
         var o = draft.Object(host, Object);
         draft.SetObjects(host, host.Objects.Where(x => x != o));
         Vents.Forget(draft, host.Building, o.Id);
+        Models.Forget(draft, o.Model?.Picture);
         return null;
     }
 }

@@ -9,5 +9,6 @@
     <ProjectReference Include="../AUMapSystem.Audio/AUMapSystem.Audio.csproj" />
     <ProjectReference Include="../AUMapSystem.Geometry/AUMapSystem.Geometry.csproj" />
     <ProjectReference Include="../AUMapSystem.Imaging/AUMapSystem.Imaging.csproj" />
+    <ProjectReference Include="../AUMapSystem.Pictures/AUMapSystem.Pictures.csproj" />
   </ItemGroup>
 </Project>

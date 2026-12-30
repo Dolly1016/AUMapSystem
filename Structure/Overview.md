@@ -84,7 +84,7 @@ flowchart TD
     Render["AUMapSystem.Render<br/>（aumap-render.exe）"]
     Game["AUMapSystem.Game<br/>（aumap-game.exe）"]
     Draw["AUMapSystem.Draw<br/>（aumap-draw.exe）"]
-    Pictures["AUMapSystem.Pictures<br/>（コンソールと小物の画像）"]
+    Pictures["AUMapSystem.Pictures<br/>（コンソールと小物の画像・3D モデル）"]
     Operations["AUMapSystem.Operations"]
     Drawing["AUMapSystem.Drawing"]
     Imaging["AUMapSystem.Imaging"]
@@ -114,6 +114,7 @@ flowchart TD
     Draw --> Imaging
     Draw --> Core
     Drawing --> Pictures
+    Operations --> Pictures
     Pictures --> Imaging
     Operations --> Geometry
     Operations --> Imaging

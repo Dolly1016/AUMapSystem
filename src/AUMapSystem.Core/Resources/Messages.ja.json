@@ -781,6 +781,16 @@
       "message": "オブジェクト {asset} の画像 {image} を使えません: {error}",
       "detail": "オブジェクトの画像は、アセットパックの中の PNG です。アセット（アセットパックの objects）の image と、画像のファイルを確かめてください。"
     },
+    "ObjectModelMissing": {
+      "title": "3D モデルのファイルが無い",
+      "message": "オブジェクト「{name}」の 3D モデル {file} がありません",
+      "detail": "向きや大きさを変えられません。ファイルを戻すか、3D モデルを置き直してください。"
+    },
+    "ObjectModelUnfinished": {
+      "title": "仕上げていない 3D モデル",
+      "message": "3D モデル「{name}」は、まだ仕上げていません",
+      "detail": "自動で描いた画像を使っています。aumap-cli models で一覧を出し、aumap-draw model で描いた画像を、操作 model.finish に渡すと仕上がります。"
+    },
     "ObjectLayerUnknown": {
       "title": "知らない描く位置",
       "message": "描く位置 {value} は使えません（back・just・front・under）",

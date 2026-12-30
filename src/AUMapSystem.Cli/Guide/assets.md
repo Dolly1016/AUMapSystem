@@ -31,14 +31,10 @@
 
 ## 画像を描く
 
-- コンソールなどの小さな画像は `aumap-draw console`・`aumap-draw picture` で描ける。部品・記号・色は `aumap-draw list`。
-- 小物（岩・箱・家具・機械・植物など）は `aumap-draw model`（立体から）か `aumap-draw object`（平らな形から）で描ける。先に `aumap-draw guide` を読む。形（`box`・`can`・`rock` など）と色と材質（`material`: `wood`・`metal`・`leather`・`cloth`・`leaf`・`rock`・`glass`）を書けば、影・外形線・つや・木目・擦れは Among Us の画像の決まりで付く。描き込みの量は `detail`、筆跡の違いは `seed`。床に落ちる影のように何も描き込まない形は `"material": "plain"`。書ける項目は `aumap-draw forms`、種類ごとの項目は `aumap-draw forms box` など。見本は `aumap-draw samples --out <ディレクトリ>`。
-
-```json
-{ "size": [110, 80], "forms": [ { "form": "rock", "color": "#745f7c", "box": [4, 4, 102, 72], "lumps": 2, "snow": 0.4, "seed": 6 } ] }
-```
-
-  - `forms` は後ろにある物から順に書く。模様（`marks`）に `on` を書くと、その面の中の割合（0〜1）で置ける。`on` が無ければ、画像の画素で置く。
-  - プレイヤーが使う物（コンソール・タスク・装置）は `"use": true`。いちばん外側の線が黒く太くなる。
-  - 結果の `notes` に、作り物らしく見える所（広い 1 色の面・対称すぎる輪郭）が出る。
+- 小物（家具・機械・道具・植物・像など）は、**3D モデルから描く**。手順は `aumap-draw guide`。
+  1. `model.place` で、3D モデルのファイル（glTF・GLB・OBJ）をマップに置き、`model.pose` で向きと大きさを決める。人がエディタで置いて決めてもよい。
+  2. `aumap-cli models <マップ>` で、置いた物の一覧と、描くための指定を読む。
+  3. `aumap-draw model` で描き、`model.finish` で仕上げる。画像はローカルアセットになる。
+- 合うモデルが無ければ、`aumap-draw model` で箱や回転体を組む。岩・雪・布・正面から見た平らな物は `aumap-draw object`。
+- 壁のコンソールなどの小さな画像は `aumap-draw console`・`aumap-draw picture`。部品・記号・色は `aumap-draw list`。
 - 柵・柱・壁・床・窓などは、スクリプトで描ける。`aumap-cli guide scripts`。

@@ -17,7 +17,9 @@ sealed class ObjectValidator(FileCheck c, bool outdoor)
     {
         if (!Devices.Known(o.Device)) c.Add(DiagnosticCode.DeviceUnknown, ptr + "/device", new { value = o.Device });
         DeviceValidator.Object(c, o, ptr);
-        if (o.Device != Devices.Vent) c.Asset(o.Object ?? "", AssetKind.Object.Section, ptr + "/object");
+        if (o.Model is { } model && !c.Project.Files.Exists(model.File)) c.Add(DiagnosticCode.ObjectModelMissing, ptr + "/model/file", new { name = Named.ObjectLabel(c.Project, o), file = model.File });
+        if (o.Model?.Unfinished == true) c.Add(DiagnosticCode.ObjectModelUnfinished, ptr + "/model", new { name = Named.ObjectLabel(c.Project, o) });
+        if (o.Device != Devices.Vent && (o.Object != null || o.Model?.Unfinished != true)) c.Asset(o.Object ?? "", AssetKind.Object.Section, ptr + "/object");
         c.Sounds((o.Ambients ?? []).Select((a, k) => ((string?)a.Type, SoundAssets.Ambients, $"/{k}/type")), ptr + "/ambients");
         c.Ambients(o.Ambients, ptr + "/ambients");
         if (!ObjectLayers.Known(o.Layer)) c.Add(DiagnosticCode.ObjectLayerUnknown, ptr + "/layer", new { value = o.Layer });

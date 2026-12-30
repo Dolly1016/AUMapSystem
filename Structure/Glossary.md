@@ -113,6 +113,7 @@
 | ミニゲーム | コンソールで開く画面。ゲームの物か、画像を替えた物か、プラグインの物 | `minigames` | |
 | 部品・記号 | `aumap-draw` と、スクリプトの `g.sketch` で画像を組み立てる物 | `parts`・`symbol` | |
 | 揺らぎ | `aumap-draw` の線の、手描きらしいずれ | `hand` | |
+| 仕上げ前・仕上げ済み | 置いた 3D モデルの画像が、自動で描いた物か、`aumap-draw model` で描いて `model.finish` に渡した物か | `ObjectModel.Picture`・`Unfinished` | 仮 |
 | 小物 | `aumap-draw object` で描く画像 1 つ。形を後ろから順に重ねる | `ObjectSpec` | |
 | 立体 | `aumap-draw model` で組む、箱・回転体・管・3D モデルのファイルなど。投影して、見えている面を小物と同じ描き方で描く | `ModelSpec`・`Solid` | |
 | 形・面・模様 | 小物の、箱や筒などの 1 つ・その見えている 1 面・面の上の線やつや | `Form`・`Face`・`Mark` | |

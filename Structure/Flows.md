@@ -206,6 +206,29 @@ sequenceDiagram
 - 作りかけのアセット（まだ画像が無いなど）も保存できるように、検査のエラーがあっても書く。
 - アセットの UID はウィンドウが決めて `asset.add` に書く。保存しても選択が変わらない。
 
+## 3D モデルを置いて仕上げる
+
+```mermaid
+sequenceDiagram
+    actor User as ユーザー
+    participant Editor as エディタ
+    participant Cli as aumap-cli
+    actor Agent as AI エージェント
+    participant Draw as aumap-draw
+    User->>Editor: 3D モデルを配置
+    Editor->>Cli: model.place（ファイルを map/models/ に写す）
+    loop 向きと大きさを決める
+        User->>Editor: つまみをドラッグ
+        Editor->>Cli: model.pose（仕上げる前の画像を描き直す）
+    end
+    Agent->>Cli: models（仕上げる前の物と、描くための指定）
+    Agent->>Draw: model（色や材質を足して描く）
+    Agent->>Cli: model.finish（画像を、オブジェクトのアセットにする）
+```
+
+- 置くのも、向きと大きさを決めるのも、AI エージェントが操作で行える。
+- 仕上げた後に向きや大きさを変えると、仕上げる前に戻る。
+
 ## インスペクタの欄を変える
 
 ```mermaid

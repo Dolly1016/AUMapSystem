@@ -31,6 +31,9 @@ public sealed record MeshSolid : Solid
     /// <summary>モデルの上の向きが Z か（Blender から、向きを変えずに書き出した物）</summary>
     public bool ZUp { get; init; }
 
+    /// <summary>もう読んであるモデル（無ければ、File を読む）</summary>
+    internal ModelFile? Loaded { get; init; }
+
     internal override Solid Within(string directory) => this with { File = Path.Combine(directory, File) };
 
     /// <summary>画素の色から、塗る色を決める決まり</summary>
@@ -39,7 +42,7 @@ public sealed record MeshSolid : Solid
     internal override IEnumerable<Patch> Patches()
     {
         if (Tones is < 1 or > 16 || Vivid is < 0 or > 3 || Speck is < 0 or > 8 || Height <= 0) throw new DrawException("tones は 1〜16、vivid は 0〜3、speck は 0〜8、height は 0 より大きい数です");
-        var model = ModelFile.Load(File);
+        var model = Loaded ?? ModelFile.Load(File);
         MustHave("only の部品", Only ?? [], model.Triangles.Select(t => t.Part));
         MustHave("colors の材料", Colors?.Keys ?? Enumerable.Empty<string>(), model.Triangles.Select(t => t.Material.Name));
         var triangles = Only == null ? model.Triangles : [.. model.Triangles.Where(t => Only.Contains(t.Part))];

@@ -12,15 +12,15 @@ sealed class GltfFile
     static readonly string[] Unreadable = ["KHR_draco_mesh_compression", "EXT_meshopt_compression"];
 
     readonly JsonElement root;
-    readonly string directory;
+    readonly ModelFile.FileReader files;
     readonly byte[][] buffers;
     readonly ModelMaterial[] materials;
     readonly ModelFile.Builder build = new();
     static readonly ModelMaterial None = new("surface");
 
-    GltfFile(JsonElement root, byte[]? binary, string directory)
+    GltfFile(JsonElement root, byte[]? binary, ModelFile.FileReader files)
     {
-        (this.root, this.directory) = (root, directory);
+        (this.root, this.files) = (root, files);
         if (List("extensionsRequired").Select(e => e.GetString()).FirstOrDefault(e => Unreadable.Contains(e)) is { } extension)
             throw new DrawException($"圧縮した glTF は読めません（{extension}）。圧縮しないで書き出してください");
         buffers = [.. List("buffers").Select(b => b.TryGetProperty("uri", out var uri) ? Uri(uri.GetString()!) : binary ?? throw new FormatException("buffer がありません"))];
@@ -41,9 +41,9 @@ sealed class GltfFile
         })];
     }
 
-    public static ModelFile Read(string path)
+    public static ModelFile Read(string path, ModelFile.FileReader files)
     {
-        var data = File.ReadAllBytes(path);
+        var data = files.Need(path);
         byte[]? binary = null;
         ReadOnlyMemory<byte> json = data;
         if (data.AsSpan().StartsWith("glTF"u8))
@@ -58,7 +58,7 @@ sealed class GltfFile
             }
         }
         using var document = JsonDocument.Parse(json);
-        var file = new GltfFile(document.RootElement, binary, Path.GetDirectoryName(Path.GetFullPath(path))!);
+        var file = new GltfFile(document.RootElement, binary, files);
         file.AddScene();
         return file.build.Build();
     }
@@ -148,7 +148,7 @@ sealed class GltfFile
     }
 
     /// <summary>ファイルの中に埋め込んだデータか、となりのファイル</summary>
-    byte[] Uri(string uri) => uri.StartsWith("data:") ? Convert.FromBase64String(uri[(uri.IndexOf(',') + 1)..]) : File.ReadAllBytes(Path.Combine(directory, System.Uri.UnescapeDataString(uri)));
+    byte[] Uri(string uri) => uri.StartsWith("data:") ? Convert.FromBase64String(uri[(uri.IndexOf(',') + 1)..]) : files.Need(System.Uri.UnescapeDataString(uri));
 
     IEnumerable<JsonElement> List(string name) => root.TryGetProperty(name, out var list) ? list.EnumerateArray() : [];
     JsonElement Item(string list, int index) => root.GetProperty(list)[index];

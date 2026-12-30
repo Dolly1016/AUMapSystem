@@ -13,6 +13,7 @@ Among Us の追加マップを、コマンドで作る。マップの入力は J
 | 操作の引数。型・使える値・説明 | `aumap-cli ops <操作>`、まとめて見るなら `aumap-cli ops door` |
 | アセットの種類と、書ける項目 | `aumap-cli kinds <節>` |
 | ゲームの部屋・タスクの種類の名前 | `aumap-cli names` |
+| 小物の画像を、3D モデルから描く手順 | `aumap-draw guide` |
 | スクリプトで使える命令 | `aumap-render script` |
 | エラーと警告の意味 | `aumap-cli codes` |
 | コマンドの引数 | `aumap-cli --help`・`aumap-render --help`・`aumap-draw --help`・`aumap-game --help` |

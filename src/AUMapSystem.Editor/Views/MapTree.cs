@@ -23,7 +23,7 @@ public sealed class MapTree : DockPanel
     /// <summary>背景のメッシュの編集を頼まれた（メニューか、行のダブルクリック）</summary>
     public event Action<string>? MeshRequested;
     /// <summary>見出しの ＋（建物・背景・屋外のオブジェクトの追加）</summary>
-    public event Action? AddBuildingRequested, AddBackgroundRequested, AddObjectRequested, AddVentRequested, AddUnderlayRequested;
+    public event Action? AddBuildingRequested, AddBackgroundRequested, AddObjectRequested, AddModelRequested, AddVentRequested, AddUnderlayRequested;
     /// <summary>建物の複製</summary>
     public event Action<string>? DuplicateRequested;
     /// <summary>移動装置の ＋ で、種類を選んだ</summary>
@@ -123,7 +123,7 @@ public sealed class MapTree : DockPanel
     internal ContextMenu AddMenu()
     {
         var menu = new ContextMenu();
-        foreach (var (textKey, run) in new[] { ("object.add", () => AddObjectRequested?.Invoke()), ("vent.add", (Action)(() => AddVentRequested?.Invoke())) })
+        foreach (var (textKey, run) in new[] { ("object.add", () => AddObjectRequested?.Invoke()), ("model.place", () => AddModelRequested?.Invoke()), ("vent.add", (Action)(() => AddVentRequested?.Invoke())) })
         {
             var item = new MenuItem { Header = UiText.T(textKey) };
             item.Click += (_, _) => run();

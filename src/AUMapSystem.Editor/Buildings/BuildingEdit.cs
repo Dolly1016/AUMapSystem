@@ -39,7 +39,7 @@ public sealed class BuildingEdit : PendingEdit
     public string V(string id) => "#" + Outline.Vertices.FindIndex(v => Names.Same(v.Id, id));
 
     protected override void Complete(JsonObject op) => op["building"] = Id;
-    protected override bool Adds(string op) => op is "door.add" or "object.add" or "object.duplicate";
+    protected override bool Adds(string op) => op is "door.add" or "object.add" or "model.place" or "object.duplicate";
 
     // ---------------------------------------------------------------- マスク画像
 
