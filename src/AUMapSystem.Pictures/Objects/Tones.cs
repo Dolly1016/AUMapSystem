@@ -19,6 +19,16 @@ static class Tones
     public static SKColor Ink(SKColor c) => Darken(c, InkRule);
     /// <summary>つやの色</summary>
     public static SKColor Gleam(SKColor c) => Lerp(c, SKColors.White, 0.55f);
+    /// <summary>弱いつや。灰色へ寄らないように、色みを残して明るくする。もう明るい色は、白へ寄せる</summary>
+    public static SKColor Sheen(SKColor c)
+    {
+        c.ToHsv(out float h, out float s, out float v);
+        const float Bright = 1.26f;
+        float over = Math.Max(0, v * Bright - 100) / 100;
+        return Lerp(SKColor.FromHsv(h, s * 0.88f, Math.Min(100, v * Bright), c.Alpha), SKColors.White, Math.Min(0.6f, over * 1.6f));
+    }
+    /// <summary>岩の傷の色</summary>
+    public static SKColor Nick(SKColor c) => Lerp(c, Ink(c), 0.42f);
     /// <summary>面の上の細い線（板の継ぎ目・くぼみ）の色</summary>
     public static SKColor Seam(SKColor c) => Lerp(Shade(c), Ink(c), 0.35f);
 

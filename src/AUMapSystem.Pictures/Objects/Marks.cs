@@ -17,7 +17,7 @@ public abstract record Mark
     /// <summary>色。省略すると、面の色から決まる</summary>
     public string? Color { get; init; }
 
-    internal abstract void Draw(SKCanvas canvas, Face face, float line);
+    internal abstract void Draw(SKCanvas canvas, Face face, Brush brush);
 
     private protected SKColor ColorOr(SKColor usual) => Color == null ? usual : Palette.Get(Color);
     /// <summary>on を書いたときだけ、面の上の位置として読む</summary>
@@ -40,7 +40,7 @@ public sealed record LineMark : Mark
     /// <summary>端を細くする長さの割合（0〜0.5）</summary>
     public double Taper { get; init; }
 
-    internal override void Draw(SKCanvas canvas, Face face, float line)
+    internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
         using var path = PathOf(Points, false, face);
         using var ink = Curve.Stroke(path, (float)Width, (float)Taper);
@@ -58,7 +58,7 @@ public sealed record PatchMark : Mark
     /// <summary>縁取りの太さ</summary>
     public double Line { get; init; } = 2;
 
-    internal override void Draw(SKCanvas canvas, Face face, float line)
+    internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
         using var path = PathOf(Area, true, face);
         Fill(canvas, path, ColorOr(Tones.Shade(face.Color)));
@@ -68,47 +68,43 @@ public sealed record PatchMark : Mark
     }
 }
 
-/// <summary>つや。明るい線を引く</summary>
+/// <summary>つや。手描きの光の筆跡を、線に沿って付ける。材質で付くつやに足したり、材質を plain にして好きな所へ付けたりする</summary>
 public sealed record GleamMark : Mark
 {
     /// <summary>線の点。[x, y] は滑らかに通る点、[x, y, 丸み] は角</summary>
     public required List<double[]> Points { get; init; }
-    /// <summary>太さ（画素）</summary>
+    /// <summary>筆跡の幅（画素）</summary>
     public double Width { get; init; } = 3;
-    /// <summary>端を細くする長さの割合（0〜0.5）</summary>
-    public double Taper { get; init; } = 0.3;
-    /// <summary>何本に切れるか。1 なら切れない。後ろほど短くなる</summary>
-    public int Pieces { get; init; } = 1;
+    /// <summary>引き方。scribble: 左右に振った走り書き、streak: 長い筋、line: 書いた線のとおりになぞる</summary>
+    public string Stroke { get; init; } = "scribble";
 
-    internal override void Draw(SKCanvas canvas, Face face, float line)
+    internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
-        if (Pieces is < 1 or > 12) throw new DrawException("pieces は 1〜12 です");
-        using var whole = PathOf(Points, false, face);
-        using var path = Curve.Pieces(whole, Pieces);
-        using var ink = Curve.Stroke(path, (float)Width, (float)Taper);
-        Fill(canvas, ink, ColorOr(Tones.Gleam(face.Color)));
+        using var path = PathOf(Points, false, face);
+        Action<SKPath, float, SKColor> stroke = Stroke switch
+        {
+            "scribble" => brush.Scribble,
+            "streak" => brush.Streak,
+            "line" => brush.Trace,
+            _ => throw new DrawException("stroke は scribble・streak・line のどれかです"),
+        };
+        stroke(path, (float)Width, ColorOr(Tones.Gleam(face.Color)));
     }
 }
 
-/// <summary>小さな点（岩のくぼみ・さび）</summary>
+/// <summary>小さな傷（岩のくぼみ・さび）。同じ向きの、短い筆跡になる</summary>
 public sealed record SpecksMark : Mark
 {
-    /// <summary>点の位置</summary>
+    /// <summary>位置</summary>
     public required List<double[]> Points { get; init; }
-    /// <summary>点の大きさ（画素）</summary>
+    /// <summary>大きさ（画素）</summary>
     public double Size { get; init; } = 1.6;
 
-    internal override void Draw(SKCanvas canvas, Face face, float line)
+    internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
-        foreach (var p in Points)
-        {
-            if (p is not [var x, var y]) throw new DrawException("points は [x, y] の並びです");
-            var at = new SKPoint((float)x, (float)y);
-            if (On != null && face.Place != null) at = face.Place(at);
-            using var dot = new SKPath();
-            dot.AddCircle(at.X, at.Y, (float)Size / 2);
-            Fill(canvas, dot, ColorOr(Tones.Shade(face.Color)));
-        }
+        if (Points.Any(p => p.Length != 2)) throw new DrawException("points は [x, y] の並びです");
+        var at = Points.Select(p => new SKPoint((float)p[0], (float)p[1]));
+        brush.Specks(On != null && face.Place != null ? at.Select(face.Place) : at, (float)Size, ColorOr(Tones.Nick(face.Color)));
     }
 }
 
@@ -120,7 +116,7 @@ public sealed record FrameMark : Mark
     /// <summary>太さ（画素）</summary>
     public double Width { get; init; } = 1.2;
 
-    internal override void Draw(SKCanvas canvas, Face face, float line)
+    internal override void Draw(SKCanvas canvas, Face face, Brush brush)
     {
         double a = Inset, b = 1 - Inset;
         using var path = Curve.Of([[a, a, 0], [b, a, 0], [b, b, 0], [a, b, 0]], true, face.Place ?? throw new DrawException("frame は、on に面を書いてください"));

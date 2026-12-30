@@ -1,9 +1,8 @@
 {
   "size": [70, 74],
   "forms": [
-    { "form": "oval", "color": "#5b6068", "center": [35, 62], "radius": [18, 8] },
+    { "form": "oval", "material": "plain", "color": "#5b6068", "center": [35, 62], "radius": [18, 8] },
     { "form": "tube", "color": "#8a929c", "points": [[35, 24], [35, 60]], "width": 8 },
-    { "form": "oval", "color": "#c8a13c", "center": [35, 20], "radius": [30, 15],
-      "marks": [{ "mark": "gleam", "points": [[16, 16], [24, 10], [34, 9]], "width": 3 }] }
+    { "form": "oval", "color": "#a54746", "center": [35, 20], "radius": [30, 15] }
   ]
 }

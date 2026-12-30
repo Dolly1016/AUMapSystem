@@ -1,11 +1,6 @@
 {
-  "size": [90, 100],
+  "size": [100, 106],
   "forms": [
-    { "form": "box", "color": "#b9783f", "corner": [46, 40], "left": [-38, -14], "right": [36, -18], "down": [0, 50],
-      "marks": [
-        { "mark": "frame", "on": "left", "inset": 0.1, "width": 2 },
-        { "mark": "frame", "on": "right", "inset": 0.1, "width": 2 },
-        { "mark": "line", "on": "left", "points": [[0.12, 0.88], [0.88, 0.12]], "width": 2.5 }
-      ] }
+    { "form": "box", "material": "wood", "color": "#a56a3c", "corner": [50, 44], "left": [-42, -16], "right": [42, -20], "down": [0, 54] }
   ]
 }

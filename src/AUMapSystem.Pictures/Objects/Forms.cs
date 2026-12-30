@@ -3,16 +3,6 @@ using SkiaSharp;
 
 namespace AUMapSystem.Draw;
 
-/// <summary>形の 1 つの面。Place は、面の上の位置（左上が 0、右下が 1）を画像の位置へ移す（無ければ、模様は画像の画素で書く）</summary>
-sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade> Shades, Func<SKPoint, SKPoint>? Place = null)
-{
-    /// <summary>この面だけの線。省略すると、形の外形線と同じ</summary>
-    public Edge? Edge { get; init; }
-}
-
-/// <summary>面だけの線の色と、太さ（外形線に対する割合）。Under なら、ほかの面の外形線の下に隠れる</summary>
-readonly record struct Edge(SKColor Color, float Width, bool Under);
-
 /// <summary>形。種類ごとに、面の並びを作る</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "form")]
 [JsonDerivedType(typeof(FreeForm), "free")]
@@ -26,6 +16,10 @@ public abstract record Form
 {
     /// <summary>面の色（いちばん明るく見える面の色）</summary>
     public required string Color { get; init; }
+    /// <summary>材質: metal・wood・leather・cloth・rock・glass・snow・plain。描き込みと、影の境目の形が決まる。省略すると、形の種類に合う物</summary>
+    public string? Material { get; init; }
+    /// <summary>描き込みの量（0: 少ない、1: 多い）</summary>
+    public double Detail { get; init; } = 0.5;
     /// <summary>影。省略すると、光の反対側に 1 つ付く。[] なら付けない</summary>
     public List<Shade>? Shades { get; init; }
     /// <summary>外形線の色。省略すると、画像全体と同じ</summary>
@@ -37,6 +31,8 @@ public abstract record Form
 
     protected SKColor Base => Palette.Get(Color);
     internal abstract IEnumerable<Face> Faces(Side light);
+    /// <summary>material を省略したときの材質</summary>
+    internal virtual string UsualMaterial => "leather";
     /// <summary>面どうしが前後に重なる形か。重なる形は、面ごとに線まで描き、後ろの面の線が前の面に出ないようにする</summary>
     internal virtual bool Layered => false;
 
@@ -64,12 +60,17 @@ public sealed record PanelForm : Form
     /// <summary>角の丸み（画素）</summary>
     public double Corner { get; init; } = 3;
 
+    internal override string UsualMaterial => "metal";
+
     internal override IEnumerable<Face> Faces(Side light)
     {
         var box = BoxOf(Box);
         var shape = new SKPath();
         shape.AddRoundRect(box, (float)Corner, (float)Corner);
-        yield return new("front", shape, Base, ShadesOr(new Shade { Depth = 0.12 * box.Height }), p => new(box.Left + p.X * box.Width, box.Top + p.Y * box.Height));
+        yield return new("front", shape, Base, ShadesOr(new Shade { Depth = 0.12 * box.Height }), p => new(box.Left + p.X * box.Width, box.Top + p.Y * box.Height))
+        {
+            Bright = [[0.14, 0.13], [0.5, 0.12]], Worn = [[0.55, 0.92], [0.88, 0.92]],
+        };
     }
 }
 
@@ -109,6 +110,8 @@ public sealed record BoxForm : Form
     /// <summary>上・左・右の面の色。省略すると、光の向きで決まる</summary>
     public string[]? Colors { get; init; }
 
+    internal override string UsualMaterial => "metal";
+
     internal override IEnumerable<Face> Faces(Side light)
     {
         var (o, l, r, d) = (Point(Corner, "corner"), Point(Left, "left"), Point(Right, "right"), Point(Down, "down"));
@@ -123,9 +126,9 @@ public sealed record BoxForm : Form
         };
         if (Far is < 0.3 or > 1.5) throw new DrawException("far は 0.3〜1.5 です");
         SKPoint Scale(SKPoint p) => new(p.X * (float)Far, p.Y * (float)Far);
-        yield return Quad("top", o + Scale(l + r), o + r, o, o + l, top);
-        yield return Quad("left", o + l, o, o + d, o + l + Scale(d), left);
-        yield return Quad("right", o, o + r, o + r + Scale(d), o + d, right);
+        yield return Quad("top", o + Scale(l + r), o + r, o, o + l, top) with { Bright = [[0.28, 0.84], [0.8, 0.84]], Worn = [[0.14, 0.13], [0.5, 0.13]] };
+        yield return Quad("left", o + l, o, o + d, o + l + Scale(d), left) with { Bright = [[0.5, 0.8], [0.76, 0.8]] };
+        yield return Quad("right", o, o + r, o + r + Scale(d), o + d, right) with { Bright = [[0.2, 0.8], [0.42, 0.8]] };
     }
 
     /// <summary>4 つの角の面。角は、面を正面から見たときの、左上・右上・右下・左下の順</summary>
@@ -133,7 +136,18 @@ public sealed record BoxForm : Form
     {
         var shape = new SKPath();
         shape.AddPoly([a, b, c, d], true);
-        return new(name, shape, color, ShadesOr(), p => Mix(Mix(a, b, p.X), Mix(d, c, p.X), p.Y));
+        Func<SKPoint, SKPoint> place = p => Mix(Mix(a, b, p.X), Mix(d, c, p.X), p.Y);
+        return new(name, shape, color, ShadesOr(), place) { Relief = Rim };
+        // 縁の内側に、もう 1 本の細い線
+        void Rim(Brush brush)
+        {
+            const double In = 0.08, Out = 1 - In;
+            foreach (var side in new List<double[]>[] { [[In, In], [Out, In]], [[Out, In], [Out, Out]], [[Out, Out], [In, Out]], [[In, Out], [In, In]] })
+            {
+                using var line = Curve.Of(side, false, place);
+                brush.Crease(line, 1.9f, Tones.Seam(color));
+            }
+        }
         static SKPoint Mix(SKPoint p, SKPoint q, float t) => new(p.X + (q.X - p.X) * t, p.Y + (q.Y - p.Y) * t);
     }
 }
@@ -153,6 +167,8 @@ public sealed record CanForm : Form
     public string? TopColor { get; init; }
     /// <summary>上の面の縁を、外形線ではなく、影の色の細い線にする（ビニールや水のびん）</summary>
     public bool Soft { get; init; }
+
+    internal override string UsualMaterial => "metal";
 
     internal override IEnumerable<Face> Faces(Side light)
     {
@@ -176,13 +192,32 @@ public sealed record CanForm : Form
         side.AddPoly([.. body], true);
         // 影は、横から付く
         var from = light.X > 0.1 ? new Side(-across.X, -across.Y) : new Side(across.X, across.Y);
-        yield return new("side", side, Base, ShadesOr(new Shade { From = from, Depth = Width(0.5f) * 0.45 }), p => At(p.Y, (p.X - 0.5f) * MathF.PI));
+        Func<SKPoint, SKPoint> place = p => At(p.Y, (p.X - 0.5f) * MathF.PI);
+        // 光の側は、左から数えて u の位置。右から光が来るときは、左右を入れ替える
+        bool mirrored = light.X > 0.1;
+        double U(double u) => mirrored ? 1 - u : u;
+        yield return new("side", side, Base, ShadesOr(new Shade { From = from, Depth = Width(0.5f) * 0.3 }), place)
+        {
+            Round = true, Bright = [[U(0.36), 0.12], [U(0.36), 0.88]], Relief = Shades == null ? Bands : null,
+        };
+        // 筒の明暗は、はっきり分かれた縦の帯。光の側にも細い影があり、上の縁は明るい
+        void Bands(Brush brush)
+        {
+            Band(0, 0.25, 0, 1, Tones.Turned(Base));
+            Band(0.7, 0.8, 0, 1, Tones.Turned(Base));
+            Band(0.04, 0.96, 0, Math.Min(0.12, 8 / length), Tones.Sheen(Base));
+            void Band(double left, double right, double top, double bottom, SKColor color)
+            {
+                using var band = Curve.Of([[U(left), top, 0], [U(right), top, 0], [U(right), bottom, 0], [U(left), bottom, 0]], true, place);
+                brush.Fill(band, color);
+            }
+        }
         if (TopColor == "none") yield break;
         var top = new SKPath();
         top.AddPoly([.. Enumerable.Range(0, 2 * Steps).Select(i => At(0, MathF.PI * i / Steps))], true);
         yield return new Face("top", top, ColorOr(TopColor, Tones.Gleam(Base)), [], p => { float r = MathF.Sqrt((2 * p.X - 1) * (2 * p.X - 1) + (2 * p.Y - 1) * (2 * p.Y - 1)); var q = At(0, MathF.Atan2(2 * p.X - 1, 2 * p.Y - 1)); return new(a.X + (q.X - a.X) * r, a.Y + (q.Y - a.Y) * r); })
         {
-            Edge = Soft ? new Edge(Tones.Shade(Base), 0.5f, Under: true) : null,
+            Finish = Surface.Plain, Edge = Soft ? new Edge(Tones.Shade(Base), 0.5f, Under: true) : null,
         };
     }
 
@@ -208,12 +243,14 @@ public sealed record TubeForm : Form
     /// <summary>太さ（画素。外形線の中心まで）</summary>
     public required double Width { get; init; }
 
+    internal override string UsualMaterial => "metal";
+
     internal override IEnumerable<Face> Faces(Side light)
     {
         using var line = Curve.Of(Points, false);
         using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = (float)Width, StrokeJoin = SKStrokeJoin.Round, StrokeCap = SKStrokeCap.Butt };
         var shape = new SKPath();
         paint.GetFillPath(line, shape);
-        yield return new("side", shape, Base, ShadesOr(new Shade { Depth = Width * 0.35 }));
+        yield return new("side", shape, Base, ShadesOr(new Shade { Depth = Width * 0.35 })) { Round = true };
     }
 }

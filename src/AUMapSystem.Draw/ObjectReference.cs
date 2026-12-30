@@ -17,7 +17,7 @@ static class ObjectReference
             return new()
             {
                 ["ok"] = true, ["object"] = Members(typeof(ObjectSpec)), ["shade"] = Members(typeof(Shade)),
-                ["forms"] = Summaries(forms), ["marks"] = Summaries(marks), ["everyForm"] = Members(typeof(Form)), ["everyMark"] = Members(typeof(Mark)),
+                ["forms"] = Summaries(forms), ["materials"] = new JsonObject(Surface.Kinds.Select(k => KeyValuePair.Create(k.Name, (JsonNode?)k.Description))), ["marks"] = Summaries(marks), ["everyForm"] = Members(typeof(Form)), ["everyMark"] = Members(typeof(Mark)),
             };
         var type = forms.Concat(marks).FirstOrDefault(k => k.Name == kind).Type
             ?? throw new UsageException($"種類は {string.Join("・", forms.Concat(marks).Select(k => k.Name))} のどれかです: {kind}");

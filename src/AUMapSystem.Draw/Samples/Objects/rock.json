@@ -1,6 +1,7 @@
 {
-  "size": [110, 80],
+  "size": [130, 100],
+  "line": 2.4,
   "forms": [
-    { "form": "rock", "color": "#745f7c", "box": [4, 4, 102, 72], "lumps": 2, "snow": 0.4, "seed": 6 }
+    { "form": "rock", "color": "#745f7c", "box": [4, 4, 122, 92], "lumps": 2, "snow": 0.4, "pebbles": 2, "seed": 6 }
   ]
 }

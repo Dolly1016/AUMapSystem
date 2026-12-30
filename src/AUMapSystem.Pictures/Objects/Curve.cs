@@ -79,20 +79,12 @@ static class Curve
         return lines;
     }
 
-    /// <summary>線を、とぎれとぎれにする。後ろほど短く、間は線の長さの 6 %</summary>
-    public static SKPath Pieces(SKPath path, int count)
+    /// <summary>太さが場所で変わる線の形</summary>
+    public static SKPath Stroke(SKPath path, Func<SKPoint, float> width)
     {
-        if (count == 1) return new SKPath(path);
-        var pieces = new SKPath();
-        using var measure = new SKPathMeasure(path, false);
-        const float Gap = 0.06f;
-        float all = count * (count + 1) / 2f, unit = measure.Length * (1 - Gap * (count - 1)) / all, at = 0;
-        for (int i = count; i >= 1; i--)
-        {
-            measure.GetSegment(at, at + unit * i, pieces, true);
-            at += unit * i + measure.Length * Gap;
-        }
-        return pieces;
+        var ink = new SKPath { FillType = SKPathFillType.Winding };
+        foreach (var (points, _) in Lines(path)) Sweep(ink, points, i => width(points[i]) / 2);
+        return ink;
     }
 
     /// <summary>端を細くした線の形。taper は、細くする長さの割合（0〜0.5）</summary>
@@ -103,17 +95,23 @@ static class Curve
         {
             int n = points.Length;
             float R(int i) { float t = i / (n - 1f), near = Math.Min(t, 1 - t); return width / 2 * (closed || taper <= 0 ? 1 : Math.Clamp(0.15f + 0.85f * near / taper, 0, 1)); }
-            for (int i = 0; i < n; i++)
-            {
-                ink.AddCircle(points[i].X, points[i].Y, R(i));
-                if (i == 0) continue;
-                var (a, b) = (points[i - 1], points[i]);
-                float l = SKPoint.Distance(a, b);
-                if (l < 1e-5f) continue;
-                float dx = -(b.Y - a.Y) / l, dy = (b.X - a.X) / l, ra = R(i - 1), rb = R(i);
-                ink.AddPoly([new(a.X - dx * ra, a.Y - dy * ra), new(b.X - dx * rb, b.Y - dy * rb), new(b.X + dx * rb, b.Y + dy * rb), new(a.X + dx * ra, a.Y + dy * ra)], true);
-            }
+            Sweep(ink, points, R);
         }
         return ink;
+    }
+
+    /// <summary>点ごとに半径の違う円でなぞった形</summary>
+    static void Sweep(SKPath ink, SKPoint[] points, Func<int, float> radius)
+    {
+        for (int i = 0; i < points.Length; i++)
+        {
+            ink.AddCircle(points[i].X, points[i].Y, radius(i));
+            if (i == 0) continue;
+            var (a, b) = (points[i - 1], points[i]);
+            float l = SKPoint.Distance(a, b);
+            if (l < 1e-5f) continue;
+            float dx = -(b.Y - a.Y) / l, dy = (b.X - a.X) / l, ra = radius(i - 1), rb = radius(i);
+            ink.AddPoly([new(a.X - dx * ra, a.Y - dy * ra), new(b.X - dx * rb, b.Y - dy * rb), new(b.X + dx * rb, b.Y + dy * rb), new(a.X + dx * ra, a.Y + dy * ra)], true);
+        }
     }
 }

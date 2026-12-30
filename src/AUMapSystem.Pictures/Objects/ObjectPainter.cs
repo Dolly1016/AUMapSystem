@@ -19,7 +19,7 @@ static class ObjectPainter
         {
             canvas.Clear(SKColors.Transparent);
             canvas.Scale(detail);
-            foreach (var form in spec.Forms) Draw(canvas, spec, form);
+            foreach (var (i, form) in spec.Forms.Index()) Draw(canvas, spec, form, spec.Seed * 101 + i);
         }
         if (spec.Hand is < 0 or > 1) throw new DrawException("hand は 0〜1 です");
         if (spec.Hand == 0) return Shrink(bitmap, detail);
@@ -27,8 +27,14 @@ static class ObjectPainter
         return Shrink(shaken, detail);
     }
 
-    static void Draw(SKCanvas canvas, ObjectSpec spec, Form form)
+    static void Draw(SKCanvas canvas, ObjectSpec spec, Form form, int seed)
     {
+        if (form.Detail is < 0 or > 1) throw new DrawException("detail は 0〜1 です");
+        // 真上からの光でも、つやは左右のどちらかへ寄る
+        var shine = spec.Light.X != 0 ? spec.Light : new Side(spec.Seed % 2 == 0 ? -0.75 : 0.75, spec.Light.Y);
+        var material = Surface.Get(form.Material ?? form.UsualMaterial);
+        var brush = new Brush(canvas, seed, spec.Light, shine, (float)form.Detail);
+        var weight = new SmoothNoise(seed);
         var faces = form.Faces(spec.Light).ToList();
         float line = (float)(form.Line ?? spec.Line);
         var ink = (form.Ink ?? spec.Ink) is { } name ? Palette.Get(name) : Tones.Ink(Palette.Get(form.Color));
@@ -36,12 +42,14 @@ static class ObjectPainter
             throw new DrawException($"面 {on} はありません（{string.Join("・", faces.Select(f => f.Name))}）");
         foreach (var face in faces)
         {
+            var surface = face.Finish ?? material;
             using var fill = new SKPaint { Color = face.Color, IsAntialias = true };
             canvas.DrawPath(face.Shape, fill);
             canvas.Save();
             canvas.ClipPath(face.Shape, SKClipOperation.Intersect, true);
-            foreach (var shade in face.Shades) Shadow(canvas, face, shade, spec.Light);
-            foreach (var mark in (form.Marks ?? []).Where(m => m.On == face.Name)) mark.Draw(canvas, face, line);
+            foreach (var shade in face.Shades) Shadow(canvas, face, shade, spec.Light, surface, brush);
+            surface.Paint(brush, face);
+            foreach (var mark in (form.Marks ?? []).Where(m => m.On == face.Name)) mark.Draw(canvas, face, brush);
             canvas.Restore();
             if (form.Layered) Outline(face);
         }
@@ -51,7 +59,7 @@ static class ObjectPainter
             using var all = new SKPath { FillType = SKPathFillType.Winding };
             foreach (var face in faces) all.AddPath(face.Shape);
             canvas.ClipPath(all, SKClipOperation.Intersect, true);
-            foreach (var mark in form.Marks.Where(m => m.On == null)) mark.Draw(canvas, faces[0], line);
+            foreach (var mark in form.Marks.Where(m => m.On == null)) mark.Draw(canvas, faces[0], brush);
             canvas.Restore();
         }
         // 縁の柔らかい面の線は、ほかの面の外形線の下に隠す
@@ -61,14 +69,17 @@ static class ObjectPainter
         {
             var edge = face.Edge ?? new Edge(ink, 1, false);
             if (line * edge.Width <= 0) return;
-            using var pen = new SKPaint { Color = edge.Color, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = line * edge.Width, StrokeJoin = SKStrokeJoin.Round, StrokeCap = SKStrokeCap.Round };
-            canvas.DrawPath(face.Shape, pen);
+            using var pen = new SKPaint { Color = edge.Color, IsAntialias = true };
+            // 力の入れ方で、線の太さが変わる
+            using var inked = Curve.Stroke(face.Shape, at => line * edge.Width * (1 + 0.8f * (float)spec.Hand * (weight.At(at, 7, 13) + 0.4f * weight.At(at, 8, 4))));
+            canvas.DrawPath(inked, pen);
+            foreach (var crack in face.Cracks) brush.Crease(crack, line * 1.15f, edge.Color);
         }
     }
 
-    static void Shadow(SKCanvas canvas, Face face, Shade shade, Side light)
+    static void Shadow(SKCanvas canvas, Face face, Shade shade, Side light, Surface surface, Brush brush)
     {
-        using var paint = new SKPaint { Color = shade.Color == null ? Tones.Shade(face.Color) : Palette.Get(shade.Color), IsAntialias = true };
+        using var paint = new SKPaint { Color = shade.Color == null ? surface.Shade(face.Color) : Palette.Get(shade.Color), IsAntialias = true };
         if (shade.Area != null)
         {
             using var area = Curve.Of(shade.Area, true);
@@ -80,8 +91,9 @@ static class ObjectPainter
         double depth = shade.Depth ?? 0.2 * (Math.Abs(from.X) * box.Width + Math.Abs(from.Y) * box.Height);
         using var lit = new SKPath(face.Shape);
         lit.Transform(SKMatrix.CreateTranslation((float)(-from.X * depth), (float)(-from.Y * depth)));
+        using var bitten = surface.Ragged > 0 ? Scallop.Bite(lit, from, (float)depth * surface.Ragged, brush) : new SKPath(lit);
         canvas.Save();
-        canvas.ClipPath(lit, SKClipOperation.Difference, true);
+        canvas.ClipPath(bitten, SKClipOperation.Difference, true);
         canvas.DrawPath(face.Shape, paint);
         canvas.Restore();
     }
