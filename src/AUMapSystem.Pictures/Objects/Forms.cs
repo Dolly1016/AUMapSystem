@@ -13,37 +13,19 @@ namespace AUMapSystem.Draw;
 [JsonDerivedType(typeof(BoxForm), "box")]
 [JsonDerivedType(typeof(CanForm), "can")]
 [JsonDerivedType(typeof(TubeForm), "tube")]
-public abstract record Form
+public abstract record Form : Skin
 {
-    /// <summary>面の色（いちばん明るく見える面の色）</summary>
-    public required string Color { get; init; }
-    /// <summary>材質: metal・wood・leather・cloth・leaf・rock・glass・snow・plain。描き込みと、影の境目の形が決まる。省略すると、形の種類に合う物</summary>
-    public string? Material { get; init; }
-    /// <summary>描き込みの量（0: 少ない、1: 多い）</summary>
-    public double Detail { get; init; } = 0.5;
     /// <summary>左右の崩れ（0: 書いたとおり、1: 大きく崩れる）。傾き・ふくらみの片寄り・肩の高さの違いになる。省略すると、材質が cloth・leather・leaf の free だけが崩れる</summary>
     public double? Asymmetry { get; init; }
     /// <summary>影。省略すると、光の反対側に 1 つ付く。[] なら付けない</summary>
     public List<Shade>? Shades { get; init; }
-    /// <summary>この形の線の色。省略すると、面の色を暗くした色</summary>
-    public string? Ink { get; init; }
-    /// <summary>内側の線の太さ。省略すると、画像全体と同じ。0 なら、外側の線も引かない（床に落ちる影）</summary>
-    public double? Line { get; init; }
-    /// <summary>面の上の模様。書いた順に重ねる</summary>
-    public List<Mark>? Marks { get; init; }
 
-    protected SKColor Base => Palette.Get(Color);
     internal abstract IEnumerable<Face> Faces(Setting setting);
-    /// <summary>material を省略したときの材質</summary>
-    internal virtual string UsualMaterial => "leather";
     /// <summary>asymmetry を省略したときの、左右の崩れ。手で描く自由な形だけが、材質に合わせて崩れる。四角・箱・筒・楕円は、作られた物なので崩れない</summary>
     /// <param name="whole">画像全体に書いた値</param>
     internal virtual double UsualAsymmetry(Surface material, double? whole) => 0;
-    /// <summary>面どうしが前後に重なる形か。重なる形は、面ごとに線まで描き、後ろの面の線が前の面に出ないようにする</summary>
-    internal virtual bool Layered => false;
 
     protected static SKRect BoxOf(double[] box) => box is [var x, var y, > 0 and var w, > 0 and var h] ? SKRect.Create((float)x, (float)y, (float)w, (float)h) : throw new DrawException("box は [左, 上, 横, 縦] です");
-    protected static SKColor ColorOr(string? name, SKColor usual) => name == null ? usual : Palette.Get(name);
     protected static SKPoint Point(double[] p, string name) => p is [var x, var y] ? new((float)x, (float)y) : throw new DrawException($"{name} は [x, y] です");
     protected static SKPoint Mix(SKPoint p, SKPoint q, float t) => new(p.X + (q.X - p.X) * t, p.Y + (q.Y - p.Y) * t);
     /// <summary>省略したときの影</summary>
@@ -195,17 +177,7 @@ public sealed record BoxForm : Form
         // 奥と外側の角だけを丸める。3 つの面が集まる角は、線がきちんと集まる
         var shape = Curve.Of([.. new[] { a, b, c, d }.Select(p => (double[])[p.X, p.Y, name == "top" && p == a ? round : 0])], true);
         Func<SKPoint, SKPoint> place = p => Mix(Mix(a, b, p.X), Mix(d, c, p.X), p.Y);
-        return new(name, shape, color, ShadesOr(), place) { Relief = Rim };
-        // 縁の内側に、もう 1 本の細い線
-        void Rim(Brush brush, Face face)
-        {
-            const double In = 0.08, Out = 1 - In;
-            foreach (var side in new List<double[]>[] { [[In, In], [Out, In]], [[Out, In], [Out, Out]], [[Out, Out], [In, Out]], [[In, Out], [In, In]] })
-            {
-                using var line = Curve.Of(side, false, face.At);
-                brush.Crease(line, 1.9f, Tones.Seam(color));
-            }
-        }
+        return new(name, shape, color, ShadesOr(), place) { Relief = Relief.Frame };
     }
 }
 

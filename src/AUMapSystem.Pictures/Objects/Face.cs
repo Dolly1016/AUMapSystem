@@ -23,6 +23,12 @@ sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade
     public IReadOnlyList<SKPath> Cracks { get; init; } = [];
     /// <summary>面の中の、外形線と同じ太さのままの線（側面の稜線）</summary>
     public IReadOnlyList<SKPath> Edges { get; init; } = [];
+    /// <summary>面の中の、色の違う範囲（立体の影）。書いた順に塗る</summary>
+    public IReadOnlyList<(SKPath Area, SKColor Color)> Tints { get; init; } = [];
+    /// <summary>木目が、面の縦に沿うか（枝・脚・樽）</summary>
+    public bool Upright { get; init; }
+    /// <summary>葉の根元と先（画像の位置）。無ければ、輪郭から決める</summary>
+    public (SKPoint Root, SKPoint Tip)? Axis { get; init; }
     /// <summary>形に固有の凹凸（箱の縁の枠・筒の明暗の帯）</summary>
     public Action<Brush, Face>? Relief { get; init; }
 
@@ -82,8 +88,8 @@ sealed record Face(string Name, SKPath Shape, SKColor Color, IReadOnlyList<Shade
     public (SKPoint Root, SKPoint Tip, float Half) Spine(Side light)
     {
         var points = Rim().Select(r => r.At).ToArray();
-        var (a, b) = points.SelectMany(p => points.Select(q => (p, q))).MaxBy(x => SKPoint.Distance(x.p, x.q));
-        if (a.X * light.X + a.Y * light.Y > b.X * light.X + b.Y * light.Y) (a, b) = (b, a);
+        var (a, b) = Axis ?? points.SelectMany(p => points.Select(q => (p, q))).MaxBy(x => SKPoint.Distance(x.p, x.q));
+        if (Axis == null && a.X * light.X + a.Y * light.Y > b.X * light.X + b.Y * light.Y) (a, b) = (b, a);
         float l = Math.Max(SKPoint.Distance(a, b), 1e-3f);
         return (a, b, points.Max(p => Math.Abs((p.X - a.X) * (b.Y - a.Y) - (p.Y - a.Y) * (b.X - a.X)) / l));
     }

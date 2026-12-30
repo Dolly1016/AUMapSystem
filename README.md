@@ -64,6 +64,7 @@ aumap-render asset D:/Maps/Station --asset 鉄のドア --out door.png   # ド�
 aumap-render build D:/Maps/Station --zip
 aumap-draw console --size 33x23 --color teal --parts screws,bolt --out wiring.png   # コンソールの画像。--hand は形の揺らぎ、--slip は線 1 本ごとのずれ、--detail は傷や影の量。色合いは --contrast など。部品・記号・色は aumap-draw list
 aumap-draw picture wiring.json --out wiring.png     # 細かく決めるときは JSON（見本は aumap-draw samples --out <ディレクトリ>）
+aumap-draw model chair.json --out chair.png          # 立体を組んで描く小物。書ける立体と項目は aumap-draw solids
 aumap-draw object rock.json --out rock.png           # 岩・箱・椅子などの小物。書ける形と項目は aumap-draw forms
 aumap-cli packs                                  # 手元にあるアセットパック（--import <zip> で取り込む）
 aumap-cli translations D:/Maps/Station          # 訳と、訳の無い言語

@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "view": {"turn": -18},
+  "parts": [
+    {"solid": "box", "color": "#5f7484", "size": [86, 44, 40], "at": [0, 0, 0]},
+    {"solid": "box", "color": "#7b92a3", "size": [94, 22, 46], "at": [0, 44, 0], "slope": 14, "marks": [{"mark": "buttons", "on": "top", "area": [0.56, 0.2, 0.38, 0.6]}, {"mark": "screen", "on": "top", "area": [0.06, 0.16, 0.4, 0.68]}]},
+    {"solid": "box", "color": "#6c8393", "size": [80, 40, 12], "at": [0, 60, -16], "marks": [{"mark": "screen", "on": "front", "area": [0.08, 0.12, 0.84, 0.68]}]}
+  ]
+}

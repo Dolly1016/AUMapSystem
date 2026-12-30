@@ -3,7 +3,8 @@ using SkiaSharp;
 namespace AUMapSystem.Draw;
 
 /// <summary>いちばん外側の輪郭。すべての形を 1 つにまとめ、外側の線だけを、同じ太さで描く</summary>
-sealed class Silhouette
+/// <param name="shape">全体の輪郭。省略すると、加えた形をまとめて作る</param>
+sealed class Silhouette(SKPath? shape = null)
 {
     readonly List<(SKPath Shape, SKColor Ink)> parts = [];
 
@@ -12,8 +13,8 @@ sealed class Silhouette
     public void Draw(SKCanvas canvas, float width)
     {
         if (parts.Count == 0 || width <= 0) return;
-        var whole = new SKPath(parts[0].Shape);
-        foreach (var (shape, _) in parts.Skip(1)) whole = whole.Op(shape, SKPathOp.Union) ?? throw new DrawException("形を 1 つにまとめられません。輪郭の点が交わっていないか確かめてください");
+        var whole = shape ?? parts[0].Shape;
+        if (shape == null) foreach (var (part, _) in parts.Skip(1)) whole = whole.Op(part, SKPathOp.Union) ?? throw new DrawException("形を 1 つにまとめられません。輪郭の点が交わっていないか確かめてください");
         var edges = parts.Select(p => Curve.Lines(p.Shape).SelectMany(l => l.Points).ToArray()).ToArray();
         foreach (var (points, _) in Curve.Lines(whole))
         {

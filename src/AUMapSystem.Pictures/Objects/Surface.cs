@@ -20,6 +20,8 @@ abstract class Surface(string name, string description)
     public virtual float Ragged => 0;
     /// <summary>左右の崩れの量（0〜1）を省略したときの値。作られた物は対称、軟らかい物や自然の物は対称でない</summary>
     public virtual float Asymmetry => 0;
+    /// <summary>縁の線や明るい帯のような、作られた物の凹凸が付くか</summary>
+    public virtual bool Embossed => false;
     /// <summary>影の色</summary>
     public virtual SKColor Shade(SKColor color) => Tones.Shade(color);
     public abstract void Paint(Brush brush, Face face);
@@ -38,6 +40,7 @@ abstract class Surface(string name, string description)
 
     sealed class MetalSurface() : Surface("metal", "金属・樹脂。縁の線、手前の縁の細かい光、擦れ。筒には、明暗の帯と長い光の筋")
     {
+        public override bool Embossed => true;
         public override void Paint(Brush brush, Face face)
         {
             var (gleam, seam) = (Tones.Gleam(face.Color), Tones.Seam(face.Color));
@@ -55,6 +58,7 @@ abstract class Surface(string name, string description)
     {
         public override void Paint(Brush brush, Face face)
         {
+            if (face is { Upright: true, Place: { } place }) face = face with { Place = p => place(new(p.Y, p.X)) };
             int planks = Math.Clamp((int)MathF.Round(face.Tall / 15), 2, 6);
             var (seam, grain) = (Tones.Seam(face.Color), Tones.Turned(face.Color));
             for (int i = 0; i < planks; i++)

@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -8,43 +7,18 @@ namespace AUMapSystem.Draw;
 /// 小物 1 つの画像。形（箱・筒など）と特徴（色・光・模様）を書けば、影の形・影の色・外形線は、ゲームの画像の決まりで付く。
 /// 位置は、できあがる画像の画素で、左上が 0
 /// </summary>
-public sealed record ObjectSpec
+public sealed record ObjectSpec : Subject
 {
     /// <summary>画像の横と縦（画素。ゲームでは 100 画素が 1 単位）</summary>
     public required double[] Size { get; init; }
-    /// <summary>プレイヤーが使える物（コンソール・タスク・装置）か。使える物は、いちばん外側の線が黒く太い</summary>
-    public bool Use { get; init; }
-    /// <summary>いちばん外側の線の太さ（画素）。省略すると、使える物は 4、ほかは 2.8。ゲームの画像と同じく、太さは変わらない</summary>
-    public double? Outline { get; init; }
-    /// <summary>外側の線の色。省略すると、使える物は黒、ほかは面の色を暗くした色</summary>
-    public string? Ink { get; init; }
-    /// <summary>内側の線（形と形、面と面の境目）の太さ（画素）</summary>
-    public double Line { get; init; } = 2.3;
-    /// <summary>光の来る側: top・left・right・bottom、または [横, 縦] の向き</summary>
-    public Side Light { get; init; } = Side.Top;
-    /// <summary>手描きらしさ（0: きれいな図形、1: 大きく崩れる）。角の丸みや曲線が不ぞろいになる。縦と横の線は、いつもまっすぐ</summary>
-    public double Hand { get; init; } = 0.4;
     /// <summary>左右の崩れ（0〜1）。free の形すべてに、同じだけ効く。省略すると、形の材質ごとに決まる。軟らかい部分と硬い部分がつながった物では、これを書くと、つなぎ目がずれない</summary>
     public double? Asymmetry { get; init; }
     /// <summary>斜めから見る量（-1〜1。0 なら正面）。縦の線はまっすぐのまま、底や継ぎ目の線が傾く。正の数なら、右が上がる</summary>
     public double Turn { get; init; }
-    /// <summary>崩れ方と筆跡の種。変えると、同じ物の描き方だけが変わる</summary>
-    public int Seed { get; init; } = 1;
     /// <summary>形。後ろにある物から順に書く</summary>
     public required List<Form> Forms { get; init; }
 
-    public static readonly JsonSerializerOptions Json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, AllowOutOfOrderMetadataProperties = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
-        WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
-    public static ObjectSpec Read(string json)
-    {
-        try { return JsonSerializer.Deserialize<ObjectSpec>(json, Json) ?? throw new DrawException("小物の指定が空です"); }
-        catch (JsonException e) { throw new DrawException($"小物の指定を読めません（{e.Path ?? "$"}）。書ける種類と項目は aumap-draw forms で分かります: {e.Message}"); }
-    }
+    public static ObjectSpec Read(string json) => Read<ObjectSpec>(json, "小物", "forms");
 }
 
 /// <summary>向き。JSON では、名前（top など）か [横, 縦]</summary>

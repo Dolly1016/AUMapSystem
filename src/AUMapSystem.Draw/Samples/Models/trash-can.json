@@ -1,0 +1,10 @@
+{
+  "asymmetry": 0.1,
+  "parts": [
+    {"solid": "lathe", "color": "#76858c", "profile": [[20, 0, 1], [26, 52, 0], [28, 52, 0], [28, 58, 0], [24, 58, 0], [22, 10, 0], [0, 10]], "at": [0, 0, 0], "innerColor": "#3a444a"},
+    {"solid": "ball", "color": "#e6e2d6", "size": [20, 18, 20], "at": [-8, 48, 2], "lumps": 0.8, "material": "cloth", "shape": 3},
+    {"solid": "ball", "color": "#b8c4b0", "size": [18, 16, 18], "at": [10, 48, -4], "lumps": 0.8, "material": "cloth", "shape": 5},
+    {"solid": "leaf", "color": "#d9b13c", "material": "leather", "width": 9, "points": [[6, 58, 14], [16, 62, 26], [20, 46, 32]]},
+    {"solid": "pipe", "color": "#d2503c", "points": [[2, 52, -6], [8, 82, -12]], "width": [3]}
+  ]
+}

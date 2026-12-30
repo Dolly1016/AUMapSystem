@@ -1,0 +1,11 @@
+{
+  "view": {"turn": 22},
+  "asymmetry": 0.08,
+  "parts": [
+    {"solid": "ball", "color": "#8c3f4a", "size": [74, 26, 60], "at": [0, 14, 4], "square": 0.6, "material": "leather"},
+    {"solid": "ball", "color": "#7d3541", "size": [80, 66, 26], "at": [0, 18, -26], "square": 0.55},
+    {"solid": "ball", "color": "#7d3541", "size": [24, 44, 66], "at": [-42, 6, 2], "square": 0.6},
+    {"solid": "ball", "color": "#7d3541", "size": [24, 44, 66], "at": [42, 6, 2], "square": 0.6},
+    {"solid": "pipe", "color": "#5a3d2a", "points": [[-38, 8, 28], [-40, 0, 30]], "width": [8], "copies": [[78, 0, 0], [78, 0, -54], [0, 0, -54]]}
+  ]
+}

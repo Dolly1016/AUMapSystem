@@ -1,0 +1,10 @@
+{
+  "view": {"turn": -20},
+  "parts": [
+    {"solid": "ball", "color": "#3f8f8a", "size": [62, 48, 62], "at": [0, 2, 0]},
+    {"solid": "lathe", "color": "#3f8f8a", "profile": [[20, 0], [14, 6], [0, 9]], "at": [0, 46, 0]},
+    {"solid": "ball", "color": "#d9a33c", "size": [11, 11, 11], "at": [0, 53, 0]},
+    {"solid": "pipe", "color": "#3f8f8a", "points": [[26, 18, 0], [42, 26, 0], [46, 46, 0]], "width": [14, 8]},
+    {"solid": "pipe", "color": "#d9a33c", "points": [[-26, 40, 0], [-46, 44, 0], [-46, 20, 0], [-27, 14, 0]], "width": [6]}
+  ]
+}

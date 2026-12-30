@@ -17,6 +17,8 @@ const string Usage = """
                                     --save なら、同じ画像の指定を JSON に書く（細かく直すための始まり）
       aumap-draw picture <指定>.json --out <画像>.png [--preview <画像>.png]    JSON の指定から描く（- なら標準入力）
       aumap-draw object <指定>.json --out <画像>.png [--preview <画像>.png]     小物（岩・箱・椅子など）を、形と色の指定から描く（- なら標準入力）
+      aumap-draw model <指定>.json --out <画像>.png [--turns 4] [--preview <画像>.png]    立体（箱・回転体・3D モデルのファイルなど）を組んで描く。--turns なら、回した向きの画像も並べて描く
+      aumap-draw solids [<種類>]    立体の指定に書ける物と、その項目の説明
       aumap-draw guide              小物を描く手順（最初に読む）
       aumap-draw forms [<種類>]     小物の指定に書ける形・模様と、その項目の説明
       aumap-draw list               部品・記号・色の一覧
@@ -41,6 +43,8 @@ static int Run(string[] args) => args.FirstOrDefault() switch
     "console" => Console(args[1..]),
     "picture" => Picture(args[1..]),
     "object" => Object(args[1..]),
+    "model" => Model(args[1..]),
+    "solids" => Solids(args[1..]),
     "guide" => Guide(args[1..]),
     "forms" => Forms(args[1..]),
     "list" => List(args[1..]),
@@ -87,6 +91,32 @@ static int Object(string[] args)
     var result = Write(image, line);
     result["notes"] = new JsonArray([.. ObjectReview.Of(spec, image).Select(n => (JsonNode?)n)]);
     CommandOutput.Print(result);
+    return ExitCodes.Ok;
+}
+
+static int Model(string[] args)
+{
+    var line = new CommandLine(args, ["--out", "--preview", "--turns"], []);
+    line.AtMost(1);
+    var input = line.Required(0, "立体の指定（JSON）");
+    var spec = ModelSpec.Read(CommandLine.ReadInput(input), input == "-" ? "" : Path.GetDirectoryName(Path.GetFullPath(input))!);
+    int turns = line.Value("--turns") is { } text ? (int)Number(text, "--turns") : 1;
+    if (turns is < 1 or > 36) throw new UsageException("--turns は 1〜36 です");
+    var pictures = Enumerable.Range(0, turns).Select(i => ModelPainter.Draw(spec with { View = spec.View with { Turn = spec.View.Turn + 360.0 * i / turns } })).ToList();
+    var result = Write(turns == 1 ? pictures[0].Image : Preview.Row([.. pictures.Select(p => p.Image)]), line);
+    // アセットの pivot に、そのまま書ける値
+    var (image, origin) = pictures[0];
+    if (turns == 1) result["pivot"] = new JsonArray(Math.Round(origin.X / image.Width, 3), Math.Round(1 - origin.Y / image.Height, 3));
+    result["notes"] = new JsonArray([.. ObjectReview.Of(image).Select(n => (JsonNode?)n)]);
+    CommandOutput.Print(result);
+    return ExitCodes.Ok;
+}
+
+static int Solids(string[] args)
+{
+    var line = new CommandLine(args, [], []);
+    line.AtMost(1);
+    CommandOutput.Print(ObjectReference.DescribeSolids(line.Positional.FirstOrDefault()));
     return ExitCodes.Ok;
 }
 
@@ -138,6 +168,7 @@ static int List(string[] args)
         ["colors"] = new JsonObject(Palette.Names.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
         ["samples"] = new JsonArray(SampleSet.Pictures.Names.Select(k => (JsonNode?)k).ToArray()),
         ["objects"] = new JsonArray(SampleSet.Objects.Names.Select(k => (JsonNode?)k).ToArray()),
+        ["models"] = new JsonArray(SampleSet.Models.Names.Select(k => (JsonNode?)k).ToArray()),
     });
     return ExitCodes.Ok;
 }
@@ -148,7 +179,7 @@ static int Samples(string[] args)
     line.AtMost(0);
     var dir = Path.GetFullPath(line.Value("--out") ?? throw new UsageException("--out を指定してください"));
     var written = new JsonArray();
-    foreach (var set in new[] { SampleSet.Pictures, SampleSet.Objects })
+    foreach (var set in new[] { SampleSet.Pictures, SampleSet.Objects, SampleSet.Models })
         foreach (var name in set.Names)
         {
             WriteText(Path.Combine(dir, name + ".json"), set.Text(name));

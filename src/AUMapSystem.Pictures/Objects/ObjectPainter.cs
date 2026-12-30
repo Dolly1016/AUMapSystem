@@ -12,53 +12,64 @@ static class ObjectPainter
     /// <summary>いちばん外側の線の太さ（画素）。Polus と Airship の 206 枚を測った目安: 飾りは 2.8、使える物は 3.2〜4.2</summary>
     const double Outline = 2.8, UsableOutline = 4;
 
-    public static Rgba8Image Draw(ObjectSpec spec, int detail = Detail)
+    public static Rgba8Image Draw(ObjectSpec spec)
     {
         if (spec.Size is not [>= 1 and <= MaxSize and var w, >= 1 and <= MaxSize and var h]) throw new DrawException($"size は、横と縦の画素（1〜{MaxSize}）です");
-        int width = (int)Math.Ceiling(w), height = (int)Math.Ceiling(h);
-        using var bitmap = new SKBitmap(new SKImageInfo(width * detail, height * detail, SKColorType.Rgba8888, SKAlphaType.Premul));
         if (Math.Abs(spec.Turn) > 1 || spec.Asymmetry is < 0 or > 1 || spec.Forms.Any(f => f.Asymmetry is < 0 or > 1)) throw new DrawException("turn は -1〜1、asymmetry は 0〜1 です");
-        if (spec.Hand is < 0 or > 1) throw new DrawException("hand は 0〜1 です");
+        var (width, height) = ((int)Math.Ceiling(w), (int)Math.Ceiling(h));
+        var wobble = new Wobble((float)spec.Hand, spec.Seed);
+        var pieces = spec.Forms.Index().Select(f => Pose(spec, f.Item, SeedOf(spec, f.Index), wobble)).ToList();
+        return Paint(spec, width, height, [.. pieces.Select(p => p.Piece)], before: canvas => Fit(canvas, SKRect.Create(width, height), pieces, LineOf(spec)));
+    }
+
+    /// <summary>形や立体の種。1 つの画像の中では、どれも違う</summary>
+    public static int SeedOf(Subject subject, int index) => subject.Seed * 101 + index;
+    /// <summary>いちばん外側の線の太さ</summary>
+    public static float LineOf(Subject subject) => (float)(subject.Outline ?? (subject.Use ? UsableOutline : Outline));
+
+    /// <param name="whole">全体の輪郭。省略すると、面をまとめて作る</param>
+    /// <param name="before">形より先にする事（全体の位置を直す・床の影を描く）</param>
+    public static Rgba8Image Paint(Subject subject, int width, int height, IReadOnlyList<Piece> pieces, SKPath? whole = null, Action<SKCanvas>? before = null)
+    {
+        if (subject.Hand is < 0 or > 1) throw new DrawException("hand は 0〜1 です");
+        using var bitmap = new SKBitmap(new SKImageInfo(width * Detail, height * Detail, SKColorType.Rgba8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(bitmap))
         {
             canvas.Clear(SKColors.Transparent);
-            canvas.Scale(detail);
-            var wobble = new Wobble((float)spec.Hand, spec.Seed);
-            var silhouette = new Silhouette();
-            float outline = (float)(spec.Outline ?? (spec.Use ? UsableOutline : Outline));
-            var pieces = spec.Forms.Index().Select(f => Pose(spec, f.Item, spec.Seed * 101 + f.Index, wobble)).ToList();
-            Fit(canvas, SKRect.Create(width, height), pieces, outline);
-            foreach (var piece in pieces) Draw(canvas, spec, piece, silhouette);
-            silhouette.Draw(canvas, outline);
+            canvas.Scale(Detail);
+            var silhouette = new Silhouette(whole);
+            before?.Invoke(canvas);
+            foreach (var piece in pieces) Draw(canvas, subject, piece, silhouette);
+            silhouette.Draw(canvas, LineOf(subject));
         }
-        return Seal(Shrink(bitmap, detail));
+        return Seal(Shrink(bitmap, Detail));
     }
 
-    /// <summary>形 1 つと、姿勢を決めた面</summary>
+    /// <summary>姿勢を決めた形</summary>
     /// <param name="Drawn">書いたとおりの形の範囲（姿勢を崩す前）</param>
-    sealed record Piece(Form Form, int Seed, List<Face> Faces, SKRect Drawn);
+    sealed record Posed(Piece Piece, SKRect Drawn);
 
-    public static Surface MaterialOf(Form form) => Surface.Get(form.Material ?? form.UsualMaterial);
+    public static Surface MaterialOf(Skin skin) => Surface.Get(skin.Material ?? skin.UsualMaterial);
 
-    static Piece Pose(ObjectSpec spec, Form form, int seed, Wobble wobble)
+    static Posed Pose(ObjectSpec spec, Form form, int seed, Wobble wobble)
     {
         var posture = new Posture(SKRect.Create((float)spec.Size[0], (float)spec.Size[1]), (float)(form.Asymmetry ?? form.UsualAsymmetry(MaterialOf(form), spec.Asymmetry)), (float)spec.Turn, spec.Seed);
         var faces = form.Faces(new(spec.Light, (float)spec.Hand, new Random(seed))).ToList();
-        return new(form, seed, [.. faces.Select(face => face with
+        return new(new(form, seed, [.. faces.Select(face => face with
         {
             Shape = wobble.Of(posture.Of(face.Shape)), Posture = posture, Cracks = [.. face.Cracks.Select(posture.Of)], Edges = [.. face.Edges.Select(posture.Of)],
-        })], faces.Select(f => f.Shape.TightBounds).Aggregate(SKRect.Union));
+        })]), faces.Select(f => f.Shape.TightBounds).Aggregate(SKRect.Union));
     }
 
     /// <summary>姿勢を崩したせいで画像からはみ出す形があれば、全体をずらし、足りなければ縮めて収める。初めから外へ出して書いた形は、そのまま切れる</summary>
-    static void Fit(SKCanvas canvas, SKRect image, List<Piece> pieces, float outline)
+    static void Fit(SKCanvas canvas, SKRect image, List<Posed> pieces, float outline)
     {
         var inside = pieces.Where(p => image.Contains(p.Drawn)).ToList();
         if (inside.Count == 0) return;
         // 線のぼけが切れないよう、端から 1 画素あける
         const float Margin = 1;
         SKRect Lined(IEnumerable<SKRect> boxes) { var all = boxes.Aggregate(SKRect.Union); all.Inflate(outline / 2 + Margin, outline / 2 + Margin); return all; }
-        var (drawn, used) = (Lined(inside.Select(p => p.Drawn)), Lined(inside.SelectMany(p => p.Faces).Select(f => f.Shape.TightBounds)));
+        var (drawn, used) = (Lined(inside.Select(p => p.Drawn)), Lined(inside.SelectMany(p => p.Piece.Faces).Select(f => f.Shape.TightBounds)));
         // 書いたとおりでも線が切れる辺は、切れたままでよい（1 画素に満たない揺れでは動かさない）
         const float Slight = 0.5f;
         bool Beyond(float now, float before, float edge) => now > edge && now > before + Slight;
@@ -69,9 +80,9 @@ static class ObjectPainter
         canvas.Scale(scale);
     }
 
-    static void Draw(SKCanvas canvas, ObjectSpec spec, Piece piece, Silhouette silhouette)
+    static void Draw(SKCanvas canvas, Subject spec, Piece piece, Silhouette silhouette)
     {
-        var (form, seed, faces, _) = piece;
+        var (form, seed, faces) = piece;
         if (form.Detail is < 0 or > 1) throw new DrawException("detail は 0〜1 です");
         // 真上からの光でも、つやは左右のどちらかへ寄る
         var shine = spec.Light.X != 0 ? spec.Light : new Side(spec.Seed % 2 == 0 ? -0.75 : 0.75, spec.Light.Y);
@@ -90,6 +101,7 @@ static class ObjectPainter
             canvas.Save();
             canvas.ClipPath(face.Shape, SKClipOperation.Intersect, true);
             foreach (var shade in face.Shades) Shadow(canvas, face, shade, spec.Light, surface, brush);
+            foreach (var tint in face.Tints) brush.Fill(tint.Area, tint.Color);
             if (form.Detail > 0) face.Relief?.Invoke(brush, face);
             surface.Paint(brush, face);
             foreach (var mark in (form.Marks ?? []).Where(m => m.On == face.Name)) mark.Draw(canvas, face, brush);

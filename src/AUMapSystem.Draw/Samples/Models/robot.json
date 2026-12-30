@@ -1,0 +1,15 @@
+{
+  "view": {"turn": 24},
+  "parts": [
+    {"solid": "ball", "color": "#d9dde0", "size": [54, 48, 46], "at": [0, 26, 0], "square": 0.35, "material": "metal"},
+    {"solid": "ball", "color": "#c8ced2", "size": [46, 34, 40], "at": [0, 76, 0], "square": 0.5, "material": "metal"},
+    {"solid": "ball", "color": "#2b3a44", "size": [36, 18, 10], "at": [0, 84, 17], "square": 0.6, "material": "glass"},
+    {"solid": "pipe", "color": "#8b969e", "points": [[-26, 60, 0], [-42, 48, 6], [-38, 30, 16]], "width": [10]},
+    {"solid": "pipe", "color": "#8b969e", "points": [[26, 60, 0], [44, 66, 8], [50, 86, 14]], "width": [10]},
+    {"solid": "ball", "color": "#e0913a", "size": [16, 16, 16], "at": [-38, 18, 18]},
+    {"solid": "ball", "color": "#e0913a", "size": [16, 16, 16], "at": [51, 84, 15]},
+    {"solid": "lathe", "color": "#6d7880", "profile": [[20, 0, 1], [24, 6], [20, 14], [12, 26]], "at": [0, 0, 0]},
+    {"solid": "pipe", "color": "#6d7880", "points": [[8, 108, 0], [12, 124, -2]], "width": [3.5]},
+    {"solid": "ball", "color": "#d2503c", "size": [10, 10, 10], "at": [12, 121, -2]}
+  ]
+}

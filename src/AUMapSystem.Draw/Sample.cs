@@ -9,6 +9,8 @@ sealed record SampleSet(string Prefix, Func<string, Rgba8Image> Draw)
     public static readonly SampleSet Pictures = new("Samples/", text => Painter.Draw(PictureSpec.Read(text)));
     /// <summary>小物（object で描く物）</summary>
     public static readonly SampleSet Objects = new("Objects/", text => ObjectPainter.Draw(ObjectSpec.Read(text)));
+    /// <summary>立体から描く小物（model で描く物）</summary>
+    public static readonly SampleSet Models = new("Models/", text => ModelPainter.Draw(ModelSpec.Read(text)).Image);
 
     public IReadOnlyList<string> Names { get; } =
         typeof(SampleSet).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(Prefix)).Select(n => n[Prefix.Length..]).Order(StringComparer.Ordinal).ToList();
@@ -25,6 +27,20 @@ static class Preview
 {
     const int Zoom = 8, Around = 2;
     static readonly byte[] Back = [0x6E, 0x86, 0x95];
+
+    /// <summary>下の端をそろえて、横に並べる</summary>
+    public static Rgba8Image Row(IReadOnlyList<Rgba8Image> images)
+    {
+        const int Gap = 12;
+        var to = new Rgba8Image(images.Sum(i => i.Width) + Gap * (images.Count - 1), images.Max(i => i.Height));
+        int left = 0;
+        foreach (var image in images)
+        {
+            for (int y = 0; y < image.Height; y++) Array.Copy(image.Data, y * image.Width * 4, to.Data, ((y + to.Height - image.Height) * to.Width + left) * 4, image.Width * 4);
+            left += image.Width + Gap;
+        }
+        return to;
+    }
 
     public static Rgba8Image Of(Rgba8Image image)
     {

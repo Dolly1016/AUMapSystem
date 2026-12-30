@@ -1,0 +1,11 @@
+{
+  "view": {"turn": 12},
+  "parts": [
+    {"solid": "lathe", "color": "#d79a4a", "profile": [[2, -9], [20, -10], [27, 0], [20, 10], [2, 9]], "at": [0, 42, -6], "rotate": [90, 0, 0]},
+    {"solid": "pipe", "color": "#a9b86a", "points": [[-48, 3, 0], [-20, 6, 0], [10, 8, 0], [36, 10, 0], [43, 30, 0], [46, 44, 0]], "width": [5, 14, 16, 18, 16, 18], "round": true, "join": "s", "material": "leather"},
+    {"solid": "pipe", "color": "#a9b86a", "points": [[42, 44, 4], [46, 62, 8]], "width": [3.5]},
+    {"solid": "pipe", "color": "#a9b86a", "points": [[46, 44, -3], [56, 60, -6]], "width": [3.5]},
+    {"solid": "ball", "color": "#f0ede0", "size": [9, 9, 9], "at": [46, 60, 8]},
+    {"solid": "ball", "color": "#f0ede0", "size": [9, 9, 9], "at": [56, 58, -6]}
+  ]
+}

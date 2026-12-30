@@ -1,0 +1,14 @@
+{
+  "view": {"turn": 16},
+  "asymmetry": 0.1,
+  "parts": [
+    {"solid": "box", "color": "#8f959a", "size": [66, 18, 56], "at": [0, 0, 0], "material": "rock"},
+    {"solid": "box", "color": "#a4aaae", "size": [54, 10, 44], "at": [0, 18, 0], "material": "rock"},
+    {"solid": "lathe", "color": "#9ba1a6", "profile": [[22, 0], [19, 10], [13, 30], [17, 46], [15, 54], [6, 60], [6, 66]], "at": [0, 28, 0], "material": "rock", "join": "s"},
+    {"solid": "ball", "color": "#9ba1a6", "size": [23, 28, 24], "at": [1, 88, 3], "material": "rock", "join": "s"},
+    {"solid": "ball", "color": "#9ba1a6", "size": [8, 8, 8], "at": [2, 97, 15], "material": "rock", "join": "s"},
+    {"solid": "pipe", "color": "#9ba1a6", "points": [[-14, 78, 0], [-29, 62, 6], [-13, 46, 14]], "width": [13, 11, 8], "round": true, "material": "rock", "join": "s"},
+    {"solid": "pipe", "color": "#9ba1a6", "points": [[14, 78, 0], [31, 92, 4], [28, 118, 8]], "width": [13, 11, 8], "round": true, "material": "rock", "join": "s"},
+    {"solid": "ball", "color": "#d9c06a", "size": [18, 18, 18], "at": [28, 118, 8], "material": "glass"}
+  ]
+}

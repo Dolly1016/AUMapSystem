@@ -13,14 +13,21 @@ static class ObjectReview
     /// <summary>同じ色と見なす、となりの画素との差</summary>
     const int Same = 4;
 
-    public static IReadOnlyList<string> Of(ObjectSpec spec, Rgba8Image image)
+    public static List<string> Of(ObjectSpec spec, Rgba8Image image)
+    {
+        var notes = Of(image);
+        if (spec.Asymmetry == null && spec.Forms.Any(f => SoftBody(spec, f)) && Mismatch(image) < Symmetric)
+            notes.Add("軟らかい物か自然の物が、左右対称に見えます。輪郭を片側ずつ違う形にするか、asymmetry を大きくしてください");
+        return notes;
+    }
+
+    /// <summary>描き方によらない点検</summary>
+    public static List<string> Of(Rgba8Image image)
     {
         var notes = new List<string>();
         if (Cut(image) is { Length: > 0 } sides) notes.Add($"{sides}の端で、形が切れています。形をずらすか、size を大きくしてください");
         double plain = LargestPlain(image);
         if (plain > Plain) notes.Add($"何も描かれていない 1 色の面が、全体の {plain:P0} あります（ゲームの画像の 9 割は {Usual:P0} 以下）。部品や線を足すか、形を分けてください");
-        if (spec.Asymmetry == null && spec.Forms.Any(f => SoftBody(spec, f)) && Mismatch(image) < Symmetric)
-            notes.Add("軟らかい物か自然の物が、左右対称に見えます。輪郭を片側ずつ違う形にするか、asymmetry を大きくしてください");
         return notes;
     }
 

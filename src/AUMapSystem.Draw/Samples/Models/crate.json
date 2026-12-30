@@ -1,0 +1,8 @@
+{
+  "view": {"turn": 30},
+  "parts": [
+    {"solid": "box", "color": "#b98a52", "size": [70, 54, 60], "at": [0, 0, 0], "material": "wood"},
+    {"solid": "ball", "color": "#d2503c", "size": [22, 22, 22], "at": [-12, 54, 4]},
+    {"solid": "ball", "color": "#d9a33c", "size": [20, 20, 20], "at": [12, 54, 10]}
+  ]
+}
