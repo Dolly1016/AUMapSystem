@@ -13,7 +13,8 @@ namespace AUMapSystem.Drawing;
 ///   3. 接続したドアは、手前の建物だけが出す（奥の建物は通行口だけ。ゲームのドアは 1 つ）
 ///   4. 背景と、屋外のオブジェクト
 ///   5. ミニマップと、ゲームの部屋
-///   6. タスク・音・マップ定義・目録（MapManifest.json）
+///   6. ゲーム用の当たり判定と影の線（ColliderBuilder）
+///   7. タスク・音・マップ定義・目録（MapManifest.json）
 /// ファイルに書くのは OutputFiles
 /// </summary>
 public sealed class MapBuilder
@@ -21,7 +22,6 @@ public sealed class MapBuilder
     public const double ZBase = MapLayout.ZBase, ZStep = MapLayout.ZStep;
     /// <summary>屋外のオブジェクトの出力の名前</summary>
     public const string OutdoorId = "Outdoor";
-    static readonly double[] DefaultGround = { -15, -10, 15, 10 };
 
     readonly MapProject project;
     readonly DiagnosticLog diags;
@@ -62,7 +62,7 @@ public sealed class MapBuilder
         double zMax = objects.Select(Z).DefaultIfEmpty(ZBase).Max(), outdoorZ = zMax + ZStep / 2;   // 屋外の背面の物は、背景より手前、建物より奥
         var meshes = MeshBuilder.Backgrounds(project, zMax + ZStep, ZStep, diags, buildingArea, AUMapSystem.Geometry.Shapes.Union(rooms.Values.SelectMany(r => r.Windows.Where(w => w.Partition == null).Select(w => w.Area).Concat(r.Ceilings.Where(c => c.Ceiling.Window != null).Select(c => c.Area.Difference(c.Ledge(c.Ceiling.Ledge ?? 0)))))));
         var outdoor = BuildOutdoor(outdoorZ);
-        var ground = project.Map.Ground?.Rect ?? DefaultGround;
+        var ground = MapExtent.Of(project, Of(BuiltObject.Room), meshes, outdoor);
         var passages = Of(BuiltObject.Room).OrderBy(o => corridorIds.Contains(o.Id) ? 0 : 1).ToList();   // ミニマップは通路を先に、部屋を後に塗る（部屋が上）
         var minimap = BuildMinimap(passages, meshes, ground);
         var pieces = MapRooms.Pieces(project, rooms, corridorIds);
@@ -88,8 +88,9 @@ public sealed class MapBuilder
         objects.AddRange(meshes);
         objects.AddRange(overlays);
         if (outdoor != null) objects.Add(outdoor);
+        var colliders = new Lazy<JsonObject>(new ColliderBuilder(project, objects.Select(o => o.Output).ToList(), [.. rooms.Values.Select(r => r.F), outdoorArea]).Output);
         return new MapBuildResult(objects, minimap, minimapRooms, definition, Manifest(minimap, minimapRooms, ground, vents, transports, mechanisms, sabotages, tasks, sounds, scenery, sceneryImages.Game, soundFiles.Keys.Concat(sceneryImages.Files.Keys), definition),
-            MapRooms.Output(roomShapes, minimapRooms), rooms, pieces, roomShapes, objectImages, soundFiles, sceneryImages.Shown, sceneryImages.Files, buttons, doorSystems.Doors());
+            MapRooms.Output(roomShapes, minimapRooms), rooms, pieces, roomShapes, objectImages, soundFiles, sceneryImages.Shown, sceneryImages.Files, buttons, doorSystems.Doors(), colliders);
     }
 
     IEnumerable<BuiltObject> Of(string kind) => objects.Where(o => o.Kind == kind);
@@ -254,7 +255,7 @@ public sealed class MapBuilder
             files.Add(o.Id + ".json");
             if (o.ImageFile is { } img) files.Add(img);
         }
-        files.AddRange([minimap.Name + ".json", minimap.Name + ".png", MapRooms.File]);
+        files.AddRange([ColliderBuilder.File, minimap.Name + ".json", minimap.Name + ".png", MapRooms.File]);
         files.AddRange(minimapRooms.WithImage().Select(p => p.File));
         var gameImages = new SortedDictionary<string, JsonObject>(sceneryGame, StringComparer.Ordinal);
         foreach (var i in objectImages.Values.Where(i => i.IsGame))
@@ -278,6 +279,7 @@ public sealed class MapBuilder
             },
             ["objects"] = new JsonArray(ordered.Select(o => (JsonNode)new JsonObject { ["file"] = o.Id + ".json", ["kind"] = o.Kind }).ToArray()),
         };
+        manifest["colliders"] = ColliderBuilder.File;
         if (vents != null) manifest["vents"] = vents;
         if (transports != null) manifest["transports"] = transports;
         if (doorSystems != null) manifest["doorSystems"] = doorSystems;
@@ -296,19 +298,22 @@ public sealed class MapBuilder
 
     /// <summary>
     /// 目録の ground: rect と、書いてあれば床（floor: {"colors", "tile"}）と周りの壁（wall: {"color", "thickness"}）。
-    /// null を書いたら null（プラグインは描かない）。書かなければ、空の見えるマップ（sky）では null、ほかでは項目を出さない（プラグインの設定の色）
+    /// null を書いたら null（プラグインは描かない）。書かなければ、空の見えるマップ（sky）では null、ほかでは項目を出さない（プラグインの設定の色）。
+    /// マップに ground が無ければ null（床も囲いも作らない）。ground の rect が無ければ open（床だけで、囲いを作らない）
     /// </summary>
-    static JsonObject GroundOutput(GroundSpec? g, double[] rect, bool sky)
+    static JsonObject? GroundOutput(GroundSpec? g, double[] rect, bool sky)
     {
+        if (g == null || g.Rect == null && g.Floor.Value == null) return null;
         var o = new JsonObject { ["rect"] = new JsonArray(rect.Select(x => (JsonNode)x).ToArray()) };
-        if (g?.Floor is { IsSet: true } f)
+        if (g.Rect == null) o["open"] = true;
+        if (g.Floor is { IsSet: true } f)
             o["floor"] = f.Value == null ? null : new JsonObject
             {
                 ["colors"] = new JsonArray((f.Value.Colors ?? new()).Select(c => (JsonNode)c).ToArray()),
                 ["tile"] = f.Value.Tile ?? 1.0,
             };
         else if (sky) o["floor"] = null;
-        if (g?.Wall is { IsSet: true } w)
+        if (g.Wall is { IsSet: true } w)
             o["wall"] = w.Value == null ? null : new JsonObject { ["color"] = w.Value.Color, ["thickness"] = w.Value.Thickness ?? 0.5 };
         else if (sky) o["wall"] = null;
         return o;

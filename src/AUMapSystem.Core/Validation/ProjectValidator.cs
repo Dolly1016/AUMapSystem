@@ -16,7 +16,7 @@ public static class ProjectValidator
         MapValidator.Settings(map);
         foreach (var building in p.Buildings.Values) new BuildingValidator(map, building).Validate();
         new ObjectValidator(map, outdoor: true).Validate(p.Map.Objects);
-        MapValidator.Tasks(map);
+        TaskValidator.Validate(map);
         DeviceValidator.Validate(map);
         TransportValidator.Validate(p, map.File, d);
     }

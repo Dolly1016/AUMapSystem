@@ -8,6 +8,8 @@ public enum Severity { Error, Warning, Info }
 public sealed class DiagnosticAttribute(Severity severity) : Attribute
 {
     public Severity Severity { get; } = severity;
+    /// <summary>作っている途中に出るエラー（先にタスクを足して、後からコンソールを置くときなど）。編集の操作は断らず、書き出すときに断る</summary>
+    public bool Unfinished { get; init; }
 }
 
 /// <summary>
@@ -200,6 +202,7 @@ public enum DiagnosticCode
     [Diagnostic(Severity.Warning)] CameraNoMonitor = 2625,
     [Diagnostic(Severity.Warning)] ObjectModelMissing = 2626,
     [Diagnostic(Severity.Info)] ObjectModelUnfinished = 2627,
+    [Diagnostic(Severity.Warning)] ConsoleTaskUnused = 2628,
 
     // ---- 27xx ベント
     [Diagnostic(Severity.Error)] VentStyleUnknown = 2701,
@@ -296,10 +299,11 @@ public enum DiagnosticCode
     // ---- 82xx タスク
     [Diagnostic(Severity.Warning)] TaskDuplicate = 8201,
     [Diagnostic(Severity.Error)] TaskStartAtUnknown = 8202,
-    [Diagnostic(Severity.Error)] TaskNoConsole = 8203,
-    [Diagnostic(Severity.Error)] TaskTooFewConsoles = 8204,
+    [Diagnostic(Severity.Error, Unfinished = true)] TaskNoConsole = 8203,
+    [Diagnostic(Severity.Error, Unfinished = true)] TaskTooFewConsoles = 8204,
     [Diagnostic(Severity.Error)] TaskDefinitionInvalid = 8205,
     [Diagnostic(Severity.Warning)] TaskListEmpty = 8206,
+    [Diagnostic(Severity.Error, Unfinished = true)] TaskConsoleMismatch = 8207,
 
     // ---- 83xx 背景メッシュ（.aumap の backgrounds と style.wall.massHoles）
     [Diagnostic(Severity.Error)] BackgroundIdDuplicate = 8301,

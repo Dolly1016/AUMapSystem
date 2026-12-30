@@ -761,6 +761,11 @@
       "message": "タスクの種類 {taskType} は、ゲームにもマップデータにもありません",
       "detail": "コンソールの taskTypes と validTasks[].taskType には、ゲームの TaskTypes の名前か、マップデータ（definition.taskTypes）で追加した名前を書きます。"
     },
+    "ConsoleTaskUnused": {
+      "title": "マップのタスクに無いコンソール",
+      "message": "コンソール「{name}」が受け付けるタスク（{tasks}）が、マップのタスクにありません",
+      "detail": "ゲームでは使えないコンソールになります。マップのタスクに足すか、コンソールの設定を消してください。"
+    },
     "ConsoleNoTasks": {
       "title": "タスクを受け付けないコンソール",
       "message": "コンソール「{id}」は、どのタスクも受け付けません（taskTypes も validTasks もありません）",
@@ -1045,6 +1050,11 @@
       "title": "タスクを受け付けるコンソールが無い",
       "message": "タスク {task}（{taskType}）を受け付けるコンソールが、マップにありません",
       "detail": "タスクは、その種類（taskTypes か validTasks）を受け付けるコンソールが無いと、ゲームで配ったときに止まります。コンソールを置くか、タスクを表から外してください。"
+    },
+    "TaskConsoleMismatch": {
+      "title": "タスクに合うコンソールが無い",
+      "message": "タスク {task}（{taskType}）に必要なコンソールがありません: {need}",
+      "detail": "ゲームがコンソールを探す決まりは、タスクごとに違います。種類が同じコンソールを置いても、書き方・番号・部屋が合わなければ見つかりません。見つからないと、タスクを配られた人の地図が開かなくなるなど、試合の途中で止まります。"
     },
     "TaskTooFewConsoles": {
       "title": "タスクのコンソールが足りない",

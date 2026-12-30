@@ -103,11 +103,7 @@ public static class MapSystems
     /// <summary>オブジェクトのコンソールが受け付けるタスクの種類（コンソールでなければ空）</summary>
     public static IReadOnlyList<string> TaskTypes(MapProject p, PlacedObject o)
     {
-        if (o.Console is not { } c) return [];
-        var usual = ObjectInfo.Of(p, o)?.Def["console"] as System.Text.Json.Nodes.JsonObject;
-        var own = c.TaskTypes ?? (usual?["taskTypes"] as System.Text.Json.Nodes.JsonArray)?.Select(x => (string)x!) ?? [];
-        var steps = c.ValidTasks?.Select(v => v.TaskType) ?? (usual?["validTasks"] as System.Text.Json.Nodes.JsonArray)?.Select(x => (string)x!["taskType"]!) ?? [];
-        return own.Concat(steps).Distinct().ToList();
+        return ConsoleUse.Of(p, o) is { } use ? use.TaskTypes.Concat(use.Steps.Select(s => s.TaskType)).Distinct().ToList() : [];
     }
 
     static List<SystemPart> Consoles(MapProject p, string? type) => type == null ? [] :

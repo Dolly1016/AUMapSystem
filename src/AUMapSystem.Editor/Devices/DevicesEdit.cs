@@ -35,9 +35,7 @@ public sealed class DevicesEdit(MapProject project) : PendingEdit("devices", pro
         foreach (var host in ObjectHost.All(Project))
             foreach (var o in host.Objects)
             {
-                if (o.Console is not { } c) continue;
-                var usual = ObjectInfo.Of(Project, o)?.Def["console"] as JsonObject;
-                var types = (c.TaskTypes ?? (usual?["taskTypes"] as JsonArray)?.Select(x => (string)x!) ?? []).Concat(c.ValidTasks?.Select(v => v.TaskType) ?? (usual?["validTasks"] as JsonArray)?.Select(x => (string)x!["taskType"]!) ?? []).Distinct().ToList();
+                var types = MapSystems.TaskTypes(Project, o);
                 if (types.Contains(type)) outp.Add(new PlacedConsole($"{host.Name} {Named.ObjectLabel(Project, o)}", o.At.Place(host.Origin), types));
             }
         return outp;

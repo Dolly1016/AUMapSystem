@@ -39,9 +39,10 @@ public static class OutputFiles
     {
         foreach (var o in r.Objects)
         {
-            yield return (o.Id + ".json", () => Json(o.Output));
+            yield return (o.Id + ".json", () => Json(WithoutLines(o.Output)));
             if (o.Image != null && o.ImageFile is { } img) yield return (img, () => o.Png ?? EdgeBleed.Png(o.Image));
         }
+        yield return (ColliderBuilder.File, () => Json(r.Colliders.Value));
         yield return (r.Minimap.Name + ".json", () => Json(r.Minimap.Output));
         yield return (MapRooms.File, () => Json(r.RoomsOutput));
         yield return (r.Minimap.Name + ".png", () => EdgeBleed.Png(r.Minimap.Image));
@@ -52,6 +53,15 @@ public static class OutputFiles
         foreach (var (name, bytes) in r.SoundFiles) yield return (name, () => bytes);
         foreach (var (name, image) in r.SceneryFiles) yield return (name, () => EdgeBleed.Png(image));
         yield return (ManifestFile, () => Json(r.Manifest));   // 目録は最後に
+    }
+
+    /// <summary>当たり判定と影の線は、マップ全体の物（ColliderBuilder）だけを書く</summary>
+    static JsonObject WithoutLines(JsonObject output)
+    {
+        var o = output.DeepClone().AsObject();
+        foreach (var key in new[] { "walls", "shadows" })
+            if (o.ContainsKey(key)) o[key] = new JsonArray();
+        return o;
     }
 
     static byte[] Json(JsonNode node) => Encoding.UTF8.GetBytes(CanonicalJson.Write(node));

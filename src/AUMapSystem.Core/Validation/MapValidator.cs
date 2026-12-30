@@ -115,7 +115,7 @@ static class MapValidator
         }
     }
 
-    /// <summary>スポーン地点: 半径と、どの人数でも並ぶ位置が地面（ground.rect）の中か</summary>
+    /// <summary>スポーン地点: 半径と、どの人数でも並ぶ位置が地面（書いてあれば ground.rect）の中か</summary>
     static void Spawn(FileCheck c)
     {
         var map = c.Project.Map;
@@ -124,7 +124,7 @@ static class MapValidator
             c.Add(DiagnosticCode.SpawnRadiusInvalid, "/spawn/radius", new { value = spawn.Radius });
             return;
         }
-        var ground = (map.Ground ?? new GroundSpec()).Rect;
+        if (map.Ground?.Rect is not { } ground) return;   // 地面を書いていなければ、範囲はマップに合わせて広がる
         bool Outside(WorldPoint q) => ground.Length < 4 || q.X < ground[0] || q.Y < ground[1] || q.X > ground[2] || q.Y > ground[3];
         foreach (var (key, pointer, name) in new[] { (Spawns.InitialKey, "/spawn/center", "spawn.initial"), (Spawns.MeetingKey, map.Spawn?.Meeting != null ? "/spawn/meeting" : "/spawn/center", "spawn.meeting") })
         {
@@ -132,31 +132,5 @@ static class MapValidator
             int players = Enumerable.Range(1, Spawns.MaxPlayers).FirstOrDefault(n => Spawns.Positions(center, Spawns.Radius(map), n).Any(Outside));
             if (players > 0) c.Add(DiagnosticCode.SpawnOutsideGround, pointer, new { spawn = UiText.T(name), players });
         }
-    }
-
-    // ---------------------------------------------------------------- タスク
-
-    public static void Tasks(FileCheck c)
-    {
-        var p = c.Project;
-        (List<TaskRef>? List, string Key)[] lists = [(p.Map.Tasks?.Common, "common"), (p.Map.Tasks?.Long, "long"), (p.Map.Tasks?.Short, "short")];
-        var seen = new HashSet<string>();
-        foreach (var (list, key) in lists)
-            foreach (var (i, t) in (list ?? new()).Index())
-            {
-                string ptr = $"/tasks/{key}/{i}";
-                c.Asset(t.Task, AssetKind.Task.Section, ptr);
-                c.Asset(t.Minigame, MinigameInfo.Section, ptr);
-                c.TaskType(t.TaskType, ptr);
-                if (t.TaskType != null && p.AssetType(AssetKind.Task.Section, t.Task)?.Def["taskType"]?.ToString() is { } original && original != t.TaskType && GameTypes.FixedTaskTypes.Contains(original))
-                    c.Add(DiagnosticCode.TaskTypeFixed, ptr, new { task = t.Task, taskType = t.TaskType, original });
-                if (!seen.Add(Names.Normalize(t.Task) + "|" + t.TaskType)) c.Add(DiagnosticCode.TaskDuplicate, ptr, new { task = t.Task });
-                if (t.StartAt != null && !GameTypes.SystemTypes.Contains(t.StartAt) && p.Map.Definition?.SystemTypes?.Any(x => x.Name == t.StartAt) != true)
-                    c.Add(DiagnosticCode.TaskStartAtUnknown, ptr, new { task = t.Task, startAt = t.StartAt });
-            }
-        if (seen.Count == 0) return;
-        // タスクを使うマップなのに、1 つも無い種類
-        foreach (var (list, key) in lists)
-            if (list is not { Count: > 0 }) c.Add(DiagnosticCode.TaskListEmpty, "/tasks", new { list = UiText.T("task.list." + key) });
     }
 }

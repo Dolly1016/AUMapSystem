@@ -100,24 +100,25 @@ public sealed class MapImage
     /// <summary>描く物がすべて入る範囲: 地面・背景・建物・スポーン地点（この外は、何も無い所の色だけ）</summary>
     public static WorldRect WholeView(MapProject project, MapBuildResult result)
     {
-        var g = result.Manifest["ground"]!["rect"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
-        return result.Objects.Where(o => o.Kind != BuiltObject.Outdoor).Select(o => o.Kind == BuiltObject.Mesh ? MeshBounds(o.Output) : Bounds(o.Output)).OfType<WorldRect>().Aggregate(new WorldRect(g[0], g[1], g[2], g[3]).Union(DefaultView(project, result)), (a, b) => a.Union(b));
+        var view = DefaultView(project, result);
+        if (result.Manifest["ground"]?["rect"]?.AsArray().Select(v => v!.GetValue<double>()).ToArray() is { } g) view = view.Union(new WorldRect(g[0], g[1], g[2], g[3]));
+        return result.Objects.Where(o => o.Kind != BuiltObject.Outdoor).Select(o => o.Kind == BuiltObject.Mesh ? MeshBounds(o.Output) : Bounds(o.Output)).OfType<WorldRect>().Aggregate(view, (a, b) => a.Union(b));
     }
 
-    static WorldRect? MeshBounds(JsonObject o)
+    internal static WorldRect? MeshBounds(JsonObject o)
     {
         var points = o["parts"]!.AsArray().SelectMany(p => p!["vertices"]!.AsArray()).Select(v => Point(v!)).ToList();
         return points.Count == 0 ? null : new WorldRect(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
     }
 
-    static WorldRect Bounds(JsonObject o)
+    internal static WorldRect Bounds(JsonObject o)
     {
         var (x, y) = Point(o["min"]!);
         var (w, h) = Point(o["size"]!);
         return new WorldRect(x, y, x + w, y + h);
     }
 
-    static (double X, double Y) Point(JsonNode n) => (n[0]!.GetValue<double>(), n[1]!.GetValue<double>());
+    internal static (double X, double Y) Point(JsonNode n) => (n[0]!.GetValue<double>(), n[1]!.GetValue<double>());
 
     /// <summary>地面を描かなければ、何も無い所は透明。hidden は描かない物（BuiltObject.Id）</summary>
     public static Rgba8Image Draw(MapProject project, MapBuildResult result, GameData game, WorldRect view, double ppu, MapOverlays overlays, MapParts parts = MapParts.All, IReadOnlySet<string>? hidden = null, double? time = null, WorldPoint? camera = null, bool washing = false, Viewer? viewer = null)
@@ -297,7 +298,7 @@ public sealed class MapImage
 
     void DrawGround()
     {
-        var ground = result.Manifest["ground"]!;
+        if (result.Manifest["ground"] is not { } ground) return;
         var r = ground["rect"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
         if (ground.AsObject().TryGetPropertyValue("floor", out var floor) && floor == null) return;
         var colors = ground["floor"]?["colors"]?.AsArray().Select(c => Color(c!.GetValue<string>())).ToList() ?? [];

@@ -23,6 +23,8 @@ public sealed class DoorSystemBuilder
     const int MaxMazeDoors = 32;
     /// <summary>ドアのすぐ前から、ボタンの位置まで</summary>
     const double ButtonAway = 0.25;
+    /// <summary>閉じたドアの当たり判定から離す量</summary>
+    const double DoorClearance = 0.05;
     /// <summary>煙を出す所の間隔（Polus の除染室は 2.6 × 1.7 に 1 つ）</summary>
     const double SprayStep = 2.4;
 
@@ -113,6 +115,16 @@ public sealed class DoorSystemBuilder
 
     // ---------------------------------------------------------------- 除染室
 
+    /// <summary>
+    /// 横の壁のドアの奥側の点を、閉じたドアの当たり判定（壁の厚み + 高さ）の外へ出す。
+    /// 中にあると、ゲームは「間に物がある」と見て、ボタンを使えなくする
+    /// </summary>
+    static Coordinate ClearOfDoor(DoorInfo d, Coordinate at)
+    {
+        if (d.Kind != DoorKinds.Front || d.Side == "south" || at.Y <= d.Center.Y) return at;
+        return new Coordinate(at.X, Math.Max(at.Y, d.Center.Y + d.Thickness + d.Height + DoorClearance));
+    }
+
     JsonObject? Decontaminate(LoadedBuilding lb, RoomBuildResult shape, G region, RegionItem? item, Decontamination settings)
     {
         string file = lb.Placement.File, name = item?.Id ?? lb.Building.DisplayName;
@@ -137,6 +149,7 @@ public sealed class DoorSystemBuilder
             }
             Mark(o, DoorMechanisms.Decontamination, d.DoorId!);
             var (near, far) = On(region, d.Inside) ? (d.Inside!, d.Outside!) : (d.Outside!, d.Inside!);
+            (near, far) = (ClearOfDoor(d, near), ClearOfDoor(d, far));
             double dx = near.X - far.X, dy = near.Y - far.Y, length = Math.Sqrt(dx * dx + dy * dy);
             (dx, dy) = (dx / length * ButtonAway, dy / length * ButtonAway);
             ends.Add(new JsonObject { ["door"] = d.DoorId, ["inside"] = Pt(near.X + dx, near.Y + dy), ["outside"] = Pt(far.X - dx, far.Y - dy) });

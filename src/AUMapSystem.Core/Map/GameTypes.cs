@@ -3,6 +3,9 @@ namespace AUMapSystem.Core;
 /// <summary>ゲームの SystemTypes / TaskTypes の名前</summary>
 public static class GameTypes
 {
+    /// <summary>段階の数だけ、別々のコンソールを選ぶタスク</summary>
+    public const string FixWiring = "FixWiring", VentCleaning = "VentCleaning";
+
     public static readonly HashSet<string> SystemTypes = new()
     {
         "Hallway", "Storage", "Cafeteria", "Reactor", "UpperEngine", "Nav", "Admin", "Electrical", "LifeSupp", "Shields", "MedBay",

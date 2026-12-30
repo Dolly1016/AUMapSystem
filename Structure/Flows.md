@@ -19,7 +19,7 @@ sequenceDiagram
         Note over C,D: 1 つでもできなければ、何も書かずに終わる（終了コード 1）
     end
     C->>C: 変えた後のファイルを、書かずに読み直して検査
-    alt 新しいエラーが出る（--allow-errors が無い）
+    alt 編集を断るエラーが新しく出る（--allow-errors が無い）
         C-->>U: newErrors（終了コード 1。書かない）
     else
         C->>S: Commit（書く前の中身を残し、まとめて書く）
@@ -290,6 +290,6 @@ flowchart TD
 ```mermaid
 flowchart LR
     corridors["通路の道を決めて<br/>部屋と同じ形にする"] --> rooms["建物<br/>形 → 画像"] --> doors["接続したドアを<br/>1 つにする"] --> backgrounds["背景"] --> minimap["ミニマップと<br/>ゲームの部屋"] --> manifest["タスク・マップ定義<br/>・目録"] --> result(["MapBuildResult"])
-    result -->|"build"| files["OutputFiles → build/output<br/>GameZip → zip"]
+    result -->|"build"| colliders["ColliderBuilder<br/>当たり判定と影の線を<br/>マップ全体でまとめる"] --> files["OutputFiles → build/output<br/>GameZip → zip"]
     result -->|"image"| image["MapImage → PNG 1 枚"]
 ```

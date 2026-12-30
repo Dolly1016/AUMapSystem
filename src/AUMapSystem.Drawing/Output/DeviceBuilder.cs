@@ -38,7 +38,7 @@ public static class DeviceBuilder
             var next = links.Where(l => l.From.Is(v.Ref) || l.To.Is(v.Ref)).Select(l => l.From.Is(v.Ref) ? l.To : l.From)
                 .Select(r => vents.FindIndex(x => x.Ref.Is(r))).Where(k => k >= 0).Distinct().Take(Devices.MaxVentLinks).ToList();
             var (left, right, center, spread) = Arrows(v.At, next.Select(k => (k, vents[k].At)).ToList());
-            consoles.Add(new BuiltConsole(v.Host, v.Object.Id, ["VentCleaning"], [], room ?? "Hallway", v.At));
+            consoles.Add(new BuiltConsole(v.Host, v.Object.Id, ConsoleUse.Vent with { Room = room ?? "Hallway" }, v.At));
             items.Add(new JsonObject
             {
                 ["id"] = i, ["building"] = v.Host.Building, ["name"] = v.Object.Name ?? v.Object.Id, ["at"] = Pt(v.At),
@@ -126,7 +126,7 @@ public static class DeviceBuilder
             outp.Add(o);
         }
         // 復旧にしか使えないのに、そのサボタージュがマップに無いコンソール
-        foreach (var c in consoles.Where(c => c.Output != null && c.TaskTypes.Count > 0 && c.ValidTaskTypes.Count == 0 && c.TaskTypes.All(t => SabotageKind.OfTask(t) is { } k && specs.All(s => s.Kind != k.Id))))
+        foreach (var c in consoles.Where(c => c.Output != null && c.TaskTypes.Count > 0 && c.Use.Steps.Count == 0 && c.TaskTypes.All(t => SabotageKind.OfTask(t) is { } k && specs.All(s => s.Kind != k.Id))))
             diags.Add(DiagnosticCode.SabotageConsoleUnused, c.Host.File, c.Pointer, new { id = c.Id, sabotage = string.Join("・", c.TaskTypes.Select(t => SabotageKind.OfTask(t)!.Name)) });
         return outp.Count > 0 ? outp : null;
     }

@@ -152,6 +152,7 @@
 | AUM2625 | `CameraNoMonitor` | 警告 | カメラを見るモニターがない | カメラ「{id}」を見るモニターがありません |
 | AUM2626 | `ObjectModelMissing` | 警告 | 3D モデルのファイルが無い | オブジェクト「{name}」の 3D モデル {file} がありません |
 | AUM2627 | `ObjectModelUnfinished` | 情報 | 仕上げていない 3D モデル | 3D モデル「{name}」は、まだ仕上げていません |
+| AUM2628 | `ConsoleTaskUnused` | 警告 | マップのタスクに無いコンソール | コンソール「{name}」が受け付けるタスク（{tasks}）が、マップのタスクにありません |
 | AUM2701 | `VentStyleUnknown` | エラー | 知らないベントのタイプ | ベントのタイプ {value} は使えません（skeld か polus） |
 | AUM2702 | `VentLinkMissing` | エラー | つながる先のベントが無い | 「{building}」に、ベント {vent} がありません |
 | AUM2703 | `VentLinkDuplicate` | エラー | ベントのつながりの重複 | ベント「{from}」と「{to}」は、もうつながっているか、同じベントです |
@@ -236,6 +237,7 @@
 | AUM8204 | `TaskTooFewConsoles` | エラー | タスクのコンソールが足りない | タスク {task}（{taskType}）には {need} 個のコンソールが要りますが、{have} 個しかありません |
 | AUM8205 | `TaskDefinitionInvalid` | エラー | タスクのデータの誤り | タスク {task} のデータ（アセットパックの tasks）に {key} がありません |
 | AUM8206 | `TaskListEmpty` | 警告 | タスクの無い種類 | {list}がありません |
+| AUM8207 | `TaskConsoleMismatch` | エラー | タスクに合うコンソールが無い | タスク {task}（{taskType}）に必要なコンソールがありません: {need} |
 | AUM8301 | `BackgroundIdDuplicate` | エラー | 重複した背景の id | 背景の id「{id}」が重複しています |
 | AUM8302 | `ShapeInvalid` | エラー | 形の書き方 | 形を読めません: {error} |
 | AUM8303 | `BackgroundEmpty` | 警告 | 背景が空 | 背景「{id}」は、穴をくり抜くと何も残りません |

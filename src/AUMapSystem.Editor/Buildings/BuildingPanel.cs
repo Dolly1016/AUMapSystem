@@ -619,7 +619,7 @@ public sealed partial class BuildingPanel : ScrollViewer
         sheet.Choice(T("door.opening"), DoorOpeningChoices.Items(UiText.T("door.opening.inherit.room", new { value = UsualDoorOpening(room) })), DoorOpeningChoices.Index(opening),
             i => Apply("door.opening.label", SetDoor(id, ("opening", DoorOpeningChoices.Value(i)))));
         var own = room == null ? null : Rooms.FirstOrDefault(r => Names.Same(r.Id, room));
-        if ((opening ?? own?.DoorOpening ?? Project.Map.DoorOpening) != DoorOpenings.Minigame)
+        if ((opening ?? own?.DoorOpening ?? Project.Map.DoorOpening ?? DoorOpenings.Usual) != DoorOpenings.Minigame)
             sheet.NumberField(T("door.closeSeconds"), seconds, N(own?.DoorCloseSeconds ?? Project.Map.DoorCloseSeconds ?? DoorOpenings.DefaultCloseSeconds),
                 v => { if (DoorOpenings.ValidSeconds(v)) Apply("door.closeSeconds.label", SetDoor(id, ("closeSeconds", v))); else Refresh(); });
         RoomChoice(T("door.room"), [new(T("door.room.auto"))], room, r => Apply("door.room.label", SetDoor(id, ("room", r))));
@@ -630,8 +630,8 @@ public sealed partial class BuildingPanel : ScrollViewer
     {
         var regions = B.Interior?.Regions;
         var ids = room != null ? [room] : (regions?.Items ?? []).Select(i => i.Room.IsSet ? i.Room.Value : regions?.Default?.Room.Value).Append(regions?.Default?.Room.Value).OfType<string>().ToList();
-        var used = ids.Select(id => Rooms.FirstOrDefault(r => Names.Same(r.Id, id))?.DoorOpening ?? Project.Map.DoorOpening ?? DoorOpenings.Auto).Distinct().ToList();
-        return used.Count > 1 ? T("door.opening.byRoom") : DoorOpeningChoices.Name(used is [var one] ? one : Project.Map.DoorOpening ?? DoorOpenings.Auto);
+        var used = ids.Select(id => Rooms.FirstOrDefault(r => Names.Same(r.Id, id))?.DoorOpening ?? Project.Map.DoorOpening ?? DoorOpenings.Usual).Distinct().ToList();
+        return used.Count > 1 ? T("door.opening.byRoom") : DoorOpeningChoices.Name(used is [var one] ? one : Project.Map.DoorOpening ?? DoorOpenings.Usual);
     }
 
     List<MapRoom> Rooms => Project.Map.Rooms ?? new();

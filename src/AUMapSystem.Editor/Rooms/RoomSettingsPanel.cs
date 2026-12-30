@@ -64,9 +64,9 @@ public sealed class RoomSettingsPanel : ScrollViewer
 
         // ドアサボタージュで閉めたドアのタイプと封鎖時間（書かなければマップの設定）
         sheet.Section(T("inspector.doorSabotage"));
-        sheet.Choice(T("door.opening"), DoorOpeningChoices.Items(UiText.T("door.opening.inherit.map", new { value = DoorOpeningChoices.Name(Map.DoorOpening ?? DoorOpenings.Auto) })),
+        sheet.Choice(T("door.opening"), DoorOpeningChoices.Items(UiText.T("door.opening.inherit.map", new { value = DoorOpeningChoices.Name(Map.DoorOpening ?? DoorOpenings.Usual) })),
             DoorOpeningChoices.Index(r.DoorOpening), i => Set(r, "door.opening.label", "doorOpening", DoorOpeningChoices.Value(i)));
-        if ((r.DoorOpening ?? Map.DoorOpening) != DoorOpenings.Minigame)
+        if ((r.DoorOpening ?? Map.DoorOpening ?? DoorOpenings.Usual) != DoorOpenings.Minigame)
             sheet.NumberField(T("door.closeSeconds"), r.DoorCloseSeconds, N(Map.DoorCloseSeconds ?? DoorOpenings.DefaultCloseSeconds),
                 v => { if (DoorOpenings.ValidSeconds(v)) Set(r, "door.closeSeconds.label", "doorCloseSeconds", v); else Refresh(); });
 

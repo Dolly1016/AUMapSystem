@@ -62,6 +62,29 @@ classDiagram
     class BuildingValidator
     class ObjectValidator
     class DeviceValidator
+    class TaskValidator {
+        +Rooms(project, task, built, log)$
+    }
+    class TaskNeeds {
+        +Needs
+        +Missing(consoles) ConsoleNeed[]
+        +Of(project, task, consoles)$ TaskNeeds
+    }
+    class ConsoleNeed {
+        +Step
+        +Match
+        +First
+        +Last
+        +Room
+        +Accepts(console, type)
+    }
+    class ConsoleUse {
+        +TaskTypes
+        +Steps
+        +Number
+        +Room
+        +All(project)$ ConsoleUse[]
+    }
     class AssetKind {
         <<abstract>>
         +Section
@@ -83,6 +106,10 @@ classDiagram
     ProjectValidator ..> BuildingValidator
     ProjectValidator ..> ObjectValidator
     ProjectValidator ..> DeviceValidator
+    ProjectValidator ..> TaskValidator
+    TaskValidator ..> TaskNeeds : タスクに必要なコンソール
+    TaskNeeds ..> "*" ConsoleNeed
+    ConsoleNeed ..> ConsoleUse : 受け付けるか
     MapValidator ..> FileCheck
     BuildingValidator ..> FileCheck
     ObjectValidator ..> FileCheck
@@ -344,6 +371,17 @@ classDiagram
     class OutputFiles {
         +Write(result, dir)$
     }
+    class ColliderBuilder {
+        +Output()
+    }
+    class ColliderNetwork {
+        +Faces
+        +Borders(keep)
+        +Simplify(line, tolerance)$
+        +Split(line, size)$
+    }
+    ColliderBuilder ..> ColliderNetwork : 区画に分けて、人が入れる区画の縁だけを残す
+    MapBuilder ..> ColliderBuilder : ゲーム用の当たり判定と影の線（書くときに計算する）
     class SoundBuilder {
         +Build(project, rooms, ground, diagnostics)$
     }

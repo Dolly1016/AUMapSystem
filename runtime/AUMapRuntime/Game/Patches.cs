@@ -25,6 +25,23 @@ namespace AUMapRuntime
         }
     }
 
+    /// <summary>
+    /// ゲームは、プレイヤーから 5 以内の当たり判定を hitBuffer に入る分（60 個）だけ拾い、その中から使える物と死体を探す。
+    /// 影の線・部屋の範囲・音の範囲も数えるので、部屋の多いマップではあふれて、使用ボタンや通報ボタンが光らない。入れ物を広げる
+    /// </summary>
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    internal static class UsableSearchPatch
+    {
+        const int Capacity = 1024;
+
+        static void Prefix(PlayerControl __instance)
+        {
+            if (!MapRegistry.IsActive || !__instance.AmOwner || __instance.hitBuffer.Length >= Capacity) return;
+            Log.LogInfo($"usables: 周りの物を拾う数 {__instance.hitBuffer.Length} -> {Capacity}");
+            __instance.hitBuffer = new Il2CppReferenceArray<UnityEngine.Collider2D>(Capacity);
+        }
+    }
+
     /// <summary>見える範囲を変える領域（RegionLights）</summary>
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.CalculateLightRadius))]
     internal static class CalculateLightRadiusPatch

@@ -47,7 +47,7 @@ public sealed class ChangeException(int index, string op, OperationException rea
 
 /// <summary>
 /// 操作をまとめて適用する。すべてできたときだけ書き、1 つでもできなければ何も変えない。
-/// 書く前に、書いた後と同じ物として読み直して検査し、新しくエラーが出るなら書かない（allowErrors で書く）
+/// 書く前に、書いた後と同じ物として読み直して検査し、新しくエラーが出るなら書かない（allowErrors で書く。作っている途中に出るエラーでは断らない）
 /// </summary>
 public static partial class Changes
 {
@@ -67,8 +67,8 @@ public static partial class Changes
         var changes = draft.Changes();
         var after = new DiagnosticLog();
         var result = MapProject.Load(aumapPath, after, files: project.Files.With(changes));
-        var known = before.Items.Where(d => d.Severity == Severity.Error).Select(Key).ToHashSet();
-        var newErrors = after.Items.Where(d => d.Severity == Severity.Error && !known.Contains(Key(d))).ToList();
+        var known = before.Items.Where(d => d.RefusesEdit).Select(Key).ToHashSet();
+        var newErrors = after.Items.Where(d => d.RefusesEdit && !known.Contains(Key(d))).ToList();
         var files = changes.Where(c => !Same(project.Files.Read(c.Key), c.Value)).Select(c => c.Key).Order(StringComparer.Ordinal).ToList();
         label = request.Label ?? label;
         bool write = !dryRun && (allowErrors || newErrors.Count == 0);

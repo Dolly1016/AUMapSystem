@@ -18,7 +18,7 @@ public sealed record MapDocument
     public AssetRefs? Assets { get; init; }
     /// <summary>壁・パターン・色などの既定</summary>
     public MapStyle? Style { get; init; }
-    /// <summary>地面。書かなければ、建物の外に広い床が見える</summary>
+    /// <summary>地面。書かなければ、床も囲いも作らない</summary>
     public GroundSpec? Ground { get; init; }
     /// <summary>スポーン地点</summary>
     public SpawnSpec? Spawn { get; init; }
@@ -36,7 +36,7 @@ public sealed record MapDocument
     public List<UnderlaySpec>? Underlays { get; init; }
     /// <summary>屋外（建物の外）に置いたオブジェクト。位置はワールド座標</summary>
     public List<PlacedObject>? Objects { get; init; }
-    /// <summary>ドアの既定。ドアサボタージュで閉めたドアの開き方。auto = 封鎖時間が過ぎると開く、minigame = ミニゲームで開ける。書かなければ auto</summary>
+    /// <summary>ドアの既定。ドアサボタージュで閉めたドアの開き方。auto = 封鎖時間が過ぎると開く、minigame = ミニゲームで開ける。書かなければ minigame</summary>
     [Choices("auto", "minigame")]
     public string? DoorOpening { get; init; }
     /// <summary>auto のドアを封鎖する秒数の既定（書かなければ 10）</summary>
@@ -231,17 +231,17 @@ public sealed record ColorStyle
 }
 
 /// <summary>
-/// 地面（プラグインが作る、マップの一番奥の床と、その周りの壁）。rect の外へは出られない。
+/// 地面（プラグインが作る、マップの一番奥の床と、その周りの壁）。書いたマップにだけ作る。rect を書くと、その外へは出られない。
 /// floor / wall を書かなければプラグインの設定の色、null なら描かない（当たり判定は残る）
 /// </summary>
 public sealed record GroundSpec
 {
-    /// <summary>地面の範囲 [左, 下, 右, 上]（ワールド座標）。この外へは出られない</summary>
-    public double[] Rect { get; init; } = { -15, -10, 15, 10 };
-    /// <summary>床の見た目。null なら描かない。書かなければ既定の市松</summary>
+    /// <summary>地面の範囲 [左, 下, 右, 上]（ワールド座標）。この外へは出られない。書かなければ囲いを作らず、床だけをマップ全体に描く</summary>
+    public double[]? Rect { get; init; }
+    /// <summary>床の見た目。null なら描かない。書かなければ、rect があるときだけ既定の市松</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<GroundFloor> Floor { get; init; }
-    /// <summary>周りの壁の見た目。null なら描かない（通れないのは同じ）</summary>
+    /// <summary>周りの壁の見た目（rect があるときだけ）。null なら描かない（通れないのは同じ）</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Maybe<GroundWall> Wall { get; init; }
 }
@@ -599,6 +599,8 @@ public static class DoorOpenings
     public const string Auto = "auto";
     /// <summary>ミニゲーム（ドアの所のミニゲームで開ける。Polus と同じ）</summary>
     public const string Minigame = "minigame";
+    /// <summary>ドア・部屋・マップのどこにも書いていないときの開け方。使えるドアは Polus と Airship の物で、ゲームでもミニゲームで開ける</summary>
+    public const string Usual = Minigame;
     public static bool Known(string? v) => v is null or Auto or Minigame;
 
     /// <summary>封鎖時間の既定（秒。The Skeld の AutoOpenDoor と同じ）</summary>

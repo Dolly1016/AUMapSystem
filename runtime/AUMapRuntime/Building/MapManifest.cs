@@ -17,6 +17,8 @@ namespace AUMapRuntime
         internal string Name;
         /// <summary>外の地面（市松模様の床）と外周の壁の範囲</summary>
         internal Rect? Ground;
+        /// <summary>地面が床だけで、周りの囲い（通れない線・影・壁の見た目）が無い</summary>
+        internal bool GroundOpen;
         /// <summary>地面の床（目録の ground.floor）。書いてなければ GroundFloorSet が偽（設定の色）。null なら描かない（GroundFloorColors が null）</summary>
         internal bool GroundFloorSet;
         internal List<string> GroundFloorColors;
@@ -31,6 +33,8 @@ namespace AUMapRuntime
         internal float? SpawnRadius;
         /// <summary>読み込む部屋・通路の JSON（目録のフォルダからの相対パス）</summary>
         internal readonly List<string> Objects = new();
+        /// <summary>マップ全体の当たり判定と影の線の JSON（Colliders.json）。無ければ null（部屋などの JSON に入っている）</summary>
+        internal string Colliders;
         internal string Minimap;
         /// <summary>ゲームの部屋（マップ全体）の JSON（Rooms.json）</summary>
         internal string Rooms;
@@ -78,6 +82,7 @@ namespace AUMapRuntime
                         var l = (List<object>)r;
                         m.Ground = Rect.MinMaxRect(F(l[0]), F(l[1]), F(l[2]), F(l[3]));
                     }
+                    m.GroundOpen = gd.TryGetValue("open", out var open) && open is true;
                     if (gd.TryGetValue("floor", out var fl))
                     {
                         m.GroundFloorSet = true;
@@ -107,6 +112,7 @@ namespace AUMapRuntime
                 if (d.TryGetValue("objects", out var objs))
                     foreach (var o in (List<object>)objs) m.Objects.Add((string)((Dictionary<string, object>)o)["file"]);
                 m.Minimap = d.TryGetValue("minimap", out var mm) ? (string)mm : null;
+                m.Colliders = d.TryGetValue("colliders", out var cl) ? cl as string : null;
                 m.Rooms = d.TryGetValue("rooms", out var rf) ? rf as string : null;
                 m.Vents = d.TryGetValue("vents", out var vs) ? vs as Dictionary<string, object> : null;
                 m.Transports = d.TryGetValue("transports", out var tp) ? tp as Dictionary<string, object> : null;

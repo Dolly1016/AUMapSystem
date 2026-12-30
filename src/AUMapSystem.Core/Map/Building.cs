@@ -863,7 +863,7 @@ public sealed record RegionItem
     /// <summary>領域の壁。書かない項目は建物の壁（walls.pattern / walls.exterior）</summary>
     public RegionWalls? Walls { get; init; }
     /// <summary>
-    /// 床の低さ: 部屋の床より、どれだけ低いか。低い床も歩ける。高さの違う床の境は、通行口の所のほかは通れない。
+    /// 床の低さ: 部屋の床より、どれだけ低いか。低い床も歩ける。高さの違う床の境は、通行口を付けても通れない。
     /// 高い床の南の縁の下に側面が見え、奥の内壁は、この分だけ下まで続く
     /// </summary>
     public double? Depth { get; init; }

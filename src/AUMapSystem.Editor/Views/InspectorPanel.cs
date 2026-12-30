@@ -225,16 +225,16 @@ public sealed class InspectorPanel : ScrollViewer
         sheet.ColorField(UiText.T("scenery.backgroundColor"), p.Map.BackgroundColor, null, Field<string>(MapField(p, UiText.T("scenery.backgroundColor"), m => m.BackgroundColor), UiText.T("inspector.mapColorLabel"), hex => SetMap("backgroundColor", hex)),
             hex => Trying?.Invoke(hex == null ? null : SetMap("backgroundColor", hex)), empty: "", reset: p.Map.BackgroundColor == null ? null : () => Edited?.Invoke(MapField(p, UiText.T("scenery.backgroundColor"), m => m.BackgroundColor), UiText.T("inspector.mapColorLabel"), _ => SetMap("backgroundColor", null)));
 
-        bool floor = p.Map.Ground?.Floor is { IsSet: true } own ? own.Value != null : !SceneryInfo.UsesSky(p.Map);
+        bool floor = p.Map.Ground?.Floor is { IsSet: true } own ? own.Value != null : p.Map.Ground?.Rect != null && !SceneryInfo.UsesSky(p.Map);
         sheet.Check(UiText.T("scenery.ground"), floor, null, Field<bool>(MapField(p, UiText.T("scenery.ground"), m => m.Ground?.Floor), UiText.T("inspector.mapColorLabel"),
             on => SetMap("ground", Ops.Of(("floor", on ? Ops.Value(GroundFloor.Usual) : null)))));
 
         MapSoundFields(p);
 
         sheet.Section(UiText.T("inspector.doorSabotage"));
-        bool minigame = p.Map.DoorOpening == DoorOpenings.Minigame;
+        bool minigame = (p.Map.DoorOpening ?? DoorOpenings.Usual) == DoorOpenings.Minigame;
         sheet.Choice(UiText.T("door.opening"), [DoorOpeningChoices.Name(DoorOpenings.Auto), DoorOpeningChoices.Name(DoorOpenings.Minigame)], minigame ? 1 : 0,
-            Field<int>(MapField(p, UiText.T("door.opening"), m => m.DoorOpening), UiText.T("door.opening.label"), i => SetMap("doorOpening", i == 1 ? DoorOpenings.Minigame : null)));
+            Field<int>(MapField(p, UiText.T("door.opening"), m => m.DoorOpening), UiText.T("door.opening.label"), i => SetMap("doorOpening", i == 1 ? null : DoorOpenings.Auto)));
         if (minigame) return;
         var seconds = Field<double?>(MapField(p, UiText.T("door.closeSeconds"), m => m.DoorCloseSeconds), UiText.T("door.closeSeconds.label"), v => SetMap("doorCloseSeconds", v));
         sheet.NumberField(UiText.T("door.closeSeconds"), p.Map.DoorCloseSeconds, N(DoorOpenings.DefaultCloseSeconds), seconds);

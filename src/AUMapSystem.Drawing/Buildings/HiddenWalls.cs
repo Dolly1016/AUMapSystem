@@ -39,12 +39,14 @@ sealed class HiddenWalls
         double reach = highest + outline.Widest + 1e-6;                // 北の辺の R の縁は、輪郭から壁の高さだけ上
         var parts = new List<G>();        // 埋め込みの辺の外
         var lineParts = new List<G>();    // 枠線の辺の外（外壁だけを描かない）
-        foreach (var poly in Shapes.Polys(R)) Outer(R, poly.Shell.Coordinates, W, reach, parts, lineParts);
+        var facades = new List<G>();      // 外壁を描く南向きの辺の下（隣の埋め込みの辺が、ここまで隠さない）
+        foreach (var poly in Shapes.Polys(R)) Outer(R, poly.Shell.Coordinates, W, reach, highest + lineWidth, parts, lineParts, facades);
         Corners(W, lineWidth, parts, lineParts);
         foreach (var e in outline.SameThickness ? [] : edgeWalls.WallEnds())
             if (KindAt(e.Edge.Index, e.Upper == outline.Next(e.Edge.Index).Y > outline.Vertices[e.Edge.Index].Y ? 1 : 0) is var kind && kind != WallKinds.Shell)
                 (kind == WallKinds.Line ? lineParts : parts).Add(e.Strip(W));
-        G Outside(List<G> ps) => Shapes.Union(ps).Intersection(Shapes.BufferMitre(R, W)).Difference(R);
+        var shown = Shapes.Union(facades);
+        G Outside(List<G> ps) => Shapes.Union(ps).Intersection(Shapes.BufferMitre(R, W)).Difference(R).Difference(shown);
         All = Outside(parts).Difference(lifted(0.5));
         Faces = lineParts.Count == 0 ? All : Shapes.Union([All, Outside(lineParts)]);
     }
@@ -109,8 +111,8 @@ sealed class HiddenWalls
         return pieces;
     }
 
-    /// <summary>R の縁の、埋め込みと枠線の線分の外へ、幅 W の四角形を足す</summary>
-    void Outer(G R, Coordinate[] cs, double W, double reach, List<G> parts, List<G> lineParts)
+    /// <summary>R の縁の、埋め込みと枠線の線分の外へ、幅 W の四角形を足す。外壁を描く線分からは、外壁の下がる所（上面の厚さと drop）を facades に足す</summary>
+    void Outer(G R, Coordinate[] cs, double W, double reach, double drop, List<G> parts, List<G> lineParts, List<G> facades)
     {
         var pieces = Pieces(cs, reach);
         // 線分ごとの外向きの法線
@@ -124,6 +126,11 @@ sealed class HiddenWalls
         for (int j = 0; j < pieces.Count; j++)
         {
             var (a, c, kind) = pieces[j];
+            if (kind == WallKinds.Shell && normals[j].Y < -1e-6)
+            {
+                double down = outline.Widest / -normals[j].Y + drop;
+                facades.Add(Shapes.Quad(Rounded(a.X, a.Y), Rounded(c.X, c.Y), Rounded(c.X, c.Y - Math.Min(down, W)), Rounded(a.X, a.Y - Math.Min(down, W))));
+            }
             if (kind is WallKinds.Shell or WallKinds.Open) continue;
             var into = kind == WallKinds.Line ? lineParts : parts;
             var (nx, ny) = normals[j];

@@ -28,6 +28,7 @@ namespace AUMapRuntime
                 try { Load(map, path); }
                 catch (Exception e) { Log.LogError($"rooms: {Path.GetFileName(path)} を読めません: {e.Message}"); }
             }
+            if (manifest.Colliders != null) LoadColliders(map, Path.Combine(dir, manifest.Colliders));
         }
 
         static float F(object v) => (float)(double)v;
@@ -79,6 +80,17 @@ namespace AUMapRuntime
             Log.LogInfo($"rooms: {name} {tex.width}x{tex.height}px at {min} z={img.transform.position.z:F6} walls={walls} shadows={shadows} ({d.GetValueOrDefault("colliders")})");
         }
 
+        /// <summary>マップ全体の当たり判定と影の線（{"walls", "shadows"}）</summary>
+        static void LoadColliders(Transform map, string path)
+        {
+            var d = (Dictionary<string, object>)MiniJson.Parse(MapFiles.ReadText(path));
+            var root = new GameObject("Colliders").transform;
+            root.SetParent(map, false);
+            int walls = AddEdges(root, "Wall", LayerMask.NameToLayer("Ship"), d["walls"]);
+            int shadows = AddEdges(root, "Shadow", LayerMask.NameToLayer("Shadow"), d["shadows"]);
+            Log.LogInfo($"rooms: colliders walls={walls} shadows={shadows}");
+        }
+
         /// <summary>屋外のオブジェクト（{"outdoor": true, "objects", "walls", "shadows"}。画像の無い部屋と同じ形）</summary>
         static void LoadOutdoor(Transform map, string path, Dictionary<string, object> d)
         {
@@ -97,7 +109,7 @@ namespace AUMapRuntime
             {
                 var pts = ((List<object>)e["points"]).Select(V).ToArray();
                 if (pts.Length < 2) continue;
-                var go = new GameObject($"{prefix}_{e["side"]}_{n}") { layer = layer };
+                var go = new GameObject($"{prefix}_{n}") { layer = layer };
                 go.transform.SetParent(root, false);
                 go.AddComponent<EdgeCollider2D>().points = pts;
                 if (e.ContainsKey("oneWay") || e.ContainsKey("ignoreImpostors")) AddOneWay(go, e.GetValueOrDefault("oneWay") as List<object>, e.GetValueOrDefault("ignoreImpostors") is true);

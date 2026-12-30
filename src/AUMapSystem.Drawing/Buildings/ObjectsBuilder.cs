@@ -25,8 +25,12 @@ public sealed record ObjectImage(string File, AssetPack Pack, string Inner, bool
 }
 
 /// <summary>出力に書いたコンソール 1 つ（タスクの検査に使う）</summary>
-/// <remarks>Output は出力の console（ベントは null）、Number は書いてある番号、Pointer は Host のファイルの中の場所、At はワールド座標</remarks>
-public sealed record BuiltConsole(ObjectHost Host, string Id, List<string> TaskTypes, List<string> ValidTaskTypes, string Room, WorldPoint At, JsonObject? Output = null, int? Number = null, string Pointer = "");
+/// <remarks>Use は受け付けるタスク（部屋は必ず決まっている）、Output は出力の console（ベントは null）、Number は書いてある番号、Pointer は Host のファイルの中の場所、At はワールド座標</remarks>
+public sealed record BuiltConsole(ObjectHost Host, string Id, ConsoleUse Use, WorldPoint At, JsonObject? Output = null, int? Number = null, string Pointer = "")
+{
+    public IReadOnlyList<string> TaskTypes => Use.TaskTypes;
+    public string Room => Use.Room!;
+}
 
 /// <summary>
 /// 建物と屋外のオブジェクト（装飾・コンソール・装置）を、ゲーム用の出力（部屋・屋外の JSON の objects）にする。
@@ -177,14 +181,10 @@ public static class ObjectsBuilder
         DiagnosticLog diags, List<BuiltConsole> consoles, double wx, double wy)
     {
         var file = host.File;
-        List<string> Strings(JsonNode? n) => n is JsonArray a ? a.Select(x => x!.GetValue<string>()).ToList() : new();
-        var taskTypes = c.TaskTypes ?? Strings(defaults?["taskTypes"]);
-        var valid = c.ValidTasks?.Select(v => (v.TaskType, Min: v.Steps.ElementAtOrDefault(0), Max: v.Steps.ElementAtOrDefault(1))).ToList()
-                    ?? (defaults?["validTasks"] as JsonArray ?? new JsonArray()).Select(v => (v!["taskType"]!.GetValue<string>(),
-                        (int)v["steps"]![0].Number()!.Value, (int)v["steps"]![1].Number()!.Value)).ToList();
+        var use = ConsoleUse.Of(project, o)!;
         bool Bool(bool? own, string key) => own ?? defaults?[key]?.GetValue<bool>() ?? false;
-        if (taskTypes.Count == 0 && valid.Count == 0) diags.Add(DiagnosticCode.ConsoleNoTasks, file, ptr + "/console", new { id = o.Id });
-        foreach (var t in taskTypes.Concat(valid.Select(v => v.Item1)).Distinct())
+        if (use.TaskTypes.Count == 0 && use.Steps.Count == 0) diags.Add(DiagnosticCode.ConsoleNoTasks, file, ptr + "/console", new { id = o.Id });
+        foreach (var t in use.TaskTypes.Concat(use.Steps.Select(v => v.TaskType)).Distinct())
             if (!GameTypes.TaskTypes.Contains(t) && project.Map.Definition?.TaskTypes?.Any(x => x.Name == t) != true)
                 diags.Add(DiagnosticCode.ConsoleTaskTypeUnknown, file, ptr + "/console", new { taskType = t });
 
@@ -197,9 +197,9 @@ public static class ObjectsBuilder
         }
         var outp = new JsonObject
         {
-            ["taskTypes"] = new JsonArray(taskTypes.Select(t => (JsonNode)t).ToArray()),
-            ["validTasks"] = new JsonArray(valid.Select(v => (JsonNode)new JsonObject { ["taskType"] = v.Item1, ["min"] = v.Min, ["max"] = v.Max }).ToArray()),
-            ["consoleId"] = c.ConsoleId ?? (defaults?["consoleId"] is { } cid ? (int)cid.Number()!.Value : 0),
+            ["taskTypes"] = new JsonArray(use.TaskTypes.Select(t => (JsonNode)t).ToArray()),
+            ["validTasks"] = new JsonArray(use.Steps.Select(v => (JsonNode)new JsonObject { ["taskType"] = v.TaskType, ["min"] = v.Steps.ElementAtOrDefault(0), ["max"] = v.Steps.ElementAtOrDefault(1) }).ToArray()),
+            ["consoleId"] = use.Number,
             ["room"] = systemType,
             ["usableDistance"] = c.UsableDistance ?? (defaults?["usableDistance"] is { } ud ? ud.Number()!.Value : 1.0),
             ["checkWalls"] = Bool(c.CheckWalls, "checkWalls"),
@@ -208,8 +208,8 @@ public static class ObjectsBuilder
             ["onlySameRoom"] = systemType != ObjectHost.OutdoorRoom && Bool(c.OnlySameRoom, "onlySameRoom"),
         };
         // サボタージュの復旧は、インポスターもできる
-        if (taskTypes.Any(t => SabotageKind.OfTask(t) != null)) outp["fixesSabotage"] = true;
-        consoles.Add(new BuiltConsole(host, o.Id, taskTypes, valid.Select(v => v.Item1).ToList(), systemType, new WorldPoint(wx, wy), outp, c.ConsoleId, ptr + "/console"));
+        if (use.TaskTypes.Any(t => SabotageKind.OfTask(t) != null)) outp["fixesSabotage"] = true;
+        consoles.Add(new BuiltConsole(host, o.Id, use with { Room = systemType }, new WorldPoint(wx, wy), outp, c.ConsoleId, ptr + "/console"));
         return outp;
     }
 
@@ -226,14 +226,14 @@ public static class ObjectsBuilder
     internal static string OutputFile(string prefix, string pack, string inner, bool flipX = false) => $"{prefix}_{Sanitize($"{pack}_{inner[..^4]}")}{(flipX ? "_flipX" : "")}.png";
 
     /// <summary>
-    /// マップのタスクを、ゲーム用の出力（目録の tasks）にする。タスクを受け付けるコンソールが無い・足りないタスクは、
-    /// ゲームで配ったときに止まるのでエラーにする（TaskNoConsole / TaskTooFewConsoles）
+    /// マップのタスクを、ゲーム用の出力（目録の tasks）にする。必要なコンソールの検査は TaskValidator（ここでは、領域の形で決まる部屋だけを確かめる）
     /// </summary>
     public static JsonObject? Tasks(MapProject project, List<BuiltConsole> consoles, DiagnosticLog diags, Dictionary<string, ObjectImage>? images = null)
     {
         if (project.Map.Tasks is not { } mt) return null;
         var aumap = Path.GetFileName(project.AumapPath);
         var outp = new JsonObject();
+        var uses = consoles.Select(c => c.Use).ToList();
         foreach (var (list, key) in new[] { (mt.Common, "common"), (mt.Long, "long"), (mt.Short, "short") })
         {
             var arr = new JsonArray();
@@ -252,18 +252,11 @@ public static class ObjectsBuilder
                 var map = Need("map"); var name = Need("task"); var type = Need("taskType");
                 if (map == null || name == null || type == null) continue;
                 var given = t.TaskType ?? type;   // コンソールが受け付ける種類
-                var accepting = consoles.Where(c => c.TaskTypes.Contains(given) || c.ValidTaskTypes.Contains(given)).ToList();
-                if (accepting.Count == 0) diags.Add(DiagnosticCode.TaskNoConsole, aumap, ptr, new { task = t.Task, taskType = given });
-                int maxStep = d["maxStep"] is { } ms ? (int)ms.Number()!.Value : 1;
-                if (type is "FixWiring" or "VentCleaning")
-                {
-                    int have = consoles.Count(c => c.TaskTypes.Contains(type));
-                    if (have < maxStep) diags.Add(DiagnosticCode.TaskTooFewConsoles, aumap, ptr, new { task = t.Task, taskType = type, need = maxStep, have });
-                }
+                TaskValidator.Rooms(project, t, uses, diags, aumap, ptr);
                 var o = new JsonObject
                 {
                     ["map"] = map, ["mapId"] = d["mapId"]?.DeepClone(), ["task"] = name, ["taskType"] = given,
-                    ["startAt"] = t.StartAt ?? accepting.FirstOrDefault()?.Room,
+                    ["startAt"] = TaskNeeds.Of(project, t, uses)?.Room,
                 };
                 if (given != type) o["original"] = type;   // もとのタスクの種類（中身はこの種類で作る）
                 if (DeviceBuilder.Minigame(project, t.Minigame, images) is { } g) o["minigame"] = g;

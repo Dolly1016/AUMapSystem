@@ -58,7 +58,7 @@ static class SceneryFields
         sheet.Section(T("scenery.area"));
         sheet.Check(T("scenery.area.use"), s.Area != null, null, on =>
         {
-            var g = project.Map.Ground?.Rect ?? new GroundSpec().Rect;
+            var g = project.Map.Ground?.Rect ?? [-15, -10, 15, 10];
             Apply("area", on ? new JsonArray(g.Select(x => (JsonNode)x).ToArray()) : null);
         });
         for (int k = 0; k < (s.Area?.Length ?? 0); k++)

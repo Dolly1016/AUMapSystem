@@ -113,7 +113,7 @@ sealed class RoomOutput(MapProject project, Building building, List<(G Shape, Re
         // ドアのサボタージュ: 閉める部屋（ゲームの部屋の種類）と、閉めた後の開け方
         var room = RoomDoors.ClosingRoom(project, building, regions, d);
         if (room?.SystemType is { } rst) o["room"] = rst;
-        var opening = d.OpeningOverride ?? room?.DoorOpening ?? project.Map.DoorOpening ?? DoorOpenings.Auto;
+        var opening = d.OpeningOverride ?? room?.DoorOpening ?? project.Map.DoorOpening ?? DoorOpenings.Usual;
         o["doorOpening"] = opening;
         // 指定時間だけ封鎖のドアの封鎖時間（秒。ドア → 部屋 → マップ → 10）
         if (opening == DoorOpenings.Auto) o["closeSeconds"] = d.CloseOverride ?? room?.DoorCloseSeconds ?? project.Map.DoorCloseSeconds ?? DoorOpenings.DefaultCloseSeconds;

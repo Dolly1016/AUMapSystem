@@ -44,6 +44,9 @@ public static class MapRooms
         return outp;
     }
 
+    /// <summary>屋外のコンソールの部屋として使っているか。屋外には領域が無いので、領域が無くても間違いではない</summary>
+    static bool UsedOutdoors(MapProject p, string room) => p.Map.Objects?.Any(o => o.Console?.Room is { } r && Names.Same(r, room)) == true;
+
     /// <summary>部屋ごとの形と位置。mapScale はミニマップの縮尺（人数の既定の位置に使う）。割り当てた領域の無い部屋は警告</summary>
     public static List<RoomShape> Shapes(MapProject p, IReadOnlyList<RoomPiece> pieces, double mapScale, DiagnosticLog? diags)
     {
@@ -59,7 +62,11 @@ public static class MapRooms
             var room = list[i];
             var parts = pieces.Where(x => x.RoomId != null && Names.Same(x.RoomId, room.Id)).Select(x => x.Shape).ToList();
             var g = AUMapSystem.Geometry.Shapes.Union(parts);
-            if (g.IsEmpty) { diags?.Add(DiagnosticCode.RoomNoRegions, aumap, $"/rooms/{i}", new { id = room.Id }); continue; }
+            if (g.IsEmpty)
+            {
+                if (!UsedOutdoors(p, room.Id)) diags?.Add(DiagnosticCode.RoomNoRegions, aumap, $"/rooms/{i}", new { id = room.Id });
+                continue;
+            }
             var c = g.Centroid.Within(g) ? g.Centroid.Coordinate : g.InteriorPoint.Coordinate;
             var centroid = new WorldPoint(Math.Round(c.X, 4), Math.Round(c.Y, 4));
             var at = MinimapPlaces.Of(room.Minimap, centroid, mapScale);

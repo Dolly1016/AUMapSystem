@@ -16,7 +16,7 @@ public sealed record BuiltObject(string Id, string Kind, JsonObject Output, Rgba
     public string? ImageFile => (Output["image"] ?? Output["texture"])?.GetValue<string>();
 }
 
-/// <summary>マップ全体の生成の結果（ゲーム用の出力一式。まだ書いていない）</summary>
+/// <summary>マップ全体の生成の結果（ゲーム用の出力一式。まだ書いていない）。Colliders は、ファイルに書くときに初めて計算する</summary>
 public sealed record MapBuildResult(
     List<BuiltObject> Objects,
     MinimapBuilder.Result Minimap,
@@ -32,4 +32,5 @@ public sealed record MapBuildResult(
     IReadOnlyDictionary<string, Rgba8Image> SceneryImages,
     IReadOnlyDictionary<string, Rgba8Image> SceneryFiles,
     IReadOnlyList<(SabotageKind Kind, WorldPoint? At, bool Default)> SabotageButtons,
-    IReadOnlyList<BuiltDoor> Doors);
+    IReadOnlyList<BuiltDoor> Doors,
+    Lazy<JsonObject> Colliders);

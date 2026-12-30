@@ -17,6 +17,11 @@ public sealed record Diagnostic(DiagnosticCode Code, string File, string? Pointe
     public Severity Severity => DiagnosticText.SeverityOf(Code);
 
     /// <summary>
+    /// 編集の操作を断るエラーか（作っている途中に出るエラーは、断らない）
+    /// </summary>
+    public bool RefusesEdit => Severity == Severity.Error && !DiagnosticText.IsUnfinished(Code);
+
+    /// <summary>
     /// 表示用のコード。
     /// </summary>
     public string Id => DiagnosticText.IdOf(Code);
@@ -113,8 +118,13 @@ public static partial class DiagnosticText
 
     public static string IdOf(DiagnosticCode code) => $"AUM{(int)code:D4}";
 
-    public static Severity SeverityOf(DiagnosticCode code) =>
-        typeof(DiagnosticCode).GetField(code.ToString())?.GetCustomAttribute<DiagnosticAttribute>()?.Severity
+    public static Severity SeverityOf(DiagnosticCode code) => About(code).Severity;
+
+    /// <summary>作っている途中に出るエラーか</summary>
+    public static bool IsUnfinished(DiagnosticCode code) => About(code).Unfinished;
+
+    static DiagnosticAttribute About(DiagnosticCode code) =>
+        typeof(DiagnosticCode).GetField(code.ToString())?.GetCustomAttribute<DiagnosticAttribute>()
         ?? throw new InvalidOperationException($"{code} に重さ（[Diagnostic]）がありません");
 
     public static IReadOnlyDictionary<string, Entry> Entries(string language = DefaultLanguage) => Cache.GetOrAdd(language, Load);

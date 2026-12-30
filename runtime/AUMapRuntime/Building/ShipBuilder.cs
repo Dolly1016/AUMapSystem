@@ -60,8 +60,12 @@ namespace AUMapRuntime
             GameSprites.Prepare(manifest?.GameImages);
             float w = DefaultWidth, h = DefaultHeight;
             var ground = manifest?.Ground ?? new Rect(-w / 2f, -h / 2f, w, h);
-            CreateFloor(map, ground, manifest);
-            CreateWalls(map, ground, manifest);
+            // 目録に地面が無ければ、床も囲いも作らない。目録そのものが無い（空のマップ）ときは既定の広さ
+            if (manifest == null || manifest.Ground != null)
+            {
+                CreateFloor(map, ground, manifest);
+                if (manifest?.GroundOpen != true) CreateWalls(map, ground, manifest);
+            }
             SoundLoader.Prepare(manifest?.Sounds);   // 音の表（ドアを置くときにも使う）
             RoomLoader.LoadAll(map, roomsDir, manifest);
             DoorSabotage.Register(ship);   // 扉のサボタージュ: 置いた扉を ShipStatus に並べ、扉の仕組みを替える
