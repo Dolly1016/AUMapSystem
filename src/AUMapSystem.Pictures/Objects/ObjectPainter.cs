@@ -105,7 +105,7 @@ static class ObjectPainter
             if (form.Detail > 0) face.Relief?.Invoke(brush, face);
             surface.Paint(brush, face);
             foreach (var mark in (form.Marks ?? []).Where(m => m.On == face.Name)) mark.Draw(canvas, face, brush);
-            foreach (var edge in face.Edges) brush.Outline(edge, line, ink);
+            foreach (var edge in face.Edges) brush.Outline(edge, line, face.Edge?.Color ?? ink);
             canvas.Restore();
             if (form.Layered) Outline(face);
             if (line > 0) silhouette.Add(face.Shape, spec.Ink != null ? Palette.Get(spec.Ink) : spec.Use ? SKColors.Black : face.Edge is { Under: false } own ? own.Color : ink);

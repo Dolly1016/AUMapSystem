@@ -28,6 +28,8 @@ public abstract record Solid : Skin
     internal override string UsualMaterial => "metal";
     /// <summary>ファイルのパスを、指定のあるディレクトリから読む</summary>
     internal virtual Solid Within(string directory) => this;
+    /// <summary>面ごとに違う色を、塗る色にまとめる決まり</summary>
+    internal virtual PaintRule? PaintRule => null;
     /// <summary>底の中心を原点にした面</summary>
     internal abstract IEnumerable<Patch> Patches();
 

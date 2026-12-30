@@ -24,6 +24,10 @@ sealed record Patch(string Name, Vector3[] Points, Vector3[] Normals, int[] Tria
     public List<double[]>? Bright { get; init; }
     /// <summary>葉の根元と先</summary>
     public (Vector3 Root, Vector3 Tip)? Axis { get; init; }
+    /// <summary>細かい凹凸のある面か。明るさを、まわりとならしてから分ける</summary>
+    public bool Scanned { get; init; }
+    /// <summary>三角形の番号と、3 つの角の重みから決まる色。無ければ、立体の色</summary>
+    public Func<int, float, float, float, SKColor?>? Paint { get; init; }
     /// <summary>この面だけの色</summary>
     public SKColor? Color { get; init; }
     /// <summary>描き込みをしない面（切り口・器の中）</summary>

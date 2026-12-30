@@ -33,6 +33,8 @@ sealed class Projector
     readonly int[] ids;
     readonly float[] close;
     readonly Vector3[] world, normal;
+    /// <summary>モデルの色。色の無い所は、透明</summary>
+    readonly SKColor[] paint;
     /// <summary>画像の左上へ移す量</summary>
     readonly SKPoint shift;
     readonly Posture posture;
@@ -73,6 +75,7 @@ sealed class Projector
         foreach (var (piece, patch) in turned) items.Add(new(piece, patch, [.. patch.Points.Select(Screen)], [.. patch.Points.Select(Closeness)]));
 
         (wide, high) = (Width * Fine, Height * Fine);
+        paint = new SKColor[wide * high];
         (ids, close, world, normal) = (new int[wide * high], new float[wide * high], new Vector3[wide * high], new Vector3[wide * high]);
         Array.Fill(ids, -1);
         Array.Fill(close, float.MinValue);
@@ -116,6 +119,7 @@ sealed class Projector
         for (int t = 0; t < item.Patch.Triangles.Length; t += 3)
         {
             var (i, j, k) = (item.Patch.Triangles[t], item.Patch.Triangles[t + 1], item.Patch.Triangles[t + 2]);
+            int triangle = t / 3;
             // 裏を向いた面は見えない
             if (!item.Patch.Thin)
             {
@@ -127,6 +131,7 @@ sealed class Projector
                 float near = a * item.Close[i] + b * item.Close[j] + c * item.Close[k];
                 if (near <= close[at] + 1e-3f) return;
                 (close[at], ids[at]) = (near, id);
+                paint[at] = item.Patch.Paint?.Invoke(triangle, a, b, c) ?? default;
                 world[at] = a * points[i] + b * points[j] + c * points[k];
                 normal[at] = a * normals[i] + b * normals[j] + c * normals[k];
             });
@@ -154,6 +159,7 @@ sealed class Projector
     public (List<Piece> Pieces, SKPath Whole) Visible()
     {
         var shaded = Shaded();
+        var (colorOf, coats) = Painted();
         var wobble = new Wobble((float)spec.Hand, spec.Seed);
         var tracer = new Tracer(wide, high, Fine, 0.5f + (float)spec.Hand * 0.6f);
         var boxes = new SKRectI[items.Count];
@@ -175,22 +181,28 @@ sealed class Projector
             var (patch, solid) = (items[id].Patch, owners[items[id].Piece].Solid);
             if (tracer.Around(at => ids[at] == id, boxes[id]) is not { } shape) return null;
             var surface = ObjectPainter.MaterialOf(solid);
-            var colors = Levels(patch.Color ?? Palette.Get(solid.Color), surface);
-            // いちばん明るい段を下に塗り、暗い段を重ねる
-            int from = 2;
-            for (int at = 0; at < ids.Length; at++) if (ids[at] == id) from = Math.Min(from, shaded[at]);
+            // 塗る色と明るさの段の組に、番号を付ける。小さい番号を下に塗り、大きい番号を重ねる
+            const int LevelCount = 3;
+            var count = new SortedDictionary<int, int>();
+            int Coat(int at) => coats[at] * LevelCount + shaded[at];
+            for (int y = boxes[id].Top; y < boxes[id].Bottom; y++)
+                for (int at = y * wide + boxes[id].Left; at < y * wide + boxes[id].Right; at++) if (ids[at] == id) count[Coat(at)] = count.GetValueOrDefault(Coat(at)) + 1;
+            var usual = colorOf(id) is { Length: > 0 } own ? own : [patch.Color ?? Palette.Get(solid.Color)];
+            SKColor ColorOf(int coat) => Levels(usual[Math.Min(coat / LevelCount, usual.Length - 1)], surface)[coat % LevelCount];
+            int most = count.GroupBy(c => c.Key / LevelCount).MaxBy(g => g.Sum(c => c.Value))!.Key;
             // つなげた物では、となりの立体との境目ではなく、つなげた全体の縁に線を引く
             var joined = solid.Join is { } name ? groups[name] : null;
             var lines = tracer.Along(Steps(joined ?? (at => ids[at] == id), boxes[id]));
             if (joined != null && tracer.Around(joined, new(0, 0, wide, high)) is { } around) lines.Add(around);
-            var ink = patch.Color is { } own ? Tones.Ink(own) : solid.Ink is { } inked ? Palette.Get(inked) : Tones.Ink(Palette.Get(solid.Color));
+            bool ownColor = patch.Color != null || patch.Paint != null;
+            var ink = solid.Ink is { } inked && patch.Color == null ? Palette.Get(inked) : Tones.Ink(usual[Math.Min(most, usual.Length - 1)]);
             var tints = new List<(SKPath, SKColor)>();
-            for (int level = from + 1; level <= 2; level++)
-                if (tracer.Around(at => ids[at] == id && shaded[at] >= level, boxes[id]) is { } area) tints.Add((area, colors[level]));
-            return new(patch.Name, wobble.Of(shape), colors[from], [], patch.Place is { } place ? p => Screen(place(p)) : null)
+            foreach (int coat in count.Keys.Skip(1))
+                if (tracer.Around(at => ids[at] == id && Coat(at) >= coat, boxes[id]) is { } area) tints.Add((area, ColorOf(coat)));
+            return new(patch.Name, wobble.Of(shape), ColorOf(count.Keys.First()), [], patch.Place is { } place ? p => Screen(place(p)) : null)
             {
                 Tints = tints, Round = patch.Round, Upright = patch.Round, Finish = patch.Bare ? Surface.Plain : null, Edges = [.. lines.Select(wobble.Of)],
-                Edge = joined != null ? new Edge(ink, 0, false) : patch.Color != null ? new Edge(ink, 1, false) : null,
+                Edge = joined != null ? new Edge(ink, 0, false) : ownColor ? new Edge(ink, 1, false) : null,
                 Axis = patch.Axis is { } axis ? (Screen(axis.Root), Screen(axis.Tip)) : null,
                 Relief = surface.Embossed && shape.TightBounds is { Width: > 20, Height: > 12 } ? patch.Relief : null,
                 // 筒の光の筋は、光の側へ寄る
@@ -201,9 +213,73 @@ sealed class Projector
 
     static SKColor[] Levels(SKColor color, Surface surface) => surface.Ragged > 0 ? [color, Tones.Turned(color), surface.Shade(color)] : [color, Tones.Turned(color), Tones.Turned(Tones.Turned(color))];
 
+    /// <summary>立体ごとに、モデルの細かい色を、少ない色にまとめる。まだらにならないように、まわりで多い色にそろえる</summary>
+    /// <returns>面の番号から色の一覧を求める物と、画素ごとの色の番号</returns>
+    (Func<int, SKColor[]> ColorOf, byte[] Coats) Painted()
+    {
+        var raw = new byte[ids.Length];
+        var lists = new SKColor[owners.Count][];
+        for (int piece = 0; piece < owners.Count; piece++)
+        {
+            lists[piece] = [];
+            if (owners[piece].Solid.PaintRule is not { } rule) continue;
+            int own = piece;
+            int[] cells = [.. Enumerable.Range(0, ids.Length).Where(at => ids[at] >= 0 && items[ids[at]].Piece == own && paint[at].Alpha > 0)];
+            if (cells.Length == 0) continue;
+            var (colors, of) = rule.Choose([.. cells.Select(at => paint[at])]);
+            lists[piece] = colors;
+            Parallel.ForEach(cells, at => raw[at] = (byte)of(paint[at]));
+        }
+        if (lists.All(l => l.Length < 2)) return (id => lists[items[id].Piece], raw);
+        var reaches = owners.Select(o => (int)((o.Solid.PaintRule?.Speck ?? 0) * Fine)).ToArray();
+        var coats = (byte[])raw.Clone();
+        Parallel.For(0, high, y =>
+        {
+            Span<int> votes = stackalloc int[256];
+            for (int x = 0; x < wide; x++)
+            {
+                int at = y * wide + x;
+                if (ids[at] < 0 || lists[items[ids[at]].Piece].Length < 2) continue;
+                votes.Clear();
+                // 広いほど、間を空けて数える
+                int reach = reaches[items[ids[at]].Piece], skip = Math.Max(1, reach / 5);
+                for (int j = Math.Max(0, y - reach); j <= Math.Min(high - 1, y + reach); j += skip)
+                    for (int i = Math.Max(0, x - reach); i <= Math.Min(wide - 1, x + reach); i += skip)
+                        if (ids[j * wide + i] == ids[at]) votes[raw[j * wide + i]]++;
+                int best = raw[at];
+                for (int k = 0; k < lists[items[ids[at]].Piece].Length; k++) if (votes[k] > votes[best]) best = k;
+                coats[at] = (byte)best;
+            }
+        });
+        return (id => lists[items[id].Piece], coats);
+    }
+
+    /// <summary>細かい凹凸のある面の向きを、まわりとならす</summary>
+    void Calm()
+    {
+        const int Reach = (int)(1.6f * Fine);
+        // 横と縦に分けて平均する
+        foreach (int step in new[] { 1, wide })
+        {
+            var from = (Vector3[])normal.Clone();
+            Parallel.For(0, ids.Length, at =>
+            {
+                if (ids[at] < 0 || !items[ids[at]].Patch.Scanned) return;
+                var sum = Vector3.Zero;
+                for (int k = -Reach; k <= Reach; k++)
+                {
+                    int to = at + k * step;
+                    if (to >= 0 && to < ids.Length && ids[to] == ids[at]) sum += Patch.Unit(from[to]);
+                }
+                normal[at] = sum;
+            });
+        }
+    }
+
     /// <summary>明るさの段（0 がいちばん明るい）</summary>
     byte[] Shaded()
     {
+        if (items.Any(i => i.Patch.Scanned)) Calm();
         var dark = Shadows();
         var noise = new SmoothNoise(spec.Seed);
         var levels = new byte[ids.Length];
